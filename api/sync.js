@@ -119,6 +119,34 @@ export default async function handler(req, res) {
       return res.status(200).json({ ip: clientIp });
     }
 
+    // Safe storage diagnostics (no secrets exposed)
+    if (action === 'status') {
+      const kvUrl = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
+      const kvTok = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
+      const hasNetlify = Boolean(process.env.NETLIFY_SITE_ID && process.env.NETLIFY_AUTH_TOKEN);
+      let backend = 'memory';
+      let kvError = null;
+      if (kvUrl && kvTok) {
+        backend = 'upstash_kv';
+        try {
+          const r = await fetch(`${kvUrl}/get/results`, { headers: { Authorization: `Bearer ${kvTok}` } });
+          const d = await r.json();
+          if (d && d.error) kvError = d.error;
+        } catch (e) {
+          kvError = e.message;
+        }
+      } else if (hasNetlify) {
+        backend = 'netlify_blobs';
+      }
+      return res.status(200).json({
+        backend,
+        hasKvUrl: Boolean(process.env.KV_REST_API_URL),
+        hasUpstashUrl: Boolean(process.env.UPSTASH_REDIS_REST_URL),
+        hasNetlify,
+        kvError
+      });
+    }
+
     const store = await getStorage();
 
     // GET Request
