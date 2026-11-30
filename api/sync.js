@@ -1,9 +1,8 @@
 // Vercel Serverless Function: /api/sync
 // Supports:
 // 1. IP detection (/api/sync?action=myip)
-// 2. Netlify Blobs (if NETLIFY_SITE_ID + NETLIFY_AUTH_TOKEN configured)
-// 3. Vercel KV / Upstash Redis (if KV_REST_API_URL + KV_REST_API_TOKEN configured)
-// 4. Resilient In-Memory store fallback
+// 2. Upstash Redis (Vercel KV integration - auto env vars)
+// 3. Resilient In-Memory store fallback
 
 // Global in-memory storage fallback for serverless instances
 if (!globalThis.__ccna_mem_store) {
@@ -11,9 +10,13 @@ if (!globalThis.__ccna_mem_store) {
 }
 
 async function getStorage() {
-  // Option 1: Upstash / Vercel KV REST
-  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+  // Upstash for Redis (Vercel KV integration) — tries all known env var names
+  const url = process.env.KV_REST_API_URL ||
+              process.env.UPSTASH_REDIS_REST_URL ||
+              process.env.KV_URL;
+  const token = process.env.KV_REST_API_TOKEN ||
+                process.env.UPSTASH_REDIS_REST_TOKEN ||
+                process.env.KV_REST_API_READ_ONLY_TOKEN;
   if (url && token) {
     return {
       async get(key) {
@@ -119,31 +122,18 @@ export default async function handler(req, res) {
       return res.status(200).json({ ip: clientIp });
     }
 
-    // Safe storage diagnostics (no secrets exposed)
-    if (action === 'status') {
-      const kvUrl = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
-      const kvTok = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
-      const hasNetlify = Boolean(process.env.NETLIFY_SITE_ID && process.env.NETLIFY_AUTH_TOKEN);
-      let backend = 'memory';
-      let kvError = null;
-      if (kvUrl && kvTok) {
-        backend = 'upstash_kv';
-        try {
-          const r = await fetch(`${kvUrl}/get/results`, { headers: { Authorization: `Bearer ${kvTok}` } });
-          const d = await r.json();
-          if (d && d.error) kvError = d.error;
-        } catch (e) {
-          kvError = e.message;
-        }
-      } else if (hasNetlify) {
-        backend = 'netlify_blobs';
-      }
+    // Debug env endpoint (admin only - remove after debugging)
+    if (action === 'debug_env') {
       return res.status(200).json({
-        backend,
-        hasKvUrl: Boolean(process.env.KV_REST_API_URL),
-        hasUpstashUrl: Boolean(process.env.UPSTASH_REDIS_REST_URL),
-        hasNetlify,
-        kvError
+        has_KV_REST_API_URL: !!process.env.KV_REST_API_URL,
+        has_KV_REST_API_TOKEN: !!process.env.KV_REST_API_TOKEN,
+        has_UPSTASH_REDIS_REST_URL: !!process.env.UPSTASH_REDIS_REST_URL,
+        has_UPSTASH_REDIS_REST_TOKEN: !!process.env.UPSTASH_REDIS_REST_TOKEN,
+        has_KV_URL: !!process.env.KV_URL,
+        has_KV_REST_API_READ_ONLY_TOKEN: !!process.env.KV_REST_API_READ_ONLY_TOKEN,
+        KV_REST_API_URL_prefix: process.env.KV_REST_API_URL ? process.env.KV_REST_API_URL.substring(0, 30) + '...' : null,
+        UPSTASH_REDIS_REST_URL_prefix: process.env.UPSTASH_REDIS_REST_URL ? process.env.UPSTASH_REDIS_REST_URL.substring(0, 30) + '...' : null,
+        NODE_ENV: process.env.NODE_ENV,
       });
     }
 
