@@ -733,7 +733,12 @@ function renderInQuizDragDrop(q, idx, isChecked, isReview) {
         }
       }
     } else {
-      slotBox.innerHTML = `<span class="in-quiz-slot-empty">${state.activeInQuizTerm ? '👇 Shu yerga bosing' : 'Bo\'sh katak'}</span>`;
+      // isChecked holatida bo'sh slot → "Javob berilmagan" deb ko'rsat
+      if (isChecked) {
+        slotBox.innerHTML = `<span style="color:#ef4444; font-style:italic; font-size:0.88rem;">— Javob berilmagan —</span>`;
+      } else {
+        slotBox.innerHTML = `<span class="in-quiz-slot-empty">${state.activeInQuizTerm ? '👇 Shu yerga bosing' : 'Bo\'sh katak'}</span>`;
+      }
     }
 
     if (!isChecked) {
@@ -752,12 +757,15 @@ function renderInQuizDragDrop(q, idx, isChecked, isReview) {
     let statusBadge = '';
     if (isChecked) {
       if (isCorrect) {
-        statusBadge = `<div style="color:#10b981; font-weight:800; font-size:0.85rem; margin-top:4px;">✅ To'g'ri moslashtirildi</div>`;
+        statusBadge = `<div style="color:#10b981; font-weight:800; font-size:0.85rem; margin-top:4px;">✅ To'g'ri moslashtirildi${assignedVal ? ` — <i>${escapeHtml(assignedVal)}</i>` : ''}</div>`;
       } else {
         const hintText = validTermsForSlot.length > 1
           ? `To'g'ri javob: <b>${escapeHtml(validTermsForSlot.join(' yoki '))}</b>`
           : `To'g'ri javob: <u>${escapeHtml(pair.term)}</u>`;
-        statusBadge = `<div style="color:#ef4444; font-weight:800; font-size:0.85rem; margin-top:4px;">❌ ${hintText}</div>`;
+        const userHint = assignedVal
+          ? `<span style="color:#f59e0b; font-weight:700;">Sizning javobingiz: ${escapeHtml(assignedVal)}</span> | `
+          : `<span style="color:#9ca3af; font-style:italic;">Javob berilmagan</span> | `;
+        statusBadge = `<div style="color:#ef4444; font-weight:800; font-size:0.85rem; margin-top:4px;">❌ ${userHint}${hintText}</div>`;
       }
     }
     defBox.innerHTML = `<div class="in-quiz-def-text">${escapeHtml(pair.def)}</div>${statusBadge}`;
@@ -2253,6 +2261,20 @@ updateDynamicQuestionCounts();
 // Initialize
 
 function initializeApp() {
+  // Autofill himoyasi: Sahifa yuklanganda barcha admin qidiruv inputlarini tozalash
+  try {
+    ['adminResultsSearch', 'adminStudentSearch', 'studentResultSearch'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.value = '';
+        el.removeAttribute('readonly');
+        // Keyingi tick'da ham tozalash (Chrome autofill kechiktirib yozadi)
+        setTimeout(() => { if (el) el.value = ''; }, 100);
+        setTimeout(() => { if (el) el.value = ''; }, 500);
+      }
+    });
+  } catch(e) {}
+
   try { updateDynamicQuestionCounts(); } catch(e) {}
   try { detectClientIp(); } catch(e) {}
 
