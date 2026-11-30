@@ -75,6 +75,24 @@ function cancelAdminImageAttach() {
 // Synchronizes registered students, admin approvals, chat,
 // and security device alerts across all computers and phones!
 // ========================================================
+function parseResultTimestamp(str) {
+  if (!str) return 0;
+  const s = String(str).trim();
+  const m = s.match(/^(\d{1,2})[\.\/](\d{1,2})[\.\/](\d{4})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+  if (m) {
+    return new Date(
+      parseInt(m[3], 10),
+      parseInt(m[2], 10) - 1,
+      parseInt(m[1], 10),
+      parseInt(m[4] || 0, 10),
+      parseInt(m[5] || 0, 10),
+      parseInt(m[6] || 0, 10)
+    ).getTime() || 0;
+  }
+  const t = new Date(s).getTime();
+  return isNaN(t) ? 0 : t;
+}
+
 const CloudSync = {
   get endpoint() {
     if (typeof window !== 'undefined' && window.location) {
@@ -331,20 +349,9 @@ const CloudSync = {
         cloudResults.forEach(addResultIfValid);
       }
 
-      const parseTs = (str) => {
-        if (!str) return 0;
-        const t = new Date(str).getTime();
-        if (!isNaN(t)) return t;
-        const m = String(str).match(/(\d{1,2})[\.\/](\d{1,2})[\.\/](\d{4})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
-        if (m) {
-          return new Date(parseInt(m[3]), parseInt(m[2])-1, parseInt(m[1]), parseInt(m[4]||0), parseInt(m[5]||0), parseInt(m[6]||0)).getTime();
-        }
-        return 0;
-      };
-
       const merged = Array.from(resultMap.values()).sort((a,b) => {
-        const ta = parseTs(a.date || a.timestamp || a.createdAt);
-        const tb = parseTs(b.date || b.timestamp || b.createdAt);
+        const ta = parseResultTimestamp(a.date || a.timestamp || a.createdAt);
+        const tb = parseResultTimestamp(b.date || b.timestamp || b.createdAt);
         return tb - ta;
       });
 
@@ -5308,8 +5315,8 @@ function updateHeroDashboard() {
         });
         if (userResults.length > 0) {
           userResults.sort((a, b) => {
-            const ta = new Date(a.date || a.timestamp || a.createdAt || 0).getTime() || 0;
-            const tb = new Date(b.date || b.timestamp || b.createdAt || 0).getTime() || 0;
+            const ta = parseResultTimestamp(a.date || a.timestamp || a.createdAt);
+            const tb = parseResultTimestamp(b.date || b.timestamp || b.createdAt);
             return tb - ta;
           });
           const last = userResults[0]; // Yangi oxirgi natija
@@ -5346,8 +5353,8 @@ function resumeLastActiveQuiz() {
     });
     if (userResults.length > 0) {
       userResults.sort((a, b) => {
-        const ta = new Date(a.date || a.timestamp || a.createdAt || 0).getTime() || 0;
-        const tb = new Date(b.date || b.timestamp || b.createdAt || 0).getTime() || 0;
+        const ta = parseResultTimestamp(a.date || a.timestamp || a.createdAt);
+        const tb = parseResultTimestamp(b.date || b.timestamp || b.createdAt);
         return tb - ta;
       });
       const last = userResults[0]; // Yangi oxirgi natija
@@ -5428,8 +5435,8 @@ function renderPartsGrid() {
           const ca = Number(a.correct) || 0;
           const cb = Number(b.correct) || 0;
           if (cb !== ca) return cb - ca;
-          const ta = new Date(a.date || a.timestamp || a.createdAt || 0).getTime() || 0;
-          const tb = new Date(b.date || b.timestamp || b.createdAt || 0).getTime() || 0;
+          const ta = parseResultTimestamp(a.date || a.timestamp || a.createdAt);
+          const tb = parseResultTimestamp(b.date || b.timestamp || b.createdAt);
           return tb - ta;
         });
         bestResult = partResults[0];
@@ -7002,9 +7009,8 @@ function submitFinalExam() {
   const student = state.currentUser || { name: 'Mehmon', group: 'Guruhsiz' };
 
   const now = new Date();
-  const dateStr = now.toLocaleDateString('uz-UZ', { year: 'numeric', month: '2-digit', day: '2-digit' }).replace(/\//g, '.');
-  const timeStr = now.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-  const fullDateStr = `${dateStr} ${timeStr}`;
+  const pad2 = n => String(n).padStart(2, '0');
+  const fullDateStr = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())} ${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
   const clientIp = state.clientIp || localStorage.getItem('ccna_cached_ip') || '';
 
   const newResult = {
@@ -9137,8 +9143,8 @@ function renderAdminResultsList() {
 
   // Sort newest first
   let sortedResults = results.slice().sort((a, b) => {
-    const ta = new Date(a.date || a.timestamp || a.createdAt || 0).getTime() || 0;
-    const tb = new Date(b.date || b.timestamp || b.createdAt || 0).getTime() || 0;
+    const ta = parseResultTimestamp(a.date || a.timestamp || a.createdAt);
+    const tb = parseResultTimestamp(b.date || b.timestamp || b.createdAt);
     return tb - ta;
   });
 
@@ -9288,8 +9294,8 @@ function renderStudentPersonalResults() {
 
   // Sort newest first
   myResults.sort((a, b) => {
-    const ta = new Date(a.date || a.timestamp || a.createdAt || 0).getTime() || 0;
-    const tb = new Date(b.date || b.timestamp || b.createdAt || 0).getTime() || 0;
+    const ta = parseResultTimestamp(a.date || a.timestamp || a.createdAt);
+    const tb = parseResultTimestamp(b.date || b.timestamp || b.createdAt);
     return tb - ta;
   });
 
@@ -9400,8 +9406,8 @@ function openStudentCertificateDirect(resultIdOrIdx) {
     return (myLogin && rLog === myLogin) || (myName && rName === myName);
   });
   myResults.sort((a, b) => {
-    const ta = new Date(a.date || a.timestamp || a.createdAt || 0).getTime() || 0;
-    const tb = new Date(b.date || b.timestamp || b.createdAt || 0).getTime() || 0;
+    const ta = parseResultTimestamp(a.date || a.timestamp || a.createdAt);
+    const tb = parseResultTimestamp(b.date || b.timestamp || b.createdAt);
     return tb - ta;
   });
 

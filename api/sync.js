@@ -278,9 +278,19 @@ export default async function handler(req, res) {
           });
           toSave = Array.from(resMap.values());
           // Sort newest first
+          const parseTs = (str) => {
+            if (!str) return 0;
+            const s = String(str).trim();
+            const m = s.match(/^(\d{1,2})[\.\/](\d{1,2})[\.\/](\d{4})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+            if (m) {
+              return new Date(parseInt(m[3], 10), parseInt(m[2], 10) - 1, parseInt(m[1], 10), parseInt(m[4] || 0, 10), parseInt(m[5] || 0, 10), parseInt(m[6] || 0, 10)).getTime() || 0;
+            }
+            const t = new Date(s).getTime();
+            return isNaN(t) ? 0 : t;
+          };
           toSave.sort((a, b) => {
-            const ta = new Date(a.date || a.timestamp || a.createdAt || 0).getTime() || 0;
-            const tb = new Date(b.date || b.timestamp || b.createdAt || 0).getTime() || 0;
+            const ta = parseTs(a.date || a.timestamp || a.createdAt);
+            const tb = parseTs(b.date || b.timestamp || b.createdAt);
             return tb - ta;
           });
           if (toSave.length > 3000) toSave = toSave.slice(0, 3000);
