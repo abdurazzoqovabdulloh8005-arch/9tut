@@ -654,7 +654,7 @@ function renderInQuizDragDrop(q, idx, isChecked, isReview) {
   }
   const userMatches = state.userAnswers[idx];
 
-  const allTerms = q.shuffledTerms || q.pairs.map(p => p.term);
+  const allTerms = q.shuffledTerms || [...q.pairs.map(p => p.term), ...(q.distractors || [])];
   const assignedValues = Object.values(userMatches);
   const availableTerms = allTerms.filter(t => !assignedValues.includes(t));
 
@@ -809,7 +809,12 @@ function renderInQuizDragDrop(q, idx, isChecked, isReview) {
     let totalPairs = q.pairs.length;
     let correctCount = 0;
     q.pairs.forEach((p, sIdx) => {
-      if (userMatches[sIdx] === p.term) correctCount++;
+      const defNorm = String(p.def || '').trim().toLowerCase();
+      const validTermsForSlot = q.pairs
+        .filter(item => String(item.def || '').trim().toLowerCase() === defNorm)
+        .map(item => String(item.term || '').trim().toLowerCase());
+      const userTerm = String(userMatches[sIdx] || '').trim().toLowerCase();
+      if (userTerm && validTermsForSlot.includes(userTerm)) correctCount++;
     });
     const allCorrect = (correctCount === totalPairs);
     const pairsList = q.pairs.map(p => `• <b>${escapeHtml(p.term)}</b> ➔ ${escapeHtml(p.def)}`).join('<br>');
@@ -846,9 +851,9 @@ function prepareQuizQuestions(rawQuestions) {
   return shuffledQuestions.map(q => {
     const qClone = Object.assign({}, q);
     
-    // Drag & Drop terminlar hovuzini aralashtirish
+    // Drag & Drop terminlar hovuzini aralashtirish (distractorlar bilan birga)
     if (qClone.isDragDrop || (qClone.pairs && Array.isArray(qClone.pairs))) {
-      const terms = (qClone.pairs || []).map(p => p.term);
+      const terms = [...(qClone.pairs || []).map(p => p.term), ...(qClone.distractors || [])];
       qClone.shuffledTerms = shuffleArray(terms);
       return qClone;
     }

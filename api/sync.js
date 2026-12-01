@@ -122,21 +122,6 @@ export default async function handler(req, res) {
       return res.status(200).json({ ip: clientIp });
     }
 
-    // Debug env endpoint (admin only - remove after debugging)
-    if (action === 'debug_env') {
-      return res.status(200).json({
-        has_KV_REST_API_URL: !!process.env.KV_REST_API_URL,
-        has_KV_REST_API_TOKEN: !!process.env.KV_REST_API_TOKEN,
-        has_UPSTASH_REDIS_REST_URL: !!process.env.UPSTASH_REDIS_REST_URL,
-        has_UPSTASH_REDIS_REST_TOKEN: !!process.env.UPSTASH_REDIS_REST_TOKEN,
-        has_KV_URL: !!process.env.KV_URL,
-        has_KV_REST_API_READ_ONLY_TOKEN: !!process.env.KV_REST_API_READ_ONLY_TOKEN,
-        KV_REST_API_URL_prefix: process.env.KV_REST_API_URL ? process.env.KV_REST_API_URL.substring(0, 30) + '...' : null,
-        UPSTASH_REDIS_REST_URL_prefix: process.env.UPSTASH_REDIS_REST_URL ? process.env.UPSTASH_REDIS_REST_URL.substring(0, 30) + '...' : null,
-        NODE_ENV: process.env.NODE_ENV,
-      });
-    }
-
     const store = await getStorage();
 
     // GET Request

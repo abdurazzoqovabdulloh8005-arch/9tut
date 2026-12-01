@@ -3740,7 +3740,11 @@
       "BPDUs received are forwarded to the system module",
       "Switched frames received from other ports are advanced"
     ],
-    "id": 181
+    "id": 181,
+    "distractors": [
+      "Frames received from the attached segment are discarded",
+      "BPDUs received from the system module are processed and transmitted"
+    ]
   },
   {
     "question": "Refer to the exhibit.\ninterface FastEthernet0/10\ndescription WAN_INTERFACE\nip address 10.0.1.2 255.255.255.252\nip access-group 100 in\n!\ninterface FastEthernet0/1\ndescription LAN INTERFACE\nip address 10.148.2.1 255.255.255.0\nduplex auto\nspeed auto\n!\nip forward-protocol nd\n!\naccess-list 100 permit eigrp any any\naccess-list 100 permit icmp any any\naccess-list 100 permit tcp 10.149.3.0 0.0.0.255 host 10.0.1.2 eq 22\naccess-list 100 permit tcp any any eq 80\naccess-list 100 permit tcp any any eq 443\naccess-list 100 deny ip any any log\nWhich configuration enables DHCP addressing for hosts connected to interface FastEthernet0/1 on router R4?",
@@ -8182,7 +8186,11 @@
       "uses the YAML language",
       "executes modules via SSH by default"
     ],
-    "id": 382
+    "id": 382,
+    "distractors": [
+      "uses agents to manage hosts",
+      "requires clients to pull configurations from the server"
+    ]
   },
   {
     "question": "Refer to the exhibit.\n--Some output missing--\nRouting Descriptor Blocks:\n* directly connected, via Ethernet0/1\nRoute metric is 0, traffic share count is 1\nCPE# ping 203.0.113.1\nType escape sequence to abort.\nSending 5, 100-byte ICMP Echos to 203.0.113.1, timeout is 2 seconds:\n!!!!!\nSuccess rate is 100 percent (5/5), round-trip min/avg/oax = 1/1/1 ms\nCPE# show ip route\nGateway of last resort is 198.51.100.1 to network 0.0.0.0\nB*  0.0.0.0/0 [20/0] via 198.51.100.1, 00:02:07\n198.51.100.0/24 is variably subnetted, 2 subnets, 2 masks\nC   198.51.100.0/30 is directly connected, Ethernet0/0\nL   198.51.100.2/32 is directly connected, Ethernet0/0\n203.0.113.0/24 is variably subnetted, 2 subnets, 2 masks\nC   203.0.113.0/30 is directly connected, Ethernet0/1\nL   203.0.113.2/32 is directly connected, Etheraet0/1\nAfter configuring a new static route on the CPE, the engineer entered this series of commands to verify that the new configuration is operating normally. When is the static default route installed into the routing table?",
@@ -10486,32 +10494,20 @@
     "isDragDrop": true,
     "pairs": [
       {
-        "term": "R1:",
-        "def": "Commands"
-      },
-      {
         "term": "ip route 10.10.13.0 255.255.255.128 10.10.10.1",
-        "def": "Commands"
-      },
-      {
-        "term": "R2:",
-        "def": "Commands"
+        "def": "R1"
       },
       {
         "term": "ip route 10.10.13.0 255.255.255.128 10.10.10.5",
-        "def": "Commands"
+        "def": "R2"
       },
       {
         "term": "ip route 10.10.14.0 255.255.255.0 10.10.10.2",
-        "def": "Commands"
-      },
-      {
-        "term": "R3:",
-        "def": "Commands"
+        "def": "R2"
       },
       {
         "term": "ip route 10.10.14.0 255.255.255.0 10.10.10.6",
-        "def": "Commands"
+        "def": "R3"
       }
     ],
     "shuffledTerms": [
@@ -10523,7 +10519,11 @@
       "R2:",
       "R1:"
     ],
-    "id": 481
+    "id": 481,
+    "distractors": [
+      "ip route 10.10.13.10 255.255.255.255 10.10.10.1",
+      "ip route 10.10.14.10 255.255.255.255 10.10.10.6"
+    ]
   },
   {
     "question": "Refer to the exhibit.\nR1# show ip route | begin Gateway\nGateway of last resort is 0.0.0.0 to network 0.0.0.0\nS* 0.0.0.0/0 is directly connected, Serial0/0/1\n172.16.0.0/16 is variably subnetted, 4 subnets, 2 masks\nC       172.16.2.0/24 is directly connected, GigabitKthernet0/0\nL       172.16.2.2/32 is directly connected, GigabitEthernet0/0\nC       172.16.4.0/21 is directly connected, Serial0/0/1\nL       172.16.8.2/26 is directly connected, Serial0/0/1\nWhat is the subnet mask for route 172.16.4.0?",
@@ -13313,7 +13313,12 @@
       "supports network virtualization protocols",
       "communicates between the SDN controller and the application plane"
     ],
-    "id": 608
+    "id": 608,
+    "distractors": [
+      "communicates between the SDN controller and the data plane",
+      "supports data sharing between systems",
+      "uses OpenFlow to interface between the data and control planes"
+    ]
   },
   {
     "question": "What is the role of community strings in SNMP operations?",
