@@ -437,16 +437,23 @@ const CloudSync = {
 // DYNAMIC ANSWER HEALER: Automatically heals any missing or corrupted answers from CCNA_QUESTIONS master
 function healQuestionAnswer(q) {
   if (!q) return;
-  if (q.isDragDrop) {
-    if (typeof CCNA_QUESTIONS !== 'undefined' && Array.isArray(CCNA_QUESTIONS)) {
-      const master = (q.id ? CCNA_QUESTIONS.find(m => m.id === q.id) : null) || 
-                     CCNA_QUESTIONS.find(m => m.question && q.question && m.question.trim().toLowerCase() === q.question.trim().toLowerCase());
-      if (master && master.isDragDrop && Array.isArray(master.pairs)) {
-        q.pairs = JSON.parse(JSON.stringify(master.pairs));
-        if (master.shuffledTerms) q.shuffledTerms = JSON.parse(JSON.stringify(master.shuffledTerms));
-        if (master.answer) q.answer = JSON.parse(JSON.stringify(master.answer));
-        if (master.explanation_uz) q.explanation_uz = master.explanation_uz;
+  const master = (typeof CCNA_QUESTIONS !== 'undefined' && Array.isArray(CCNA_QUESTIONS))
+    ? ((q.id ? CCNA_QUESTIONS.find(m => m.id === q.id) : null) ||
+       CCNA_QUESTIONS.find(m => m.question && q.question && m.question.trim().toLowerCase() === q.question.trim().toLowerCase()))
+    : null;
+
+  if (q.isDragDrop || (master && master.isDragDrop)) {
+    q.isDragDrop = true;
+    if (master && master.isDragDrop && Array.isArray(master.pairs)) {
+      q.pairs = JSON.parse(JSON.stringify(master.pairs));
+      if (master.distractors) q.distractors = JSON.parse(JSON.stringify(master.distractors));
+      if (!q.shuffledTerms || q.shuffledTerms.length < (q.pairs.length + (q.distractors ? q.distractors.length : 0))) {
+        q.shuffledTerms = shuffleArray([...q.pairs.map(p => p.term), ...(q.distractors || [])]);
       }
+      if (master.answer) q.answer = JSON.parse(JSON.stringify(master.answer));
+      if (master.images && (!q.images || q.images.length === 0)) q.images = JSON.parse(JSON.stringify(master.images));
+      if (master.image && !q.image) q.image = master.image;
+      if (master.explanation_uz) q.explanation_uz = master.explanation_uz;
     }
     return;
   }
@@ -5577,6 +5584,7 @@ function saveQuizProgress() {
         image: q.image || null,
         isDragDrop: !!q.isDragDrop,
         pairs: q.pairs || [],
+        distractors: q.distractors || [],
         shuffledTerms: q.shuffledTerms || []
       }))
     };
