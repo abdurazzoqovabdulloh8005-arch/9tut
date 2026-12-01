@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 
 <html lang="uz" data-theme="light">
 
@@ -18,7 +18,7 @@
 
   <title>CCNA Professional Quiz & Practical Labs</title>
 
-  <link rel="stylesheet" href="style.css?v=6.1">
+  <link rel="stylesheet" href="style.css?v=6.2">
 
   <script>
 
@@ -84,13 +84,13 @@
 
         <button type="button" id="tabBtnLogin" class="auth-tab-btn active" onclick="switchAuthTab('login')" style="flex:1; padding:9px; border:none; border-radius:7px; font-weight:700; font-size:0.9rem; cursor:pointer; transition:all 0.2s;">
 
-          ðŸ”‘ Kirish
+          🔑 Kirish
 
         </button>
 
         <button type="button" id="tabBtnRegister" class="auth-tab-btn" onclick="switchAuthTab('register')" style="flex:1; padding:9px; border:none; border-radius:7px; font-weight:700; font-size:0.9rem; cursor:pointer; transition:all 0.2s;">
 
-          ðŸ“ Ro'yxatdan o'tish
+          📝 Ro'yxatdan o'tish
 
         </button>
 
@@ -102,7 +102,7 @@
 
         <div class="form-group" style="margin-bottom:14px;">
 
-          <label style="font-weight:600; font-size:0.88rem; margin-bottom:5px; display:block;">ðŸ‘¤ Login / Foydalanuvchi nomi *</label>
+          <label style="font-weight:600; font-size:0.88rem; margin-bottom:5px; display:block;">👤 Login / Foydalanuvchi nomi *</label>
 
           <input type="text" id="authLoginInput" class="form-control" placeholder="Masalan: Abdulloh yoki talaba logini" autocomplete="username" required autofocus style="padding:11px 13px; font-size:0.95rem;" onkeydown="if(event.key==='Enter'){var p=document.getElementById('authPasswordInput');if(p)p.focus();}">
 
@@ -110,13 +110,13 @@
 
         <div class="form-group" style="margin-bottom:14px;">
 
-          <label style="font-weight:600; font-size:0.88rem; margin-bottom:5px; display:block;">ðŸ”‘ Parol *</label>
+          <label style="font-weight:600; font-size:0.88rem; margin-bottom:5px; display:block;">🔑 Parol *</label>
 
           <div style="position:relative; display:flex; align-items:center;">
 
             <input type="password" id="authPasswordInput" class="form-control" placeholder="Parolni kiriting..." autocomplete="current-password" required style="padding:11px 40px 11px 13px; font-size:0.95rem; width:100%;" onkeydown="if(event.key==='Enter'){handleUserLogin();}">
 
-            <button type="button" onclick="togglePasswordVisibility('authPasswordInput')" style="position:absolute; right:10px; background:none; border:none; cursor:pointer; font-size:1.1rem; color:var(--text-muted); padding:4px;" title="Parolni ko'rsatish/yashirish">ðŸ‘ï¸</button>
+            <button type="button" onclick="togglePasswordVisibility('authPasswordInput')" style="position:absolute; right:10px; background:none; border:none; cursor:pointer; font-size:1.1rem; color:var(--text-muted); padding:4px;" title="Parolni ko'rsatish/yashirish">👁️</button>
 
           </div>
 
@@ -132,7 +132,7 @@
 
           </label>
 
-          <span style="font-size:0.78rem; color:var(--text-muted);">ðŸ”’ SHA-256 Himoyalangan</span>
+          <span style="font-size:0.78rem; color:var(--text-muted);">🔒 SHA-256 Himoyalangan</span>
 
         </div>
 
@@ -140,7 +140,7 @@
 
         <button type="button" id="authLoginBtn" onclick="handleUserLogin();" class="btn-primary" style="width:100%; padding:12px; font-size:1rem; font-weight:700; border-radius:8px; cursor:pointer;">
 
-          Kirish ðŸ”“
+          Kirish 🔓
 
         </button>
 
@@ -152,7 +152,7 @@
 
         <div class="form-group" style="margin-bottom:12px;">
 
-          <label style="font-weight:600; font-size:0.88rem; margin-bottom:4px; display:block;">ðŸ‘¤ Ism va Familiya *</label>
+          <label style="font-weight:600; font-size:0.88rem; margin-bottom:4px; display:block;">👤 Ism va Familiya *</label>
 
           <input type="text" id="regFullNameInput" class="form-control" placeholder="Masalan: Jasur Rahimov" required style="padding:10px 12px; font-size:0.92rem;">
 
@@ -160,7 +160,7 @@
 
         <div class="form-group" style="margin-bottom:12px;">
 
-          <label style="font-weight:600; font-size:0.88rem; margin-bottom:4px; display:block;">ðŸ·ï¸ Login (Username) tanlang *</label>
+          <label style="font-weight:600; font-size:0.88rem; margin-bottom:4px; display:block;">🏷️ Login (Username) tanlang *</label>
 
           <input type="text" id="regLoginInput" class="form-control" placeholder="Masalan: jasur01" required style="padding:10px 12px; font-size:0.92rem;">
 
@@ -170,7 +170,7 @@
 
           <div class="form-group" style="margin-bottom:12px;">
 
-          <label style="font-weight:600; font-size:0.88rem; margin-bottom:4px; display:block;">ðŸŽ“ Guruh yoki Yo'nalish *</label>
+          <label style="font-weight:600; font-size:0.88rem; margin-bottom:4px; display:block;">🎓 Guruh yoki Yo'nalish *</label>
 
           <input type="text" id="regGroupInput" class="form-control" placeholder="Masalan: CCNA-01, Telekom, IT-Park" required style="padding:10px 12px; font-size:0.92rem;">
 
@@ -178,13 +178,13 @@
 
         <div class="form-group" style="margin-bottom:12px;">
 
-          <label style="font-weight:600; font-size:0.88rem; margin-bottom:4px; display:block;">ðŸ”‘ Yangi Parol yarating *</label>
+          <label style="font-weight:600; font-size:0.88rem; margin-bottom:4px; display:block;">🔑 Yangi Parol yarating *</label>
 
           <div style="position:relative; display:flex; align-items:center;">
 
             <input type="password" id="regPasswordInput" class="form-control" placeholder="Kamida 4 ta belgi..." required style="padding:10px 40px 10px 12px; font-size:0.92rem; width:100%;">
 
-            <button type="button" onclick="togglePasswordVisibility('regPasswordInput')" style="position:absolute; right:10px; background:none; border:none; cursor:pointer; font-size:1.1rem; color:var(--text-muted); padding:4px;">ðŸ‘ï¸</button>
+            <button type="button" onclick="togglePasswordVisibility('regPasswordInput')" style="position:absolute; right:10px; background:none; border:none; cursor:pointer; font-size:1.1rem; color:var(--text-muted); padding:4px;">👁️</button>
 
           </div>
 
@@ -192,7 +192,7 @@
 
         <div class="form-group" style="margin-bottom:14px;">
 
-          <label style="font-weight:600; font-size:0.88rem; margin-bottom:4px; display:block;">ðŸ” Parolni takrorlang *</label>
+          <label style="font-weight:600; font-size:0.88rem; margin-bottom:4px; display:block;">🔁 Parolni takrorlang *</label>
 
           <input type="password" id="regPasswordConfirmInput" class="form-control" placeholder="Parolni qayta kiriting..." required style="padding:10px 12px; font-size:0.92rem;">
 
@@ -202,7 +202,7 @@
 
         <button type="button" id="authRegisterBtn" onclick="handleUserRegister();" class="btn-primary" style="width:100%; padding:12px; font-size:1rem; font-weight:700; border-radius:8px; background:#059669; cursor:pointer;">
 
-          Hisob Yaratish & Boshlash ðŸš€
+          Hisob Yaratish & Boshlash 🚀
 
         </button>
 
@@ -216,7 +216,7 @@
   <!-- Session Kicked Modal (Concurrent Session Enforcement) -->
   <div id="sessionKickedModal" class="modal-overlay" style="display:none; backdrop-filter:blur(10px); z-index:99999;">
     <div class="modal-card" style="max-width:440px; width:100%; text-align:center; border:2px solid #ef4444; box-shadow: 0 20px 45px rgba(239, 68, 68, 0.35);">
-      <div style="font-size:3.5rem; margin-bottom:12px;">ðŸ”´</div>
+      <div style="font-size:3.5rem; margin-bottom:12px;">🔴</div>
       <h3 style="color:#ef4444; font-size:1.3rem; margin-bottom:8px; font-weight:800;">Tizimdan Chiqarildingiz!</h3>
       <p style="color:var(--text-main); font-size:0.92rem; line-height:1.6; margin-bottom:18px;">
         <b>Diqqat!</b> Ushbu hisobga <b>boshqa qurilma yoki yangi brauzerdan</b> kirildi.<br><br>
@@ -234,7 +234,7 @@
 
     <div style="max-width:800px; width:100%; position:relative;">
 
-      <button onclick="closeCertModal()" style="position:absolute; top:-40px; right:0; background:white; border:none; padding:6px 14px; border-radius:6px; cursor:pointer; font-weight:700;">Yopish âœ•</button>
+      <button onclick="closeCertModal()" style="position:absolute; top:-40px; right:0; background:white; border:none; padding:6px 14px; border-radius:6px; cursor:pointer; font-weight:700;">Yopish ✕</button>
 
       
 
@@ -272,7 +272,7 @@
 
           <div class="cert-seal">
 
-            VERIFIED<br>PASS âœ…
+            VERIFIED<br>PASS ✅
 
           </div>
 
@@ -290,7 +290,7 @@
 
       <div style="text-align:center; margin-top:16px;">
 
-        <button class="btn-primary" onclick="printCertificate()">ðŸ–¨ï¸ Sertifikatni Chop Etish / PDF saqlash</button>
+        <button class="btn-primary" onclick="printCertificate()">🖨️ Sertifikatni Chop Etish / PDF saqlash</button>
 
       </div>
 
@@ -302,7 +302,7 @@
 
   <div id="imageZoomModal" class="image-zoom-overlay" style="display:none;" onclick="closeImageModal()">
 
-    <button class="image-zoom-close" onclick="closeImageModal()">âœ• Yopish</button>
+    <button class="image-zoom-close" onclick="closeImageModal()">✕ Yopish</button>
 
     <img id="imageZoomContent" class="image-zoom-content" src="" alt="Enlarged Diagram" onclick="event.stopPropagation()">
 
@@ -330,48 +330,48 @@
 
       <nav class="nav-tabs">
 
-        <button class="nav-tab active" data-tab="quiz">ðŸ“ Part Quizlar</button>
+        <button class="nav-tab active" data-tab="quiz">📝 Part Quizlar</button>
 
-        <button class="nav-tab" data-tab="study">ðŸ“– O'qish & Yodlash Zali</button>
+        <button class="nav-tab" data-tab="study">📖 O'qish & Yodlash Zali</button>
 
-        <button class="nav-tab" data-tab="labs">ðŸ› ï¸ Amaliy Lablar (21)</button>
+        <button class="nav-tab" data-tab="labs">🛠️ Amaliy Lablar (21)</button>
 
-        <button class="nav-tab" data-tab="cli">ðŸ’» Cisco CLI Simulyator</button>
+        <button class="nav-tab" data-tab="cli">💻 Cisco CLI Simulyator</button>
 
-        <button class="nav-tab" data-tab="guide">ðŸ“˜ Packet Tracer Qo'llanma</button>
+        <button class="nav-tab" data-tab="guide">📘 Packet Tracer Qo'llanma</button>
 
-        <button class="nav-tab" data-tab="cheatsheet">âš¡ Buyruqlar Lug'ati</button>
+        <button class="nav-tab" data-tab="cheatsheet">⚡ Buyruqlar Lug'ati</button>
 
-        <button class="nav-tab" data-tab="bookmarks">â­ Saqlanganlar</button>
+        <button class="nav-tab" data-tab="bookmarks">⭐ Saqlanganlar</button>
 
-        <button id="adminNavTab" class="nav-tab" data-tab="admin" style="color:var(--warning); font-weight:700;">ðŸ“Š Natijalar (Admin) <span id="adminNavUnreadBadge" style="display:none; background:#ef4444; color:white; border-radius:10px; padding:2px 7px; font-size:0.75rem; font-weight:800; margin-left:4px;">0</span></button>
+        <button id="adminNavTab" class="nav-tab" data-tab="admin" style="color:var(--warning); font-weight:700;">📊 Natijalar (Admin) <span id="adminNavUnreadBadge" style="display:none; background:#ef4444; color:white; border-radius:10px; padding:2px 7px; font-size:0.75rem; font-weight:800; margin-left:4px;">0</span></button>
 
       </nav>
 
       <div class="header-actions">
 
-        <button id="openAuthModalBtn" class="btn-icon" onclick="openAuthModal()" style="display:none; background:var(--primary); color:#fff; font-weight:700;">ðŸ”‘ Kirish</button>
+        <button id="openAuthModalBtn" class="btn-icon" onclick="openAuthModal()" style="display:none; background:var(--primary); color:#fff; font-weight:700;">🔑 Kirish</button>
         
         <!-- Admin Security Notification Bell (Sleek Modern Icon) -->
         <button id="adminAlertBellBtn" type="button" class="btn-icon alert-bell-btn" onclick="openSecurityAlertsModal()" style="display:none;" title="Xavfsizlik & Noma'lum qurilmalar ogohlantirishlari">
-          <span style="font-size:1.15rem;">ðŸ””</span>
+          <span style="font-size:1.15rem;">🔔</span>
           <span id="securityAlertCountBadge" class="bell-badge" style="display:none;">0</span>
         </button>
 
         <!-- Current User Badge (Sleek Profile Capsule) -->
         <div id="currentUserBadge" class="user-badge" style="display:none;">
-          <span style="font-size:1rem;">ðŸ‘¤</span>
+          <span style="font-size:1rem;">👤</span>
           <span id="currentUserName" style="font-weight:700;">Foydalanuvchi</span>
-          <button type="button" onclick="openChangePasswordModal()" class="badge-action-btn" title="Parolni o'zgartirish">ðŸ”‘</button>
-          <button type="button" onclick="logoutUser()" class="badge-action-btn" title="Chiqish">ðŸšª</button>
+          <button type="button" onclick="openChangePasswordModal()" class="badge-action-btn" title="Parolni o'zgartirish">🔑</button>
+          <button type="button" onclick="logoutUser()" class="badge-action-btn" title="Chiqish">🚪</button>
         </div>
 
-        <button id="soundToggleBtn" class="btn-icon" onclick="toggleSound()" title="Ovozni yoqish/o'chirish">ðŸ”Š Ovoz</button>
+        <button id="soundToggleBtn" class="btn-icon" onclick="toggleSound()" title="Ovozni yoqish/o'chirish">🔊 Ovoz</button>
 
         <!-- Redundant button hidden, adminNavTab handles admin navigation cleanly -->
-        <button id="adminLoginBtn" class="btn-icon" onclick="openAdminPrompt()" style="display:none !important;">ðŸ“Š Natijalar</button>
+        <button id="adminLoginBtn" class="btn-icon" onclick="openAdminPrompt()" style="display:none !important;">📊 Natijalar</button>
 
-        <button id="themeToggleBtn" class="btn-icon" onclick="toggleTheme()">ðŸŒ™ Tungi</button>
+        <button id="themeToggleBtn" class="btn-icon" onclick="toggleTheme()">🌙 Tungi</button>
 
       </div>
 
@@ -396,14 +396,14 @@
           <div class="hero-main-info">
             <div class="hero-greeting">
               <div class="hero-badge">CCNA 200-301 PLATFORMA</div>
-              <h2 class="hero-title">Xush kelibsiz, <span id="heroStudentName">Talaba</span>! ðŸŽ¯</h2>
+              <h2 class="hero-title">Xush kelibsiz, <span id="heroStudentName">Talaba</span>! 🎯</h2>
               <p class="hero-desc">1331 ta rasmiy savol, 21 ta amaliy laboratoriya va Pearson VUE simulyatori. Qulay rejimni tanlang va bilimingizni mustahkamlang.</p>
             </div>
             <div id="heroResumeBox" class="hero-resume-box" style="display:none;">
               <div style="font-size:0.78rem; color:var(--text-muted); text-transform:uppercase; font-weight:700; letter-spacing:0.5px;">Oxirgi faollik:</div>
               <div id="heroResumeTitle" style="font-weight:800; font-size:1.05rem; color:var(--text-main); margin:3px 0 8px;">Part 1</div>
               <button type="button" id="heroResumeBtn" class="btn-primary hero-resume-btn" onclick="resumeLastActiveQuiz()">
-                Davom ettirish âš¡
+                Davom ettirish ⚡
               </button>
             </div>
           </div>
@@ -411,7 +411,7 @@
           <!-- Overall Mastery Progress Bar -->
           <div class="hero-progress-section">
             <div class="hero-progress-header">
-              <span style="font-weight:700; font-size:0.88rem; color:var(--text-main);">ðŸ“ˆ Umumiy Tayyorgarlik Ko'rsatkichi</span>
+              <span style="font-weight:700; font-size:0.88rem; color:var(--text-main);">📈 Umumiy Tayyorgarlik Ko'rsatkichi</span>
               <span id="heroProgressStats" style="font-weight:800; font-size:0.9rem; color:var(--primary);">0 / 1331 ta savol (0%)</span>
             </div>
             <div class="hero-progress-track">
@@ -422,18 +422,18 @@
           <!-- Segmented Quiz Mode Switcher -->
           <div class="hero-mode-bar">
             <span style="font-weight:700; font-size:0.88rem; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
-              âš™ï¸ Test Rejimi:
+              ⚙️ Test Rejimi:
             </span>
             <div class="mode-segmented-pills">
               <button type="button" id="modePillPractice" class="mode-pill active" onclick="setQuizMode('practice')">
-                <span class="mode-pill-icon">ðŸŽ¯</span>
+                <span class="mode-pill-icon">🎯</span>
                 <div>
                   <div class="mode-pill-name">Mashq Rejimi</div>
                   <div class="mode-pill-desc">Har bir savoldan so'ng darhol tahlil & to'g'ri javob</div>
                 </div>
               </button>
               <button type="button" id="modePillExam" class="mode-pill" onclick="setQuizMode('exam')">
-                <span class="mode-pill-icon">â±ï¸</span>
+                <span class="mode-pill-icon">⏱️</span>
                 <div>
                   <div class="mode-pill-name">Real Imtihon Rejimi</div>
                   <div class="mode-pill-desc">Vaqtli sinov, Flaglash, yakunda rasmiy ball & sertifikat</div>
@@ -449,11 +449,11 @@
         </div>
 
         <div style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <h3 style="font-size:1.15rem; color:var(--text-main); font-weight:700; margin:0;">ðŸ“š Test Bo'limlari (Partlar)</h3>
+          <h3 style="font-size:1.15rem; color:var(--text-main); font-weight:700; margin:0;">📚 Test Bo'limlari (Partlar)</h3>
           <div style="display:flex; align-items:center; gap:8px;">
             <label for="partsSortSelect" style="font-size:0.82rem; color:var(--text-muted); font-weight:600;">Tartiblash:</label>
             <select id="partsSortSelect" class="form-control" style="padding:4px 10px; font-size:0.82rem; width:auto; height:32px; border-radius:6px; background:var(--bg-card); color:var(--text-main); border:1px solid var(--border);" onchange="try { localStorage.setItem('ccna_parts_sort_mode', this.value); } catch(e){} renderPartsGrid();">
-              <option value="highest_score" selected>Eng yuqori foizlar tepada ðŸ†</option>
+              <option value="highest_score" selected>Eng yuqori foizlar tepada 🏆</option>
               <option value="default">Part bo'yicha (Part 5..20)</option>
               <option value="unattempted">Topshirilmaganlar birinchi</option>
             </select>
@@ -474,7 +474,7 @@
 
           <div style="display:flex; align-items:center; gap:12px;">
 
-            <button class="btn-secondary" onclick="confirmExitQuiz()">â¬…ï¸ Bo'limlarga Qaytish</button>
+            <button class="btn-secondary" onclick="confirmExitQuiz()">⬅️ Bo'limlarga Qaytish</button>
 
             <h3 id="activePartTitle" style="color:var(--primary); font-size:1.15rem;">Part 5</h3>
 
@@ -484,7 +484,7 @@
 
             <span id="activeModeLabel" style="font-size:0.88rem; font-weight:700; color:var(--text-muted);">Mashq Rejimi</span>
 
-            <div id="examTimer" class="stat-chip" style="display:none; color:var(--primary); font-weight:800; font-size:1rem;">â±ï¸ 00:00</div>
+            <div id="examTimer" class="stat-chip" style="display:none; color:var(--primary); font-weight:800; font-size:1rem;">⏱️ 00:00</div>
 
           </div>
 
@@ -518,7 +518,7 @@
 
                 <div style="display:flex; align-items:center; gap:10px;">
 
-                  <span id="reviewStatusIcon" style="font-size:1.5rem;">âŒ</span>
+                  <span id="reviewStatusIcon" style="font-size:1.5rem;">❌</span>
 
                   <div>
 
@@ -534,13 +534,13 @@
 
                   <button id="btnFilterWrongOnly" class="btn-secondary" style="font-size:0.82rem; padding:6px 12px;" onclick="toggleReviewFilter()">
 
-                    âŒ Faqat xatolarni ko'rish
+                    ❌ Faqat xatolarni ko'rish
 
                   </button>
 
                   <button class="btn-primary" style="font-size:0.82rem; padding:6px 14px; background:#0284c7;" onclick="returnToFinishedResults()">
 
-                    ðŸ“Š Natijaga Qaytish
+                    📊 Natijaga Qaytish
 
                   </button>
 
@@ -562,13 +562,13 @@
 
                   <button id="flagBtn" class="btn-flag" onclick="toggleFlagCurrent()" title="Keyinroq qaytish uchun belgilash">
 
-                    âš Belgilash (Flag)
+                    ⚐ Belgilash (Flag)
 
                   </button>
 
                   <button id="bookmarkBtn" class="btn-flag" onclick="toggleBookmarkCurrent()">
 
-                    â˜† Saqlash
+                    ☆ Saqlash
 
                   </button>
 
@@ -580,13 +580,13 @@
 
               <div class="hotkeys-hint">
 
-                <span>âš¡ Tezkor tugmalar:</span>
+                <span>⚡ Tezkor tugmalar:</span>
 
                 <span><span class="hotkey-badge">A, B, C, D</span> Tanlash</span>
 
-                <span><span class="hotkey-badge">â† Oldingi</span></span>
+                <span><span class="hotkey-badge">← Oldingi</span></span>
 
-                <span><span class="hotkey-badge">Keyingi â†’</span></span>
+                <span><span class="hotkey-badge">Keyingi →</span></span>
 
                 <span><span class="hotkey-badge">Enter</span> Tekshirish</span>
 
@@ -606,7 +606,7 @@
 
               <div id="explanationBox" class="explanation-box">
 
-                <div class="explanation-title">ðŸ’¡ Izoh va To'g'ri Javob</div>
+                <div class="explanation-title">💡 Izoh va To'g'ri Javob</div>
 
                 <div id="explanationText" class="explanation-text"></div>
 
@@ -616,17 +616,17 @@
 
               <div class="question-nav">
 
-                <button id="prevQBtn" class="btn-secondary" onclick="prevQuestion()">â¬…ï¸ Oldingi savol</button>
+                <button id="prevQBtn" class="btn-secondary" onclick="prevQuestion()">⬅️ Oldingi savol</button>
 
                 <div style="display:flex; gap:10px;">
 
-                  <button id="returnToResultsBtn" class="btn-secondary" style="display:none; background:var(--bg-main); border:1px solid #0284c7; color:#0284c7; font-weight:700;" onclick="returnToFinishedResults()">ðŸ“Š Natijaga Qaytish</button>
+                  <button id="returnToResultsBtn" class="btn-secondary" style="display:none; background:var(--bg-main); border:1px solid #0284c7; color:#0284c7; font-weight:700;" onclick="returnToFinishedResults()">📊 Natijaga Qaytish</button>
 
-                  <button id="checkAnswerBtn" class="btn-primary" onclick="checkCurrentAnswer()">Tekshirish âœ“</button>
+                  <button id="checkAnswerBtn" class="btn-primary" onclick="checkCurrentAnswer()">Tekshirish ✓</button>
 
-                  <button id="nextQBtn" class="btn-primary" onclick="nextQuestion()">Keyingisi âž¡ï¸</button>
+                  <button id="nextQBtn" class="btn-primary" onclick="nextQuestion()">Keyingisi ➡️</button>
 
-                  <button id="reviewExamBtn" class="btn-warning" style="display:none;" onclick="openExamReviewScreen()">Imtihonni Yakunlash ðŸ</button>
+                  <button id="reviewExamBtn" class="btn-warning" style="display:none;" onclick="openExamReviewScreen()">Imtihonni Yakunlash 🏁</button>
 
                 </div>
 
@@ -638,7 +638,7 @@
 
             <div id="reviewScreenCard" class="review-card" style="display:none;">
 
-              <h2 style="margin-bottom:8px;">ðŸ“‹ Imtihon Xulosasi va Ko'rib Chiqish (Review Screen)</h2>
+              <h2 style="margin-bottom:8px;">📋 Imtihon Xulosasi va Ko'rib Chiqish (Review Screen)</h2>
 
               <p style="color:var(--text-muted); font-size:0.92rem;">
 
@@ -690,7 +690,7 @@
 
                     <tr>
 
-                      <th>â„–</th>
+                      <th>№</th>
 
                       <th>Savol Mazmuni</th>
 
@@ -712,11 +712,11 @@
 
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
 
-                <button class="btn-secondary" onclick="closeReviewScreen()">â¬…ï¸ Savollarga Qaytish</button>
+                <button class="btn-secondary" onclick="closeReviewScreen()">⬅️ Savollarga Qaytish</button>
 
                 <button class="btn-primary" style="padding:12px 24px; font-size:1rem;" onclick="submitFinalExam()">
 
-                  Tasdiqlash va Imtihonni Topshirish ðŸŽ¯
+                  Tasdiqlash va Imtihonni Topshirish 🎯
 
                 </button>
 
@@ -752,19 +752,19 @@
 
                 <button id="btnReviewWrong" class="btn-primary" style="background:#ef4444; border-color:#dc2626; padding:12px 22px; font-size:1rem; font-weight:700; box-shadow:0 4px 12px rgba(239,68,68,0.3);" onclick="openQuizReviewMode(true)">
 
-                  ðŸ” Xato Savollarni Ko'rish & Tahlil (<span id="wrongCountBadge">0</span> ta)
+                  🔍 Xato Savollarni Ko'rish & Tahlil (<span id="wrongCountBadge">0</span> ta)
 
                 </button>
 
                 <button id="btnReviewAll" class="btn-secondary" style="padding:12px 20px; font-size:1rem; font-weight:600;" onclick="openQuizReviewMode(false)">
 
-                  ðŸ“– Barcha Savollarni Tahlil Qilish
+                  📖 Barcha Savollarni Tahlil Qilish
 
                 </button>
 
                 <button id="btnRetryWrong" class="btn-warning" style="padding:12px 20px; font-size:1rem; font-weight:700;" onclick="retryWrongQuestionsOnly()">
 
-                  ðŸ”„ Faqat Xatolarni Qaytadan Yechish
+                  🔄 Faqat Xatolarni Qaytadan Yechish
 
                 </button>
 
@@ -774,7 +774,7 @@
 
                 <button class="btn-primary" style="background:#059669; padding:12px 24px; font-size:1rem;" onclick="openCertificateModal()">
 
-                  ðŸ† Rasmiy CCNA Sertifikatini Ko'rish va Yuklash
+                  🏆 Rasmiy CCNA Sertifikatini Ko'rish va Yuklash
 
                 </button>
 
@@ -782,9 +782,9 @@
 
               <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
 
-                <button class="btn-primary" onclick="backToPartsList()">Boshqa Partni Tanlash ðŸ“š</button>
+                <button class="btn-primary" onclick="backToPartsList()">Boshqa Partni Tanlash 📚</button>
 
-                <button class="btn-secondary" onclick="restartCurrentPart()">Ushbu Partni Qaytadan Yechish ðŸ”„</button>
+                <button class="btn-secondary" onclick="restartCurrentPart()">Ushbu Partni Qaytadan Yechish 🔄</button>
 
               </div>
 
@@ -842,7 +842,7 @@
 
         <div>
 
-          <h2 style="font-size:1.6rem; margin-bottom:6px;">ðŸ“– O'qish & Ko'z Xotirasi Mashg'ulot Zali</h2>
+          <h2 style="font-size:1.6rem; margin-bottom:6px;">📖 O'qish & Ko'z Xotirasi Mashg'ulot Zali</h2>
 
           <p style="opacity:0.9; font-size:0.95rem; max-width:650px;">
 
@@ -854,17 +854,17 @@
 
         <div class="study-view-tabs">
 
-          <button id="studyTabBook" class="study-view-btn active" onclick="switchStudyView('book')">ðŸ“š Konspekt</button>
+          <button id="studyTabBook" class="study-view-btn active" onclick="switchStudyView('book')">📚 Konspekt</button>
 
-          <button id="studyTabFlash" class="study-view-btn" onclick="switchStudyView('flash')">ðŸƒ Leitner Flashcard</button>
+          <button id="studyTabFlash" class="study-view-btn" onclick="switchStudyView('flash')">🃏 Leitner Flashcard</button>
 
-          <button id="studyTabMatch" class="study-view-btn" onclick="switchStudyView('match')">ðŸ§© Match Pairs</button>
+          <button id="studyTabMatch" class="study-view-btn" onclick="switchStudyView('match')">🧩 Match Pairs</button>
 
-          <button id="studyTabBlitz" class="study-view-btn" onclick="switchStudyView('blitz')">âš¡ Speed Blitz</button>
+          <button id="studyTabBlitz" class="study-view-btn" onclick="switchStudyView('blitz')">⚡ Speed Blitz</button>
 
-          <button id="studyTabDragDrop" class="study-view-btn" onclick="switchStudyView('dragdrop')">ðŸŽ¯ Drag & Drop</button>
+          <button id="studyTabDragDrop" class="study-view-btn" onclick="switchStudyView('dragdrop')">🎯 Drag & Drop</button>
 
-          <button id="studyTabKeys" class="study-view-btn" onclick="switchStudyView('keys')">âš¡ Kalit So'zlar</button>
+          <button id="studyTabKeys" class="study-view-btn" onclick="switchStudyView('keys')">⚡ Kalit So'zlar</button>
 
         </div>
 
@@ -879,11 +879,11 @@
           <label style="font-weight:700; font-size:0.88rem; color:var(--text-muted);">Bo'limni tanlang:</label>
 
           <div style="display:flex; align-items:center; gap:6px;">
-            <button type="button" class="btn btn-secondary" onclick="navStudyPart('prev')" title="Oldingi bo'lim" style="padding:6px 11px; font-weight:700; font-size:0.85rem; border-radius:6px; cursor:pointer;">â—€</button>
+            <button type="button" class="btn btn-secondary" onclick="navStudyPart('prev')" title="Oldingi bo'lim" style="padding:6px 11px; font-weight:700; font-size:0.85rem; border-radius:6px; cursor:pointer;">◀</button>
             <select id="studySourceSelect" class="form-control" style="width:auto; padding:8px 14px; min-width:210px;" onchange="onStudyPartChange(this.value)">
               <option value="all">Barcha Bo'limlar (1331 ta savol)</option>
             </select>
-            <button type="button" class="btn btn-secondary" onclick="navStudyPart('next')" title="Keyingi bo'lim" style="padding:6px 11px; font-weight:700; font-size:0.85rem; border-radius:6px; cursor:pointer;">â–¶</button>
+            <button type="button" class="btn btn-secondary" onclick="navStudyPart('next')" title="Keyingi bo'lim" style="padding:6px 11px; font-weight:700; font-size:0.85rem; border-radius:6px; cursor:pointer;">▶</button>
           </div>
 
         </div>
@@ -892,7 +892,7 @@
 
           <div style="position:relative; display:flex; align-items:center; max-width:320px; width:100%;">
             <input type="search" id="studySearchInput" name="study_keyword_search_no_autofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="form-control" placeholder="Kalit so'z bo'yicha tezkor qidirish..." style="padding-right:32px; width:100%;" oninput="renderStudyContent()">
-            <button type="button" id="studySearchClearBtn" onclick="clearStudySearch()" style="position:absolute; right:8px; background:none; border:none; color:var(--text-muted); cursor:pointer; font-weight:bold; font-size:1.05rem; display:none; padding:4px;" title="Qidiruvni tozalash">âœ•</button>
+            <button type="button" id="studySearchClearBtn" onclick="clearStudySearch()" style="position:absolute; right:8px; background:none; border:none; color:var(--text-muted); cursor:pointer; font-weight:bold; font-size:1.05rem; display:none; padding:4px;" title="Qidiruvni tozalash">✕</button>
           </div>
 
           <span id="studyResultsCount" style="font-size:0.85rem; font-weight:700; color:var(--primary); white-space:nowrap;">0 ta savol</span>
@@ -929,7 +929,7 @@
 
               <div id="flashcardHintText" style="color:var(--text-muted); font-size:0.88rem; margin-bottom:12px;">
 
-                ðŸ’¡ Javobni ochish uchun kartaning ustiga bosing (yoki Space)
+                💡 Javobni ochish uchun kartaning ustiga bosing (yoki Space)
 
               </div>
 
@@ -949,11 +949,11 @@
 
           <div class="flashcard-nav">
 
-            <button class="btn-secondary" onclick="prevFlashcard()">â¬…ï¸ Oldingi</button>
+            <button class="btn-secondary" onclick="prevFlashcard()">⬅️ Oldingi</button>
 
-            <button class="btn-primary" onclick="flipFlashcard()">ðŸ‘ï¸ Javobni Ko'rish / Yashirish</button>
+            <button class="btn-primary" onclick="flipFlashcard()">👁️ Javobni Ko'rish / Yashirish</button>
 
-            <button class="btn-primary" onclick="nextFlashcard()">Keyingi âž¡ï¸</button>
+            <button class="btn-primary" onclick="nextFlashcard()">Keyingi ➡️</button>
 
           </div>
 
@@ -967,7 +967,7 @@
 
         <div class="guide-card">
 
-          <h3 style="color:var(--primary); margin-bottom:8px;">âš¡ CCNA Eng Mashhur Kalit So'zlar Bog'liqligi (Keyword Match Matrix)</h3>
+          <h3 style="color:var(--primary); margin-bottom:8px;">⚡ CCNA Eng Mashhur Kalit So'zlar Bog'liqligi (Keyword Match Matrix)</h3>
 
           <p style="color:var(--text-muted); font-size:0.92rem; margin-bottom:16px;">
 
@@ -1005,7 +1005,7 @@
 
         <div style="text-align:center; margin-bottom:16px;">
 
-          <h3 style="font-size:1.3rem; color:var(--text-main);">ðŸ§© Termin va Javoblarni Juftlash (Memory Puzzle)</h3>
+          <h3 style="font-size:1.3rem; color:var(--text-main);">🧩 Termin va Javoblarni Juftlash (Memory Puzzle)</h3>
 
           <p style="color:var(--text-muted); font-size:0.9rem;">Chapdagi terminni va unga mos o'ngdagi to'g'ri javobni tanlang. To'g'ri juftlanganlar yashil bo'lib birikadi!</p>
 
@@ -1027,7 +1027,7 @@
 
         <div style="text-align:center; margin-top:20px;">
 
-          <button class="btn-primary" onclick="initMatchGame()">Yangi Raund Boshlash ðŸ”„</button>
+          <button class="btn-primary" onclick="initMatchGame()">Yangi Raund Boshlash 🔄</button>
 
         </div>
 
@@ -1041,7 +1041,7 @@
 
           <div>
 
-            <h2 style="font-size:1.5rem; margin-bottom:4px;">âš¡ 60 Soniyalik Tezkor Blits (Speed Reflex)</h2>
+            <h2 style="font-size:1.5rem; margin-bottom:4px;">⚡ 60 Soniyalik Tezkor Blits (Speed Reflex)</h2>
 
             <p style="opacity:0.9; font-size:0.9rem;">Savollarni o'qib darhol to'g'ri javobni tanlang! Har bir to'g'ri javob Combo hisobini oshiradi.</p>
 
@@ -1051,9 +1051,9 @@
 
             <div class="blitz-score-chip">
 
-              <span>ðŸŽ¯ Ball:</span> <b id="blitzScore">0</b>
+              <span>🎯 Ball:</span> <b id="blitzScore">0</b>
 
-              <span id="blitzStreakBadge" class="blitz-streak-badge" style="display:none;">Combo x2! ðŸ”¥</span>
+              <span id="blitzStreakBadge" class="blitz-streak-badge" style="display:none;">Combo x2! 🔥</span>
 
             </div>
 
@@ -1087,7 +1087,7 @@
 
             <button id="blitzStartBtn" class="btn-primary" style="padding:14px 28px; font-size:1.1rem;" onclick="startSpeedBlitz()">
 
-              Blitsni Boshlash â±ï¸
+              Blitsni Boshlash ⏱️
 
             </button>
 
@@ -1105,7 +1105,7 @@
 
           <div>
 
-            <h3 style="font-size:1.3rem; color:var(--text-main);">ðŸŽ¯ Cisco CCNA Rasmiy Drag & Drop Mashqlari</h3>
+            <h3 style="font-size:1.3rem; color:var(--text-main);">🎯 Cisco CCNA Rasmiy Drag & Drop Mashqlari</h3>
 
             <p style="color:var(--text-muted); font-size:0.9rem;">Chapdagi buyruq yoki standartni bosib tanlang, so'ng o'ngdagi mos bo'sh katak ustiga bosing!</p>
 
@@ -1131,7 +1131,7 @@
 
           <div class="dd-pool">
 
-            <div class="dd-pool-title">ðŸ“Œ Variantlar (Tanlash uchun bosing):</div>
+            <div class="dd-pool-title">📌 Variantlar (Tanlash uchun bosing):</div>
 
             <div id="ddPoolContainer" class="dd-items-container"></div>
 
@@ -1141,7 +1141,7 @@
 
           <div class="dd-targets">
 
-            <div class="dd-target-title">ðŸŽ¯ Joylashtirish Kataklari:</div>
+            <div class="dd-target-title">🎯 Joylashtirish Kataklari:</div>
 
             <div id="ddTargetsContainer"></div>
 
@@ -1153,17 +1153,17 @@
 
           <div style="display:flex; gap:10px;">
 
-            <button class="btn-primary" onclick="checkDragDropAnswers()">Tekshirish âœ“</button>
+            <button class="btn-primary" onclick="checkDragDropAnswers()">Tekshirish ✓</button>
 
-            <button class="btn-secondary" onclick="resetCurrentDragDrop()">Qayta tiklash ðŸ”„</button>
+            <button class="btn-secondary" onclick="resetCurrentDragDrop()">Qayta tiklash 🔄</button>
 
           </div>
 
           <div style="display:flex; gap:10px;">
 
-            <button class="btn-secondary" onclick="prevDragDropExercise()">â¬…ï¸ Oldingi mashq</button>
+            <button class="btn-secondary" onclick="prevDragDropExercise()">⬅️ Oldingi mashq</button>
 
-            <button class="btn-secondary" onclick="nextDragDropExercise()">Keyingi mashq âž¡ï¸</button>
+            <button class="btn-secondary" onclick="nextDragDropExercise()">Keyingi mashq ➡️</button>
 
           </div>
 
@@ -1186,7 +1186,7 @@
 
             <h2 style="font-size:1.45rem; display:flex; align-items:center; gap:8px;">
 
-              ðŸ‘‘ Administrator Boshqaruv Markazi
+              👑 Administrator Boshqaruv Markazi
 
             </h2>
 
@@ -1202,19 +1202,19 @@
 
             <button class="btn-primary" onclick="openAddStudentModal()" style="background:#059669; font-weight:700;">
 
-              âž• Yangi Foydalanuvchi / Admin Qo'shish
+              ➕ Yangi Foydalanuvchi / Admin Qo'shish
 
             </button>
 
             <button class="btn-primary" onclick="exportResultsToCSV()">
 
-              ðŸ“¥ Natijalarni Excel (CSV)
+              📥 Natijalarni Excel (CSV)
 
             </button>
 
             <button class="btn-danger" onclick="clearAllResults()">
 
-              ðŸ—‘ï¸ Test Tarixini Tozalash
+              🗑️ Test Tarixini Tozalash
 
             </button>
 
@@ -1228,7 +1228,7 @@
 
           <div class="admin-stat-box">
 
-            <div class="admin-stat-icon">ðŸ‘¥</div>
+            <div class="admin-stat-icon">👥</div>
 
             <div class="admin-stat-info">
 
@@ -1242,7 +1242,7 @@
 
           <div class="admin-stat-box">
 
-            <div class="admin-stat-icon">ðŸ“</div>
+            <div class="admin-stat-icon">📝</div>
 
             <div class="admin-stat-info">
 
@@ -1256,7 +1256,7 @@
 
           <div class="admin-stat-box">
 
-            <div class="admin-stat-icon">ðŸŽ¯</div>
+            <div class="admin-stat-icon">🎯</div>
 
             <div class="admin-stat-info">
 
@@ -1270,7 +1270,7 @@
 
           <div class="admin-stat-box">
 
-            <div class="admin-stat-icon">ðŸ†</div>
+            <div class="admin-stat-icon">🏆</div>
 
             <div class="admin-stat-info">
 
@@ -1290,33 +1290,33 @@
 
           <button id="adminTabBtnStudents" class="admin-subnav-btn active" onclick="switchAdminTab('students')">
 
-            ðŸ‘¥ Foydalanuvchilar & Adminlar (<span id="adminStudentsBadge">0</span>)
+            👥 Foydalanuvchilar & Adminlar (<span id="adminStudentsBadge">0</span>)
 
           </button>
 
           <button id="adminTabBtnResults" class="admin-subnav-btn" onclick="switchAdminTab('results')">
 
-            ðŸ“Š Barcha Test Natijalari (<span id="adminResultsBadge">0</span>)
+            📊 Barcha Test Natijalari (<span id="adminResultsBadge">0</span>)
 
           </button>
 
           <button id="adminTabBtnCharts" class="admin-subnav-btn" onclick="switchAdminTab('charts')">
 
-            ðŸ“ˆ Grafik Tahlillar & Statistika
+            📈 Grafik Tahlillar & Statistika
 
           </button>
 
           <button id="adminTabBtnLeaderboard" class="admin-subnav-btn" onclick="switchAdminTab('leaderboard')">
 
-            ðŸ† Talabalar Reytingi (Top)
+            🏆 Talabalar Reytingi (Top)
 
           </button>
           
           <button id="adminTabBtnChat" class="admin-subnav-btn" onclick="switchAdminTab('chat')" style="color:#0284c7; font-weight:700;">
-            ðŸ’¬ Talabalar bilan Chat (<span id="adminChatBadge">0</span>)
+            💬 Talabalar bilan Chat (<span id="adminChatBadge">0</span>)
           </button>
           <button id="adminTabBtnSecurity" class="admin-subnav-btn" onclick="switchAdminTab('security')" style="color:#ef4444; font-weight:700;">
-            ðŸš¨ Xavfsizlik Auditi & Qurilmalar (<span id="adminSecurityBadge">0</span>)
+            🚨 Xavfsizlik Auditi & Qurilmalar (<span id="adminSecurityBadge">0</span>)
           </button>
 
         </div>
@@ -1331,16 +1331,16 @@
 
               <div style="position:relative; flex:1; min-width:180px; display:flex; align-items:center;">
                 <input type="search" id="adminStudentSearch" name="student_search_filter_no_autofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')" class="form-control" style="width:100%; padding-right:28px;" placeholder="Ism yoki login bo'yicha qidirish..." oninput="renderAdminStudentsList()">
-                <button type="button" onclick="clearAdminStudentSearch()" style="position:absolute; right:8px; background:none; border:none; cursor:pointer; font-size:0.95rem; color:var(--text-muted); padding:2px 4px;" title="Qidiruvni tozalash">âœ•</button>
+                <button type="button" onclick="clearAdminStudentSearch()" style="position:absolute; right:8px; background:none; border:none; cursor:pointer; font-size:0.95rem; color:var(--text-muted); padding:2px 4px;" title="Qidiruvni tozalash">✕</button>
               </div>
 
               <select id="adminRoleFilter" class="form-control" style="width:170px;" onchange="renderAdminStudentsList()">
 
                 <option value="all">Barcha rollar</option>
 
-                <option value="admin">ðŸ‘‘ Faqat Adminlar</option>
+                <option value="admin">👑 Faqat Adminlar</option>
 
-                <option value="student">ðŸ‘¤ Faqat Foydalanuvchilar</option>
+                <option value="student">👤 Faqat Foydalanuvchilar</option>
 
               </select>
 
@@ -1354,10 +1354,10 @@
 
             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
               <button type="button" class="btn-secondary" onclick="manualSyncAdminStudents()" style="font-size:0.82rem; padding:6px 12px; border-radius:7px; font-weight:700;" title="Bulutdagi yangi ro'yxatdan o'tganlarni tortib olish">
-                ðŸ”„ Bulutdan Yangilash
+                🔄 Bulutdan Yangilash
               </button>
               <button type="button" class="btn-secondary" onclick="clearAllStudents()" style="background:rgba(239,68,68,0.12); color:#ef4444; border:1px solid rgba(239,68,68,0.3); font-size:0.82rem; padding:6px 12px; border-radius:7px; font-weight:700;" title="Barcha talabalarni tozalash">
-                ðŸ—‘ï¸ Bazani Tozalash
+                🗑️ Bazani Tozalash
               </button>
               <span style="font-size:0.85rem; color:var(--text-muted);" id="adminStudentCountText"></span>
             </div>
@@ -1372,7 +1372,7 @@
 
                 <tr>
 
-                  <th style="width:36px; text-align:center;">â„–</th>
+                  <th style="width:36px; text-align:center;">№</th>
 
                   <th style="min-width:130px;">F.I.SH</th>
 
@@ -1414,7 +1414,7 @@
 
             <div style="position:relative; display:flex; align-items:center; max-width:260px; flex:1;">
               <input type="search" id="adminResultsSearch" name="results_search_filter_no_autofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')" class="form-control" style="width:100%; padding-right:28px;" placeholder="Qidirish (ism, part)..." oninput="renderAdminResultsList()">
-              <button type="button" onclick="clearAdminResultsSearch()" style="position:absolute; right:8px; background:none; border:none; cursor:pointer; font-size:0.95rem; color:var(--text-muted); padding:2px 4px;" title="Qidiruvni tozalash">âœ•</button>
+              <button type="button" onclick="clearAdminResultsSearch()" style="position:absolute; right:8px; background:none; border:none; cursor:pointer; font-size:0.95rem; color:var(--text-muted); padding:2px 4px;" title="Qidiruvni tozalash">✕</button>
             </div>
 
             <select id="adminResultPartFilter" class="form-control" style="width:auto;" onchange="renderAdminResultsList()">
@@ -1427,9 +1427,9 @@
 
               <option value="all">Barcha Natijalar</option>
 
-              <option value="pass">Faqat O'tganlar (â‰¥82.5%) âœ…</option>
+              <option value="pass">Faqat O'tganlar (≥82.5%) ✅</option>
 
-              <option value="fail">Yiqilganlar (&lt;82.5%) âš ï¸</option>
+              <option value="fail">Yiqilganlar (&lt;82.5%) ⚠️</option>
 
             </select>
 
@@ -1443,7 +1443,7 @@
 
                 <tr>
 
-                  <th style="width:40px;">â„–</th>
+                  <th style="width:40px;">№</th>
 
                   <th>Talaba F.I.SH</th>
 
@@ -1481,7 +1481,7 @@
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
             <div>
               <h3 style="margin:0; font-size:1.25rem; color:var(--text-main); display:flex; align-items:center; gap:8px;">
-                ðŸ’¬ Talabalar bilan Jonli Chat Markazi
+                💬 Talabalar bilan Jonli Chat Markazi
               </h3>
               <p style="margin:4px 0 0; color:var(--text-muted); font-size:0.88rem;">
                 Har bir talaba bilan to'g'ridan-to'g'ri xabarlashish, savollarga javob berish va yangi qurilmalarga ruxsat berish
@@ -1489,7 +1489,7 @@
             </div>
             <div>
               <button type="button" onclick="adminClearCurrentChatHistory()" class="btn-action-icon" style="padding:7px 13px; border-radius:8px; border-color:var(--border);" title="Tanlangan talaba bilan yozishmani tozalash">
-                ðŸ—‘ï¸ Suhbatni tozalash
+                🗑️ Suhbatni tozalash
               </button>
             </div>
           </div>
@@ -1499,7 +1499,7 @@
             <!-- Sidebar: Conversations List -->
             <div class="admin-chat-sidebar">
               <div style="padding:12px; border-bottom:1px solid var(--border);">
-                <input type="text" id="adminChatSearchInput" placeholder="ðŸ” Talaba ismi yoki login..." oninput="renderAdminChatConversations()" style="width:100%; padding:8px 12px; border:1px solid var(--border); border-radius:8px; background:var(--bg-main); color:var(--text-main); font-size:0.88rem;">
+                <input type="text" id="adminChatSearchInput" placeholder="🔍 Talaba ismi yoki login..." oninput="renderAdminChatConversations()" style="width:100%; padding:8px 12px; border:1px solid var(--border); border-radius:8px; background:var(--bg-main); color:var(--text-main); font-size:0.88rem;">
               </div>
               <div id="adminChatConversationsList" class="admin-conversations-list"></div>
             </div>
@@ -1510,17 +1510,17 @@
               <div id="adminActiveChatHeader" class="admin-chat-thread-header" style="display:none;">
                 <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
                   <button type="button" class="admin-chat-back-btn" onclick="adminCloseActiveChat()" title="Talabalar ro'yxatiga qaytish">
-                    â† Talabalar
+                    ← Talabalar
                   </button>
                   <div id="adminChatActiveAvatar" style="width:36px; height:36px; border-radius:50%; background:var(--primary); color:white; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1rem; flex-shrink:0;">
-                    ðŸ‘¤
+                    👤
                   </div>
                   <div style="min-width:0; flex:1;">
                     <div id="adminChatActiveName" style="font-weight:700; font-size:0.95rem; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                       Talaba
                     </div>
                     <div id="adminChatActiveSub" style="font-size:0.75rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                      Login â€¢ Guruh â€¢ Bog'langan qurilma
+                      Login • Guruh • Bog'langan qurilma
                     </div>
                   </div>
                 </div>
@@ -1528,7 +1528,7 @@
                 <!-- Quick actions inside chat -->
                 <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
                   <button type="button" id="adminChatResetDevBtn" onclick="adminQuickApproveDeviceFromChat()" class="btn-action-icon" style="background:#10b981; color:white; border-color:#059669; padding:5px 10px; border-radius:6px; font-weight:700; font-size:0.78rem; display:inline-flex; align-items:center; gap:4px;" title="Talabaning yangi qurilmasiga darhol ruxsat berish">
-                    ðŸ“± Yangi qurilmaga ruxsat
+                    📱 Yangi qurilmaga ruxsat
                   </button>
                 </div>
               </div>
@@ -1536,7 +1536,7 @@
               <!-- Message list area -->
               <div id="adminChatMessagesArea" class="admin-chat-messages-area">
                 <div style="text-align:center; padding:50px 20px; color:var(--text-muted);">
-                  <div style="font-size:2.5rem; margin-bottom:8px;">ðŸ’¬</div>
+                  <div style="font-size:2.5rem; margin-bottom:8px;">💬</div>
                   Talaba bilan yozishmani boshlash uchun chap tomondan talabani tanlang
                 </div>
               </div>
@@ -1545,14 +1545,14 @@
               <form id="adminChatReplyForm" class="admin-chat-footer" style="display:none; flex-direction:column; gap:6px;" onsubmit="event.preventDefault(); handleSendAdminReply(); return false;">
                 <div id="adminChatImgPreview" style="display:none; padding:4px 8px; background:var(--bg-main); border-radius:6px; font-size:0.8rem; align-items:center; gap:8px;">
                   <img id="adminPreviewThumb" style="width:32px; height:32px; border-radius:4px; object-fit:cover;">
-                  <span style="flex:1; color:var(--text-main);">ðŸ“· Rasm biriktirildi</span>
-                  <button type="button" onclick="cancelAdminImageAttach()" style="background:none; border:none; color:#ef4444; font-weight:bold; cursor:pointer;">âœ•</button>
+                  <span style="flex:1; color:var(--text-main);">📷 Rasm biriktirildi</span>
+                  <button type="button" onclick="cancelAdminImageAttach()" style="background:none; border:none; color:#ef4444; font-weight:bold; cursor:pointer;">✕</button>
                 </div>
                 <div style="display:flex; gap:8px; align-items:center; width:100%;">
                   <input type="file" id="adminChatImageInput" accept="image/*" style="display:none;" onchange="handleAdminImageSelect(event)">
-                  <button type="button" class="btn-chat-attach" onclick="document.getElementById('adminChatImageInput').click()" title="ðŸ“· Rasm biriktirish">ðŸ“·</button>
+                  <button type="button" class="btn-chat-attach" onclick="document.getElementById('adminChatImageInput').click()" title="📷 Rasm biriktirish">📷</button>
                   <input type="text" id="adminChatReplyInput" placeholder="Talabaga javob yozing..." autocomplete="off" style="flex:1; padding:10px 14px; border:1px solid var(--border); border-radius:20px; background:var(--bg-main); color:var(--text-main); font-size:0.92rem; outline:none;">
-                  <button type="submit" class="btn-primary" style="border-radius:20px; padding:8px 18px; font-weight:700;">Javob âœˆï¸</button>
+                  <button type="submit" class="btn-primary" style="border-radius:20px; padding:8px 18px; font-weight:700;">Javob ✈️</button>
                 </div>
               </form>
             </div>
@@ -1563,7 +1563,7 @@
           <!-- Live alert banner for Admin -->
           <div id="adminSecurityLiveBanner" style="display:none; background:rgba(239, 68, 68, 0.15); border:1px solid rgba(239, 68, 68, 0.45); border-radius:10px; padding:12px 18px; margin-bottom:18px; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
             <div style="display:flex; align-items:center; gap:10px; color:#ef4444; font-weight:700; font-size:0.95rem;">
-              <span style="font-size:1.4rem;">ðŸš¨</span>
+              <span style="font-size:1.4rem;">🚨</span>
               <span id="adminSecurityBannerText">Noma'lum qurilmalardan kirishga urinishlar aniqlandi!</span>
             </div>
             <button type="button" class="btn-primary" onclick="adminClearAllAlerts()" style="background:#ef4444; border-color:#dc2626; padding:6px 14px; font-size:0.84rem; border-radius:6px; cursor:pointer;">
@@ -1574,7 +1574,7 @@
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
             <div>
               <h3 style="margin:0; font-size:1.25rem; color:var(--text-main); display:flex; align-items:center; gap:8px;">
-                ðŸ›¡ï¸ Noma'lum Qurilmalar & Xavfsizlik Auditi Jurnali
+                🛡️ Noma'lum Qurilmalar & Xavfsizlik Auditi Jurnali
               </h3>
               <p style="margin:4px 0 0; color:var(--text-muted); font-size:0.88rem;">
                 Bitta hisobdan boshqa begona kompyuter yoki telefondan kirishga urinishlar tarixi
@@ -1582,7 +1582,7 @@
             </div>
             <div style="display:flex; gap:10px;">
               <button type="button" onclick="adminClearAllAlerts()" class="btn-action-icon" style="padding:8px 14px; border-radius:8px; border-color:var(--border);" title="Barcha jurnallarni tozalash">
-                ðŸ—‘ï¸ Tarixni tozalash
+                🗑️ Tarixni tozalash
               </button>
             </div>
           </div>
@@ -1657,25 +1657,25 @@
 
             <button type="button" id="chartsPillOverview" class="charts-view-pill active" onclick="switchChartsSubView('overview')">
 
-              ðŸ“Š Umumiy Tahlil & Spidometr
+              📊 Umumiy Tahlil & Spidometr
 
             </button>
 
             <button type="button" id="chartsPillHeatmap" class="charts-view-pill" onclick="switchChartsSubView('heatmap')">
 
-              ðŸ—ºï¸ O'zlashtirish Matritsasi (Heatmap)
+              🗺️ O'zlashtirish Matritsasi (Heatmap)
 
             </button>
 
             <button type="button" id="chartsPillParts" class="charts-view-pill" onclick="switchChartsSubView('parts')">
 
-              ðŸ“ˆ Partlar Grafigi (Part 5 - 16)
+              📈 Partlar Grafigi (Part 5 - 16)
 
             </button>
 
             <button type="button" id="chartsPillStudents" class="charts-view-pill" onclick="switchChartsSubView('students')">
 
-              ðŸ† Talabalar Reytingi & Guruhlar
+              🏆 Talabalar Reytingi & Guruhlar
 
             </button>
 
@@ -1691,7 +1691,7 @@
 
               <div class="admin-insight-card">
 
-                <div class="insight-icon" style="background:rgba(16, 185, 129, 0.15); color:#10b981;">ðŸ†</div>
+                <div class="insight-icon" style="background:rgba(16, 185, 129, 0.15); color:#10b981;">🏆</div>
 
                 <div>
 
@@ -1707,7 +1707,7 @@
 
               <div class="admin-insight-card">
 
-                <div class="insight-icon" style="background:rgba(0, 118, 206, 0.15); color:#0076ce;">âš¡</div>
+                <div class="insight-icon" style="background:rgba(0, 118, 206, 0.15); color:#0076ce;">⚡</div>
 
                 <div>
 
@@ -1723,11 +1723,11 @@
 
               <div class="admin-insight-card">
 
-                <div class="insight-icon" style="background:rgba(245, 158, 11, 0.15); color:#f59e0b;">ðŸŽ¯</div>
+                <div class="insight-icon" style="background:rgba(245, 158, 11, 0.15); color:#f59e0b;">🎯</div>
 
                 <div>
 
-                  <div class="insight-title">O'tish Ko'rsatkichi (â‰¥82.5%)</div>
+                  <div class="insight-title">O'tish Ko'rsatkichi (≥82.5%)</div>
 
                   <div class="insight-value" id="chartPassRate">0%</div>
 
@@ -1739,7 +1739,7 @@
 
               <div class="admin-insight-card">
 
-                <div class="insight-icon" style="background:rgba(139, 92, 246, 0.15); color:#8b5cf6;">ðŸ›¡ï¸</div>
+                <div class="insight-icon" style="background:rgba(139, 92, 246, 0.15); color:#8b5cf6;">🛡️</div>
 
                 <div>
 
@@ -1767,7 +1767,7 @@
 
                   <div>
 
-                    <h3 class="chart-title">ðŸŽ¯ Cisco CCNA Imtihon Spidometri</h3>
+                    <h3 class="chart-title">🎯 Cisco CCNA Imtihon Spidometri</h3>
 
                     <p class="chart-subtitle">O'quvchilarning umumiy o'tish balli (82.5% Pass ko'rsatkichi)</p>
 
@@ -1785,7 +1785,7 @@
 
                 <div id="gaugePassBadge" class="gauge-pass-badge" style="background:rgba(239, 68, 68, 0.15); color:#ef4444; border:1px solid rgba(239, 68, 68, 0.3);">
 
-                  âš ï¸ TESTLAR KUTILMOQDA
+                  ⚠️ TESTLAR KUTILMOQDA
 
                 </div>
 
@@ -1805,7 +1805,7 @@
 
                   <div>
 
-                    <h3 class="chart-title">ðŸ© Natijalar Taqsimoti</h3>
+                    <h3 class="chart-title">🍩 Natijalar Taqsimoti</h3>
 
                     <p class="chart-subtitle">Ballar toifalari bo'yicha ulushlar</p>
 
@@ -1845,7 +1845,7 @@
 
                 <div>
 
-                  <h3 class="chart-title">ðŸ“ˆ Natijalar Dinamikasi va O'sish Tendentsiyasi</h3>
+                  <h3 class="chart-title">📈 Natijalar Dinamikasi va O'sish Tendentsiyasi</h3>
 
                   <p class="chart-subtitle">Topshirilgan testlar ketma-ketligi bo'yicha ballarning o'zgarishi</p>
 
@@ -1873,7 +1873,7 @@
 
                 <div>
 
-                  <h3 class="chart-title">ðŸ—ºï¸ Talabalar va Bo'limlar Matritsasi (Mastery Heatmap)</h3>
+                  <h3 class="chart-title">🗺️ Talabalar va Bo'limlar Matritsasi (Mastery Heatmap)</h3>
 
                   <p class="chart-subtitle">Har bir talabaning har bir CCNA bo'limi bo'yicha o'zlashtirish ko'rsatkichi</p>
 
@@ -1881,13 +1881,13 @@
 
                 <div class="chart-badge-legend">
 
-                  <span><span class="legend-dot" style="background:#10b981;"></span> â‰¥82.5% O'tgan</span>
+                  <span><span class="legend-dot" style="background:#10b981;"></span> ≥82.5% O'tgan</span>
 
                   <span style="margin-left:12px;"><span class="legend-dot" style="background:#f59e0b;"></span> 70-82% O'rtacha</span>
 
                   <span style="margin-left:12px;"><span class="legend-dot" style="background:#ef4444;"></span> &lt;70% Xatolar ko'p</span>
 
-                  <span style="margin-left:12px;"><span class="legend-dot" style="background:rgba(255,255,255,0.15);"></span> â€” Topshirilmagan</span>
+                  <span style="margin-left:12px;"><span class="legend-dot" style="background:rgba(255,255,255,0.15);"></span> — Topshirilmagan</span>
 
                 </div>
 
@@ -1913,7 +1913,7 @@
 
                 <div>
 
-                  <h3 class="chart-title">ðŸ“Š CCNA Bo'limlari (Part 5 - 16 & Full Exam) O'zlashtirilishi</h3>
+                  <h3 class="chart-title">📊 CCNA Bo'limlari (Part 5 - 16 & Full Exam) O'zlashtirilishi</h3>
 
                   <p class="chart-subtitle">Mavzular bo'yicha o'rtacha ball (%) va testlar soni (Oltin chiziq: 82.5% Cisco o'tish chegarasi)</p>
 
@@ -1921,7 +1921,7 @@
 
                 <div class="chart-badge-legend">
 
-                  <span><span class="legend-dot" style="background:#10b981;"></span> â‰¥82.5% A'lo</span>
+                  <span><span class="legend-dot" style="background:#10b981;"></span> ≥82.5% A'lo</span>
 
                   <span style="margin-left:10px;"><span class="legend-dot" style="background:#f59e0b;"></span> 70-82% Yaxshi</span>
 
@@ -1959,7 +1959,7 @@
 
                 <div>
 
-                  <h3 class="chart-title">ðŸ† Yetakchi Talabalar Shohsupasi (Top 3)</h3>
+                  <h3 class="chart-title">🏆 Yetakchi Talabalar Shohsupasi (Top 3)</h3>
 
                   <p class="chart-subtitle">Eng yuqori o'rtacha ball va faollik ko'rsatgan talabalar</p>
 
@@ -1983,7 +1983,7 @@
 
                 <div>
 
-                  <h3 class="chart-title">ðŸ‘¥ Guruhlar va Yo'nalishlar Ko'rsatkichi</h3>
+                  <h3 class="chart-title">👥 Guruhlar va Yo'nalishlar Ko'rsatkichi</h3>
 
                   <p class="chart-subtitle">O'quv guruhlari kesimida talabalar, testlar va muvaffaqiyat darajasi</p>
 
@@ -2010,7 +2010,7 @@
         <div class="admin-header">
           <div>
             <h2 id="studentResultsTitle" style="font-size:1.45rem; display:flex; align-items:center; gap:8px;">
-              ðŸ“Š Mening Test Natijalarim & Ko'rsatkichlarim
+              📊 Mening Test Natijalarim & Ko'rsatkichlarim
             </h2>
             <p id="studentResultsSubtitle" style="color:var(--text-muted); font-size:0.92rem;">
               Topshirgan barcha testlaringiz tarixi, to'plangan ballar va CCNA sertifikatlari
@@ -2018,7 +2018,7 @@
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn-primary" onclick="switchMainTab('quiz')" style="font-weight:700;">
-              ðŸš€ Yangi Test Yechish
+              🚀 Yangi Test Yechish
             </button>
           </div>
         </div>
@@ -2026,28 +2026,28 @@
         <!-- Student Stat Boxes -->
         <div class="admin-stats-grid">
           <div class="admin-stat-box">
-            <div class="admin-stat-icon">ðŸ“</div>
+            <div class="admin-stat-icon">📝</div>
             <div class="admin-stat-info">
               <h4>Topshirilgan Testlar</h4>
               <b id="studentTotalQuizzes">0 ta</b>
             </div>
           </div>
           <div class="admin-stat-box">
-            <div class="admin-stat-icon">ðŸŽ¯</div>
+            <div class="admin-stat-icon">🎯</div>
             <div class="admin-stat-info">
               <h4>O'rtacha Natija</h4>
               <b id="studentAvgScore">0%</b>
             </div>
           </div>
           <div class="admin-stat-box">
-            <div class="admin-stat-icon">ðŸ†</div>
+            <div class="admin-stat-icon">🏆</div>
             <div class="admin-stat-info">
               <h4>Muvaffaqiyatli (85%+)</h4>
               <b id="studentPassedQuizzes">0 ta</b>
             </div>
           </div>
           <div class="admin-stat-box">
-            <div class="admin-stat-icon">ðŸŽ“</div>
+            <div class="admin-stat-icon">🎓</div>
             <div class="admin-stat-info">
               <h4>Sertifikatlar</h4>
               <b id="studentTotalCerts">0 ta</b>
@@ -2057,7 +2057,7 @@
 
         <!-- Filter bar -->
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin:20px 0 15px 0;">
-          <input type="text" id="studentResultSearch" name="student_personal_search_no_autofill" autocomplete="off" data-lpignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')" placeholder="ðŸ” Part nomi yoki sana bo'yicha qidirish..." oninput="renderStudentPersonalResults()" style="padding:9px 14px; border:1px solid var(--border); border-radius:8px; background:var(--bg-main); color:var(--text-main); font-size:0.88rem; width:300px; max-width:100%;">
+          <input type="text" id="studentResultSearch" name="student_personal_search_no_autofill" autocomplete="off" data-lpignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')" placeholder="🔍 Part nomi yoki sana bo'yicha qidirish..." oninput="renderStudentPersonalResults()" style="padding:9px 14px; border:1px solid var(--border); border-radius:8px; background:var(--bg-main); color:var(--text-main); font-size:0.88rem; width:300px; max-width:100%;">
           <div style="font-size:0.85rem; color:var(--text-muted);" id="studentResultCountText">
             0 ta natija
           </div>
@@ -2068,7 +2068,7 @@
           <table class="admin-table">
             <thead>
               <tr>
-                <th style="width:50px; text-align:center;">â„–</th>
+                <th style="width:50px; text-align:center;">№</th>
                 <th>Bo'lim (Part)</th>
                 <th style="text-align:center;">To'g'ri / Jami</th>
                 <th style="text-align:center;">Ball & Foiz</th>
@@ -2119,13 +2119,13 @@
 
         <div class="form-group" style="margin-bottom:12px;">
 
-          <label style="font-weight:600; font-size:0.88rem; margin-bottom:4px; display:block;">ðŸ‘‘ Tizimdagi Roli (Huquqi) *</label>
+          <label style="font-weight:600; font-size:0.88rem; margin-bottom:4px; display:block;">👑 Tizimdagi Roli (Huquqi) *</label>
 
           <select id="modalStudentRole" class="form-control" style="padding:10px 12px; font-size:0.92rem; font-weight:600;">
 
-            <option value="student">ðŸ‘¤ Foydalanuvchi (Talaba) â€” testlar va amaliy mashqlar</option>
+            <option value="student">👤 Foydalanuvchi (Talaba) — testlar va amaliy mashqlar</option>
 
-            <option value="admin">ðŸ‘‘ Administrator (Admin) â€” barcha huquqlar + Admin Markazi</option>
+            <option value="admin">👑 Administrator (Admin) — barcha huquqlar + Admin Markazi</option>
 
           </select>
 
@@ -2140,7 +2140,7 @@
         </div>
 
         <div class="form-group" style="margin-bottom:12px;">
-          <label style="font-weight:600; font-size:0.88rem; margin-bottom:4px; display:block;">ðŸ“± Ruxsat etilgan qurilmalar soni (Device Limit):</label>
+          <label style="font-weight:600; font-size:0.88rem; margin-bottom:4px; display:block;">📱 Ruxsat etilgan qurilmalar soni (Device Limit):</label>
           <select id="modalStudentMaxDevices" class="form-control" style="padding:10px 12px; font-size:0.92rem; font-weight:600;">
             <option value="1">1 ta qurilma (Standart - Tavsiya etiladi)</option>
             <option value="2">2 ta qurilma (Noutbuk + Telefon)</option>
@@ -2161,7 +2161,7 @@
 
           <button type="button" class="btn-secondary" onclick="closeStudentModal()">Bekor qilish</button>
 
-          <button type="button" class="btn-primary" onclick="saveStudentFromModal()">Saqlash âœ“</button>
+          <button type="button" class="btn-primary" onclick="saveStudentFromModal()">Saqlash ✓</button>
 
         </div>
 
@@ -2177,7 +2177,7 @@
 
         <div class="modal-header">
 
-          <h3 style="font-size:1.25rem; color:var(--text-main); margin-bottom:4px;">ðŸ”‘ Parolni O'zgartirish</h3>
+          <h3 style="font-size:1.25rem; color:var(--text-main); margin-bottom:4px;">🔑 Parolni O'zgartirish</h3>
 
           <p id="changePwdSubtitle" style="font-size:0.85rem; color:var(--text-muted);">Hisobingiz xavfsizligi uchun yangi parol o'rnating</p>
 
@@ -2193,7 +2193,7 @@
 
             <input type="password" id="changePwdOldInput" class="form-control" placeholder="Hozirgi parolingizni kiriting..." style="padding:10px 40px 10px 12px; width:100%;">
 
-            <button type="button" onclick="togglePasswordVisibility('changePwdOldInput')" style="position:absolute; right:10px; background:none; border:none; cursor:pointer; font-size:1.1rem; color:var(--text-muted); padding:4px;">ðŸ‘ï¸</button>
+            <button type="button" onclick="togglePasswordVisibility('changePwdOldInput')" style="position:absolute; right:10px; background:none; border:none; cursor:pointer; font-size:1.1rem; color:var(--text-muted); padding:4px;">👁️</button>
 
           </div>
 
@@ -2207,7 +2207,7 @@
 
             <input type="password" id="changePwdNewInput" class="form-control" placeholder="Yangi parolni kiriting (kamida 4 ta belgi)..." style="padding:10px 40px 10px 12px; width:100%;">
 
-            <button type="button" onclick="togglePasswordVisibility('changePwdNewInput')" style="position:absolute; right:10px; background:none; border:none; cursor:pointer; font-size:1.1rem; color:var(--text-muted); padding:4px;">ðŸ‘ï¸</button>
+            <button type="button" onclick="togglePasswordVisibility('changePwdNewInput')" style="position:absolute; right:10px; background:none; border:none; cursor:pointer; font-size:1.1rem; color:var(--text-muted); padding:4px;">👁️</button>
 
           </div>
 
@@ -2221,7 +2221,7 @@
 
             <input type="password" id="changePwdConfirmInput" class="form-control" placeholder="Yangi parolni takrorlang..." style="padding:10px 40px 10px 12px; width:100%;">
 
-            <button type="button" onclick="togglePasswordVisibility('changePwdConfirmInput')" style="position:absolute; right:10px; background:none; border:none; cursor:pointer; font-size:1.1rem; color:var(--text-muted); padding:4px;">ðŸ‘ï¸</button>
+            <button type="button" onclick="togglePasswordVisibility('changePwdConfirmInput')" style="position:absolute; right:10px; background:none; border:none; cursor:pointer; font-size:1.1rem; color:var(--text-muted); padding:4px;">👁️</button>
 
           </div>
 
@@ -2233,7 +2233,7 @@
 
           <button type="button" class="btn-secondary" onclick="closeChangePasswordModal()">Bekor qilish</button>
 
-          <button type="button" class="btn-primary" onclick="saveNewPassword()">Saqlash âœ“</button>
+          <button type="button" class="btn-primary" onclick="saveNewPassword()">Saqlash ✓</button>
 
         </div>
 
@@ -2269,9 +2269,9 @@
 
             <div style="display:flex; gap:8px;">
 
-              <button class="btn-primary" onclick="copyLabCode()">ðŸ“‹ Nusxalash</button>
+              <button class="btn-primary" onclick="copyLabCode()">📋 Nusxalash</button>
 
-              <button class="btn-secondary" onclick="openLabInSimulator()">ðŸ’» CLI Simulyatorda Mashq Qilish</button>
+              <button class="btn-secondary" onclick="openLabInSimulator()">💻 CLI Simulyatorda Mashq Qilish</button>
 
             </div>
 
@@ -2279,11 +2279,11 @@
 
           <div id="labPtTopology"></div>
 
-          <div class="lab-section-title">ðŸ“Œ Bajarilishi kerak bo'lgan vazifalar (Tasks):</div>
+          <div class="lab-section-title">📌 Bajarilishi kerak bo'lgan vazifalar (Tasks):</div>
 
           <div id="labTasksBox" class="tasks-box"></div>
 
-          <div class="lab-section-title">ðŸ’» Cisco IOS Konfiguratsiyasi (Solution):</div>
+          <div class="lab-section-title">💻 Cisco IOS Konfiguratsiyasi (Solution):</div>
 
           <div class="code-block-wrapper">
 
@@ -2307,7 +2307,7 @@
 
         <div>
 
-          <h2>ðŸ’» Virtual Cisco IOS CLI Simulyatori</h2>
+          <h2>💻 Virtual Cisco IOS CLI Simulyatori</h2>
 
           <p style="color:var(--text-muted); font-size:0.95rem;">
 
@@ -2423,7 +2423,7 @@
 
       <div class="guide-card">
 
-        <h2 style="margin-bottom:16px; color:var(--primary);">ðŸ“˜ Cisco Packet Tracer Orqali CCNA Amaliyotini O'rganish Metodikasi</h2>
+        <h2 style="margin-bottom:16px; color:var(--primary);">📘 Cisco Packet Tracer Orqali CCNA Amaliyotini O'rganish Metodikasi</h2>
 
         <p style="margin-bottom:20px; font-size:1.02rem; line-height:1.7;">
 
@@ -2449,11 +2449,11 @@
 
           <p style="font-size:0.92rem; color:var(--text-muted);">
 
-            â€¢ Switchlar: <b>Cisco 2960</b><br>
+            • Switchlar: <b>Cisco 2960</b><br>
 
-            â€¢ Routerlar: <b>Cisco 2811</b> yoki <b>1941</b><br>
+            • Routerlar: <b>Cisco 2811</b> yoki <b>1941</b><br>
 
-            â€¢ Kompyuterlar: <b>PC</b> yoki <b>IP Phone</b>.
+            • Kompyuterlar: <b>PC</b> yoki <b>IP Phone</b>.
 
           </p>
 
@@ -2465,7 +2465,7 @@
 
           <p style="font-size:0.92rem; color:var(--text-muted);">
 
-            Qurilmaning ustiga bosing âž” <b>CLI</b> tabiga o'ting. Ushbu dasturimizning <b>"ðŸ› ï¸ Amaliy Lablar"</b> bo'limidan berilgan yechim buyruqlarini bosqichma-bosqich kiriting.
+            Qurilmaning ustiga bosing ➔ <b>CLI</b> tabiga o'ting. Ushbu dasturimizning <b>"🛠️ Amaliy Lablar"</b> bo'limidan berilgan yechim buyruqlarini bosqichma-bosqich kiriting.
 
           </p>
 
@@ -2477,13 +2477,13 @@
 
           <p style="font-size:0.92rem; color:var(--text-muted);">
 
-            â€¢ <code>show ip interface brief</code> â€” portlar holati.<br>
+            • <code>show ip interface brief</code> — portlar holati.<br>
 
-            â€¢ <code>show vlan brief</code> â€” VLANlar ro'yxati.<br>
+            • <code>show vlan brief</code> — VLANlar ro'yxati.<br>
 
-            â€¢ <code>show ip route</code> â€” yo'nalishlar jadvali.<br>
+            • <code>show ip route</code> — yo'nalishlar jadvali.<br>
 
-            â€¢ PC lardan bir-biriga <code>ping &lt;IP&gt;</code> yuborib tekshiring.
+            • PC lardan bir-biriga <code>ping &lt;IP&gt;</code> yuborib tekshiring.
 
           </p>
 
@@ -2499,7 +2499,7 @@
 
       <div style="margin-bottom:20px;">
 
-        <h2>âš¡ Cisco CCNA Buyruqlar Lug'ati (Cheat Sheet)</h2>
+        <h2>⚡ Cisco CCNA Buyruqlar Lug'ati (Cheat Sheet)</h2>
 
         <p style="color:var(--text-muted);">Imtihon va amaliy laboratoriyalarda eng ko'p ishlatiladigan buyruqlar</p>
 
@@ -2509,7 +2509,7 @@
 
         <div class="cheat-card">
 
-          <h3>ðŸ“ VLAN & Access Portlar</h3>
+          <h3>📁 VLAN & Access Portlar</h3>
 
           <table class="cheat-table">
 
@@ -2533,7 +2533,7 @@
 
         <div class="cheat-card">
 
-          <h3>ðŸ”— Trunking & Native VLAN</h3>
+          <h3>🔗 Trunking & Native VLAN</h3>
 
           <table class="cheat-table">
 
@@ -2553,7 +2553,7 @@
 
         <div class="cheat-card">
 
-          <h3>ðŸŒ Routing & OSPF</h3>
+          <h3>🌐 Routing & OSPF</h3>
 
           <table class="cheat-table">
 
@@ -2573,7 +2573,7 @@
 
         <div class="cheat-card">
 
-          <h3>ðŸ›¡ï¸ Port Security & Xavfsizlik</h3>
+          <h3>🛡️ Port Security & Xavfsizlik</h3>
 
           <table class="cheat-table">
 
@@ -2605,9 +2605,9 @@
 
   <!-- Load Data and Main Script -->
 
-  <script src="data.js?v=6.1"></script>
+  <script src="data.js?v=6.2"></script>
 
-  <script src="app.js?v=6.1"></script>
+  <script src="app.js?v=6.2"></script>
 
 
   <!-- ========================================== -->
@@ -2615,12 +2615,12 @@
   <!-- ========================================== -->
   <div id="floatingQuickPartNav" class="floating-quick-part-nav" style="display:none;">
     <button type="button" class="fqp-btn fqp-nav-btn" onclick="navStudyPart('prev')" title="Oldingi Bo'lim (Part)">
-      <span>â—€</span>
+      <span>◀</span>
       <span class="fqp-label">Oldingi</span>
     </button>
     
     <div class="fqp-select-wrap">
-      <span class="fqp-select-icon">ðŸ“‚</span>
+      <span class="fqp-select-icon">📂</span>
       <select id="floatingStudyPartSelect" class="fqp-select" onchange="onStudyPartChange(this.value)">
         <option value="all">Barcha Bo'limlar</option>
       </select>
@@ -2628,11 +2628,11 @@
     
     <button type="button" class="fqp-btn fqp-nav-btn" onclick="navStudyPart('next')" title="Keyingi Bo'lim (Part)">
       <span class="fqp-label">Keyingi</span>
-      <span>â–¶</span>
+      <span>▶</span>
     </button>
     
     <button type="button" class="fqp-btn fqp-top-btn" onclick="window.scrollTo({top:0, behavior:'smooth'})" title="Sahifa boshiga qaytish">
-      <span>â¬†ï¸</span>
+      <span>⬆️</span>
     </button>
   </div>
 
@@ -2643,7 +2643,7 @@
   <!-- 1. Floating Student Chat Trigger Button -->
   <div id="studentChatFloatingBtn" class="student-chat-floating-wrap" style="display:none; position:fixed; bottom:24px; right:24px; z-index:9000;">
     <button type="button" class="floating-chat-bubble" onclick="toggleStudentChatModal()" title="Bosh Administrator (Abdulloh) bilan bog'lanish va savol berish">
-      <span style="font-size:1.35rem;">ðŸ’¬</span>
+      <span style="font-size:1.35rem;">💬</span>
       <span class="chat-btn-text">Ustoz bilan Chat</span>
       <span id="studentChatUnreadBadge" style="display:none; background:#ef4444; color:white; border-radius:12px; padding:2px 8px; font-size:0.75rem; font-weight:800; margin-left:4px;">0</span>
     </button>
@@ -2654,7 +2654,7 @@
     <div class="chat-header">
       <div style="display:flex; align-items:center; gap:10px;">
         <div style="width:38px; height:38px; border-radius:50%; background:linear-gradient(135deg, #f59e0b, #d97706); display:flex; align-items:center; justify-content:center; font-size:1.2rem; color:white; font-weight:800; box-shadow:0 3px 8px rgba(245,158,11,0.35);">
-          ðŸ‘‘
+          👑
         </div>
         <div>
           <div style="font-weight:700; font-size:0.96rem; color:var(--text-main); display:flex; align-items:center; gap:6px;">
@@ -2662,23 +2662,23 @@
           </div>
           <div style="font-size:0.76rem; color:#10b981; display:flex; align-items:center; gap:4px;">
             <span style="width:7px; height:7px; border-radius:50%; background:#10b981; display:inline-block;"></span>
-            Online â€¢ Savollar va Qurilmalar ruxsati
+            Online • Savollar va Qurilmalar ruxsati
           </div>
         </div>
       </div>
-      <button type="button" onclick="toggleStudentChatModal()" style="background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:1.2rem; padding:4px 8px; border-radius:6px;" title="Chatni yopish">âœ•</button>
+      <button type="button" onclick="toggleStudentChatModal()" style="background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:1.2rem; padding:4px 8px; border-radius:6px;" title="Chatni yopish">✕</button>
     </div>
 
     <!-- Quick prompt pills for students -->
     <div style="padding:8px 14px; background:var(--bg-main); border-bottom:1px solid var(--border); display:flex; gap:6px; overflow-x:auto; scrollbar-width:none;">
-      <button type="button" class="quick-chat-pill" onclick="sendStudentQuickPrompt('ðŸ“± Yangi qurilmadan kirishga ruxsat bering')">
-        ðŸ“± Yangi qurilma ruxsati
+      <button type="button" class="quick-chat-pill" onclick="sendStudentQuickPrompt('📱 Yangi qurilmadan kirishga ruxsat bering')">
+        📱 Yangi qurilma ruxsati
       </button>
-      <button type="button" class="quick-chat-pill" onclick="sendStudentQuickPrompt('â“ Test savoli bo'yicha savolim bor edi')">
-        â“ Test savoli
+      <button type="button" class="quick-chat-pill" onclick="sendStudentQuickPrompt('❓ Test savoli bo'yicha savolim bor edi')">
+        ❓ Test savoli
       </button>
-      <button type="button" class="quick-chat-pill" onclick="sendStudentQuickPrompt('ðŸ”‘ Parolimni yangilashda yordam bering')">
-        ðŸ”‘ Parol yordami
+      <button type="button" class="quick-chat-pill" onclick="sendStudentQuickPrompt('🔑 Parolimni yangilashda yordam bering')">
+        🔑 Parol yordami
       </button>
     </div>
 
@@ -2689,14 +2689,14 @@
     <form id="studentChatForm" style="display:flex; flex-direction:column; gap:6px; padding:12px 16px; border-top:1px solid var(--border);" onsubmit="event.preventDefault(); handleSendStudentMessage(); return false;">
       <div id="studentChatImgPreview" style="display:none; padding:4px 8px; background:var(--bg-main); border-radius:6px; font-size:0.8rem; align-items:center; gap:8px;">
         <img id="studentPreviewThumb" style="width:32px; height:32px; border-radius:4px; object-fit:cover;">
-        <span style="flex:1; color:var(--text-main);">ðŸ“· Rasm biriktirildi</span>
-        <button type="button" onclick="cancelStudentImageAttach()" style="background:none; border:none; color:#ef4444; font-weight:bold; cursor:pointer;">âœ•</button>
+        <span style="flex:1; color:var(--text-main);">📷 Rasm biriktirildi</span>
+        <button type="button" onclick="cancelStudentImageAttach()" style="background:none; border:none; color:#ef4444; font-weight:bold; cursor:pointer;">✕</button>
       </div>
       <div style="display:flex; gap:8px; align-items:center;">
         <input type="file" id="studentChatImageInput" accept="image/*" style="display:none;" onchange="handleStudentImageSelect(event)">
-        <button type="button" class="btn-chat-attach" onclick="document.getElementById('studentChatImageInput').click()" title="ðŸ“· Rasm biriktirish">ðŸ“·</button>
+        <button type="button" class="btn-chat-attach" onclick="document.getElementById('studentChatImageInput').click()" title="📷 Rasm biriktirish">📷</button>
         <input type="text" id="studentChatInput" placeholder="Xabaringizni yozing..." autocomplete="off" style="flex:1; padding:10px 14px; border:1px solid var(--border); border-radius:20px; background:var(--bg-main); color:var(--text-main); font-size:0.92rem; outline:none;">
-        <button type="submit" id="studentChatSendBtn" class="btn-primary" style="border-radius:20px; padding:8px 18px; font-weight:700;">Yuborish âœˆï¸</button>
+        <button type="submit" id="studentChatSendBtn" class="btn-primary" style="border-radius:20px; padding:8px 18px; font-weight:700;">Yuborish ✈️</button>
       </div>
     </form>
   </div>
@@ -2704,5 +2704,4 @@
 </body>
 
 </html>
-
 
