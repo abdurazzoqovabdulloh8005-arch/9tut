@@ -104,26 +104,39 @@ async function handleSync(request, env) {
 
   if (request.method === 'POST') {
     const body = await request.json();
+    const act = action || (body && body.action);
 
-    if (action === 'append') {
+    if (act === 'upsert_user' && body && body.user && body.user.login) {
+      let existing = await redisGet(cfg, 'users');
+      if (!Array.isArray(existing)) existing = [];
+      const u = body.user;
+      const idx = existing.findIndex(x => x.login && x.login.toLowerCase() === u.login.toLowerCase());
+      if (idx >= 0) existing[idx] = { ...existing[idx], ...u };
+      else existing.push(u);
+      await redisSet(cfg, 'users', existing);
+      return jsonResponse({ ok: true, count: existing.length });
+    }
+
+    if (act === 'append') {
+      const item = (body && (body.item || body.data)) || body;
       let existing = await redisGet(cfg, key);
       if (!Array.isArray(existing)) existing = [];
-      if (key === 'users' && body && body.login) {
-        const idx = existing.findIndex(u => u.login && u.login.toLowerCase() === body.login.toLowerCase());
-        if (idx >= 0) existing[idx] = { ...existing[idx], ...body };
-        else existing.push(body);
-      } else if (key === 'results' && body && body.id) {
-        const idx = existing.findIndex(r => r.id === body.id);
-        if (idx >= 0) existing[idx] = body;
-        else existing.unshift(body);
+      if (key === 'users' && item && item.login) {
+        const idx = existing.findIndex(u => u.login && u.login.toLowerCase() === item.login.toLowerCase());
+        if (idx >= 0) existing[idx] = { ...existing[idx], ...item };
+        else existing.push(item);
+      } else if (key === 'results' && item && item.id) {
+        const idx = existing.findIndex(r => r.id === item.id);
+        if (idx >= 0) existing[idx] = item;
+        else existing.unshift(item);
       } else {
-        existing.push(body);
+        existing.push(item);
       }
       await redisSet(cfg, key, existing);
       return jsonResponse({ ok: true, count: existing.length });
     }
 
-    if (action === 'delete_item' && body && body.id) {
+    if (act === 'delete_item' && body && body.id) {
       let existing = await redisGet(cfg, key);
       if (!Array.isArray(existing)) existing = [];
       const filtered = existing.filter(item => item.id !== body.id);
@@ -131,7 +144,7 @@ async function handleSync(request, env) {
       return jsonResponse({ ok: true, count: filtered.length });
     }
 
-    if (action === 'patch_user' && body && body.login) {
+    if (act === 'patch_user' && body && body.login) {
       let existing = await redisGet(cfg, 'users');
       if (!Array.isArray(existing)) existing = [];
       const idx = existing.findIndex(u => u.login && u.login.toLowerCase() === body.login.toLowerCase());
