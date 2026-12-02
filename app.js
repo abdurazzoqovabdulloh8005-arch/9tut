@@ -5738,6 +5738,137 @@ function restoreUserNavigationAndQuiz() {
 
 // START PART QUIZ
 
+function openCustomExamModal() {
+  if (!state.currentUser && !state.isAdmin) {
+    checkAuth();
+    return;
+  }
+  const modal = document.getElementById('customExamModal');
+  const listEl = document.getElementById('customExamPartsList');
+  if (!modal || !listEl) return;
+
+  listEl.innerHTML = '';
+  const selectableParts = (typeof PARTS_CONFIG !== 'undefined' ? PARTS_CONFIG : []).filter(
+    p => p.key !== 'all' && p.key !== 'dragdrop' && !p.isDragDrop
+  );
+
+  selectableParts.forEach((p, i) => {
+    const qCount = CCNA_QUESTIONS.filter(q => q.source === p.key).length;
+    if (qCount === 0) return;
+    const lbl = document.createElement('label');
+    lbl.style.cssText = 'display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:8px; background:var(--bg-card); border:1px solid var(--border); cursor:pointer; font-size:0.84rem; color:var(--text-main);';
+    lbl.innerHTML = `
+      <input type="checkbox" class="custom-exam-part-cb" value="${escapeHtml(p.key)}" checked onchange="updateCustomExamStats()">
+      <span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(p.title)}</span>
+      <span style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">(${qCount})</span>
+    `;
+    listEl.appendChild(lbl);
+  });
+
+  modal.style.display = 'flex';
+  updateCustomExamStats();
+}
+
+function closeCustomExamModal() {
+  const modal = document.getElementById('customExamModal');
+  if (modal) modal.style.display = 'none';
+}
+
+function toggleAllCustomExamParts(checked) {
+  document.querySelectorAll('.custom-exam-part-cb').forEach(cb => {
+    cb.checked = !!checked;
+  });
+  updateCustomExamStats();
+}
+
+function setCustomExamCount(val) {
+  const input = document.getElementById('customExamCountInput');
+  if (!input) return;
+  const maxVal = parseInt(input.max, 10) || 9999;
+  input.value = Math.min(val, maxVal);
+}
+
+function updateCustomExamStats() {
+  const selectedKeys = Array.from(document.querySelectorAll('.custom-exam-part-cb:checked')).map(cb => cb.value);
+  const totalAvail = CCNA_QUESTIONS.filter(q => selectedKeys.includes(q.source)).length;
+  const infoEl = document.getElementById('customExamAvailableInfo');
+  if (infoEl) {
+    infoEl.textContent = `Tanlangan bo'limlarda jami: ${totalAvail} ta savol (${selectedKeys.length} ta part)`;
+  }
+  const input = document.getElementById('customExamCountInput');
+  if (input) {
+    input.max = totalAvail > 0 ? totalAvail : 1;
+    if (totalAvail > 0 && parseInt(input.value, 10) > totalAvail) {
+      input.value = totalAvail;
+    }
+  }
+}
+
+function startCustomMixedExam() {
+  const selectedKeys = Array.from(document.querySelectorAll('.custom-exam-part-cb:checked')).map(cb => cb.value);
+  if (selectedKeys.length === 0) {
+    alert("Iltimos, kamida bitta bo'lim (part) tanlang!");
+    return;
+  }
+  const pool = CCNA_QUESTIONS.filter(q => selectedKeys.includes(q.source));
+  if (pool.length === 0) {
+    alert("Tanlangan bo'limlarda savollar topilmadi!");
+    return;
+  }
+  const countInput = document.getElementById('customExamCountInput');
+  let reqCount = countInput ? parseInt(countInput.value, 10) : 50;
+  if (isNaN(reqCount) || reqCount < 1) reqCount = 1;
+  if (reqCount > pool.length) reqCount = pool.length;
+
+  const modeSelect = document.getElementById('customExamModeSelect');
+  const chosenMode = modeSelect ? modeSelect.value : 'exam';
+
+  closeCustomExamModal();
+
+  const prepared = prepareQuizQuestions(pool).slice(0, reqCount);
+  state.activePartKey = 'custom_mixed';
+  state.activePartTitle = `Maxsus Aralash (${reqCount} ta)`;
+  state.mode = chosenMode;
+  try {
+    sessionStorage.setItem('ccna_active_main_tab', 'quiz');
+    localStorage.setItem('ccna_active_main_tab', 'quiz');
+    sessionStorage.setItem('ccna_is_inside_active_quiz', 'true');
+  } catch(e) {}
+
+  state.quizQuestions = prepared;
+  state.currentIndex = 0;
+  state.userAnswers = {};
+  state.checkedQuestions = {};
+  state.flaggedQuestions = {};
+  state.isQuizFinished = false;
+  state.isReviewMode = false;
+  state.reviewOnlyWrong = false;
+
+  document.getElementById('quizPartSelector').style.display = 'none';
+  document.getElementById('quizTestingArea').style.display = 'block';
+  document.getElementById('questionCard').style.display = 'block';
+  document.getElementById('finishedCard').style.display = 'none';
+  document.getElementById('reviewScreenCard').style.display = 'none';
+
+  const modeBadge = document.getElementById('activeModeBadge');
+  if (modeBadge) {
+    modeBadge.textContent = chosenMode === 'exam' ? '⏱️ Imtihon Rejimi' : '📝 Mashq Rejimi';
+  }
+  const timerBadge = document.getElementById('examTimerBadge');
+  if (chosenMode === 'exam') {
+    state.examTimeSeconds = reqCount * 90;
+    if (timerBadge) timerBadge.style.display = 'inline-flex';
+    if (typeof startExamTimer === 'function') startExamTimer();
+  } else {
+    clearInterval(state.timerInterval);
+    if (timerBadge) timerBadge.style.display = 'none';
+  }
+
+  renderCurrentQuestion();
+  renderPalette();
+  try { saveQuizProgress(); } catch(e) {}
+}
+
 function startPartQuiz(part) {
 
   if (part.isDragDrop || part.key === 'dragdrop') {
