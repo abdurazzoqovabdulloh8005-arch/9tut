@@ -9767,7 +9767,11 @@
       "It supports User Access Reporting",
       "It records the duration of each connection"
     ],
-    "id": 449
+    "id": 449,
+    "distractors": [
+      "It records the duration of each connection",
+      "It supports User Access Reporting"
+    ]
   },
   {
     "question": "The address block 192.168.32.0/24 must be subnetted into smaller networks. The engineer must meet these requirements:\n* Create 8 new subnets\n* Each subnet must accommodate 30 hosts\n* Interface VLAN 10 must use the last usable IP in the first new subnet\n* A Layer 3 interface is used\nWhich configuration must be applied to the interface?",
@@ -16675,7 +16679,11 @@
       "It restricts the CLI commands that a user is able to perform",
       "It grants access to network assets, such as FTP servers"
     ],
-    "id": 750
+    "id": 750,
+    "distractors": [
+      "It records the duration of each connection",
+      "It supports User Access Reporting"
+    ]
   },
   {
     "question": "Refer to the exhibit.\nThe IPv6 address for the LAN segment on router R2 must be configured using the EUI-64 format. When configured which ipv6 address is produced by the router?",
