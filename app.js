@@ -97,12 +97,12 @@ const CloudSync = {
   get endpoint() {
     if (typeof window !== 'undefined' && window.location) {
       const host = window.location.hostname || '';
-      // Agar Vercel jonli saytida ochilgan bo'lsa
-      if (host.includes('vercel.app')) {
+      // Agar Cloudflare Workers/Pages, 9tut.uz yoki Vercel jonli saytida ochilgan bo'lsa
+      if (host.includes('workers.dev') || host.includes('pages.dev') || host.includes('9tut.uz') || host.includes('vercel.app')) {
         return '/api/sync';
       }
-      // Agar localhost, Wi-Fi lokal IP (192.168.x.x) yoki file:// bo'lsa, to'g'ridan-to'g'ri jonli bulut API'ga ulanadi!
-      return 'https://abdullohtut9.vercel.app/api/sync';
+      // Agar localhost, Wi-Fi lokal IP (192.168.x.x) yoki file:// bo'lsa, to'g'ridan-to'g'ri Cloudflare Workers API'ga ulanadi!
+      return 'https://9tut.abdulloh.workers.dev/api/sync';
     }
     return '/api/sync';
   },
