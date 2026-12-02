@@ -11785,40 +11785,36 @@
     "isDragDrop": true,
     "pairs": [
       {
-        "term": "easy-to-manage deployment option that may lack scalability",
-        "def": "agent"
+        "term": "agent",
+        "def": "easy-to-manage deployment option that may lack scalability"
       },
       {
-        "term": "device hardware that runs without embedded management features",
-        "def": "agentless"
+        "term": "agentless",
+        "def": "device hardware that runs without embedded management features"
       },
       {
-        "term": "to automatically install or deploy a configuration or update",
-        "def": "pull"
+        "term": "pull",
+        "def": "to automatically install or deploy a configuration or update"
       },
       {
-        "term": "daemon that determines when the central authority has updates available",
-        "def": "provision"
+        "term": "provision",
+        "def": "daemon that determines when the central authority has updates available"
       },
       {
-        "term": "model in which the central server sends updates to nodes on an as-needed basis",
-        "def": "push"
+        "term": "push",
+        "def": "model in which the central server sends updates to nodes on an as-needed basis"
       }
     ],
     "shuffledTerms": [
-      "model in which the central server sends updates to nodes on an as-needed basis",
-      "device hardware that runs without embedded management features",
-      "daemon that determines when the central authority has updates available",
-      "easy-to-manage deployment option that may lack scalability",
-      "to automatically install or deploy a configuration or update"
+      "agent",
+      "agentless",
+      "pull",
+      "provision",
+      "push",
+      "post"
     ],
     "id": 535,
     "distractors": [
-      "agentless",
-      "agent",
-      "provision",
-      "pull",
-      "push",
       "post"
     ]
   },
