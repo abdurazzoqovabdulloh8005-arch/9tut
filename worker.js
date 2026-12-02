@@ -106,6 +106,26 @@ async function handleSync(request, env) {
     const body = await request.json();
     const act = action || (body && body.action);
 
+    if (act === 'save_all') {
+      const dataToSave = body && body.data !== undefined ? body.data : body;
+      await redisSet(cfg, key, dataToSave);
+      return jsonResponse({ ok: true });
+    }
+
+    if (act === 'delete_user' && body) {
+      let existing = await redisGet(cfg, 'users');
+      if (!Array.isArray(existing)) existing = [];
+      const targetId = body.id ? String(body.id) : null;
+      const targetLogin = body.login ? String(body.login).toLowerCase() : null;
+      const filtered = existing.filter(u => {
+        if (targetId && String(u.id) === targetId) return false;
+        if (targetLogin && u.login && u.login.toLowerCase() === targetLogin) return false;
+        return true;
+      });
+      await redisSet(cfg, 'users', filtered);
+      return jsonResponse({ ok: true, count: filtered.length });
+    }
+
     if (act === 'upsert_user' && body && body.user && body.user.login) {
       let existing = await redisGet(cfg, 'users');
       if (!Array.isArray(existing)) existing = [];
