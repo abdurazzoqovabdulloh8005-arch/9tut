@@ -1,0 +1,171 @@
+// Cloudflare Worker entry: serves static assets + /api/sync backed by Upstash Redis REST API
+
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+  'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+  'Pragma': 'no-cache',
+  'Expires': '0',
+};
+
+function jsonResponse(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { 'Content-Type': 'application/json', ...CORS_HEADERS },
+  });
+}
+
+function getUpstashConfig(env) {
+  const url = env.KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL;
+  const token = env.KV_REST_API_TOKEN || env.UPSTASH_REDIS_REST_TOKEN;
+  if (!url || !token) return null;
+  return { url: url.replace(/\/+$/, ''), token };
+}
+
+async function redisGet(cfg, key) {
+  const res = await fetch(`${cfg.url}/get/${encodeURIComponent(key)}`, {
+    headers: { Authorization: `Bearer ${cfg.token}` },
+  });
+  const data = await res.json();
+  let val = data.result;
+  while (typeof val === 'string') {
+    try {
+      const parsed = JSON.parse(val);
+      if (parsed === val) break;
+      val = parsed;
+    } catch {
+      break;
+    }
+  }
+  return val;
+}
+
+async function redisSet(cfg, key, value) {
+  const payload = typeof value === 'string' ? value : JSON.stringify(value);
+  const res = await fetch(`${cfg.url}/set/${encodeURIComponent(key)}`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${cfg.token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(`Upstash SET failed: ${res.status}`);
+}
+
+async function handleSync(request, env) {
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { status: 200, headers: CORS_HEADERS });
+  }
+
+  const url = new URL(request.url);
+  const key = url.searchParams.get('key');
+  const action = url.searchParams.get('action');
+
+  if (action === 'myip' || key === 'myip') {
+    const ip = request.headers.get('cf-connecting-ip') ||
+               (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() ||
+               '127.0.0.1';
+    return jsonResponse({ ip });
+  }
+
+  const cfg = getUpstashConfig(env);
+  if (!cfg) {
+    return jsonResponse({ error: 'KV_REST_API_URL / KV_REST_API_TOKEN not configured in Cloudflare Worker' }, 500);
+  }
+
+  if (action === 'status') {
+    const users = (await redisGet(cfg, 'users')) || [];
+    const results = (await redisGet(cfg, 'results')) || [];
+    return jsonResponse({
+      ok: true,
+      backend: 'upstash-redis-cloudflare',
+      usersCount: Array.isArray(users) ? users.length : 0,
+      resultsCount: Array.isArray(results) ? results.length : 0,
+    });
+  }
+
+  if (!key) {
+    return jsonResponse({ error: 'Missing key parameter' }, 400);
+  }
+
+  if (request.method === 'GET') {
+    let data = await redisGet(cfg, key);
+    if (key === 'users' && Array.isArray(data)) {
+      const deletedList = (await redisGet(cfg, 'deleted_users')) || [];
+      if (Array.isArray(deletedList) && deletedList.length > 0) {
+        const delSet = new Set(deletedList.map(s => String(s).toLowerCase()));
+        data = data.filter(u => !delSet.has(String(u.login || '').toLowerCase()));
+      }
+    }
+    return jsonResponse(data !== null && data !== undefined ? data : []);
+  }
+
+  if (request.method === 'POST') {
+    const body = await request.json();
+
+    if (action === 'append') {
+      let existing = await redisGet(cfg, key);
+      if (!Array.isArray(existing)) existing = [];
+      if (key === 'users' && body && body.login) {
+        const idx = existing.findIndex(u => u.login && u.login.toLowerCase() === body.login.toLowerCase());
+        if (idx >= 0) existing[idx] = { ...existing[idx], ...body };
+        else existing.push(body);
+      } else if (key === 'results' && body && body.id) {
+        const idx = existing.findIndex(r => r.id === body.id);
+        if (idx >= 0) existing[idx] = body;
+        else existing.unshift(body);
+      } else {
+        existing.push(body);
+      }
+      await redisSet(cfg, key, existing);
+      return jsonResponse({ ok: true, count: existing.length });
+    }
+
+    if (action === 'delete_item' && body && body.id) {
+      let existing = await redisGet(cfg, key);
+      if (!Array.isArray(existing)) existing = [];
+      const filtered = existing.filter(item => item.id !== body.id);
+      await redisSet(cfg, key, filtered);
+      return jsonResponse({ ok: true, count: filtered.length });
+    }
+
+    if (action === 'patch_user' && body && body.login) {
+      let existing = await redisGet(cfg, 'users');
+      if (!Array.isArray(existing)) existing = [];
+      const idx = existing.findIndex(u => u.login && u.login.toLowerCase() === body.login.toLowerCase());
+      if (idx >= 0) {
+        existing[idx] = { ...existing[idx], ...body };
+        await redisSet(cfg, 'users', existing);
+        return jsonResponse({ ok: true, user: existing[idx] });
+      }
+      return jsonResponse({ ok: false, error: 'User not found' }, 404);
+    }
+
+    // Default POST: full overwrite
+    await redisSet(cfg, key, body);
+    return jsonResponse({ ok: true });
+  }
+
+  if (request.method === 'DELETE') {
+    await redisSet(cfg, key, []);
+    return jsonResponse({ ok: true });
+  }
+
+  return jsonResponse({ error: 'Method not allowed' }, 405);
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === '/api/sync') {
+      try {
+        return await handleSync(request, env);
+      } catch (err) {
+        return jsonResponse({ error: err.message || 'Internal server error' }, 500);
+      }
+    }
+    return env.ASSETS.fetch(request);
+  },
+};
