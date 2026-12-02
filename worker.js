@@ -130,7 +130,7 @@ async function handleSync(request, env) {
       let existing = await redisGet(cfg, 'users');
       if (!Array.isArray(existing)) existing = [];
       const u = body.user;
-      const idx = existing.findIndex(x => x.login && x.login.toLowerCase() === u.login.toLowerCase());
+      const idx = existing.findIndex(x => x.login && x.login === u.login);
       if (idx >= 0) existing[idx] = { ...existing[idx], ...u };
       else existing.push(u);
       await redisSet(cfg, 'users', existing);
@@ -142,7 +142,7 @@ async function handleSync(request, env) {
       let existing = await redisGet(cfg, key);
       if (!Array.isArray(existing)) existing = [];
       if (key === 'users' && item && item.login) {
-        const idx = existing.findIndex(u => u.login && u.login.toLowerCase() === item.login.toLowerCase());
+        const idx = existing.findIndex(u => u.login && u.login === item.login);
         if (idx >= 0) existing[idx] = { ...existing[idx], ...item };
         else existing.push(item);
       } else if (key === 'results' && item && item.id) {
@@ -167,7 +167,7 @@ async function handleSync(request, env) {
     if (act === 'patch_user' && body && body.login) {
       let existing = await redisGet(cfg, 'users');
       if (!Array.isArray(existing)) existing = [];
-      const idx = existing.findIndex(u => u.login && u.login.toLowerCase() === body.login.toLowerCase());
+      const idx = existing.findIndex(u => u.login && u.login === body.login);
       if (idx >= 0) {
         existing[idx] = { ...existing[idx], ...body };
         await redisSet(cfg, 'users', existing);

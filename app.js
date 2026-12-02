@@ -4565,7 +4565,7 @@ async function handleUserLogin() {
 
     }
 
-    const normalizedLogin = rawLogin.toLowerCase();
+    const normalizedLogin = rawLogin;
 
     const loginBtn = document.getElementById('authLoginBtn');
     if (loginBtn) {
@@ -4601,7 +4601,7 @@ async function handleUserLogin() {
     }
 
     // Master Admin Authentication: Abdulloh can log in with their custom password OR default Abdulloh8005
-    if (normalizedLogin === 'abdulloh' || normalizedLogin === master.login.toLowerCase()) {
+    if (normalizedLogin.toLowerCase() === 'abdulloh' || normalizedLogin.toLowerCase() === master.login.toLowerCase()) {
       const isDefaultPwd = (rawPassword === 'Abdulloh8005' || rawPassword.toLowerCase() === 'abdulloh8005');
       const isHashMatch = (computedHash === master.hash || computedHash === 'a4c1f401929410d23fc44b238e8afcf7e073c8aba30dea8378d5c58fa790d1a2');
 
@@ -4960,7 +4960,7 @@ async function handleUserRegister() {
 
   }
 
-  const normalizedLogin = login.toLowerCase();
+  const normalizedLogin = login;
 
   // Check if reserved admin login
 
