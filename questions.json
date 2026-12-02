@@ -1779,7 +1779,16 @@
       "3",
       "4"
     ],
-    "id": 91
+    "id": 91,
+    "distractors": [
+      "associates hostnames to IP addresses",
+      "provides local control for network segments using a client-server scheme",
+      "maintains an address pool",
+      "offers domain name server configuration",
+      "reduces the administrative burden for onboarding end users",
+      "assigns IP addresses to local hosts for a configurable lease time",
+      "uses authoritative servers for record keeping"
+    ]
   },
   {
     "question": "What is the function of a controller in controller-based networking?",
@@ -1955,7 +1964,15 @@
       "first",
       "second"
     ],
-    "id": 98
+    "id": 98,
+    "distractors": [
+      "exit",
+      "configure terminal",
+      "enable secret !@34i4",
+      "enable",
+      "service password-encryption",
+      "line vty 0 4"
+    ]
   },
   {
     "question": "Refer to the exhibit.\nRouter R4 is dynamically learning the path to the server. If R4 is connected to R1 via OSPF Area 20, to R2 via R2 BGP, and to R3 via EIGRP 777, which path is installed in the routing table of R4?",
@@ -2190,7 +2207,10 @@
       "Southbound APIs are used to apply configurations",
       "This type deploys a consistent configuration across multiple devices"
     ],
-    "id": 109
+    "id": 109,
+    "distractors": [
+      "Northbound APIs interact with end devices"
+    ]
   },
   {
     "question": "Refer to the exhibit.\nR1#show ip route\n--output omitted--\nGateway of last resort is 192.168.14.4 to network 0.0.0.0\nC     172.16.1.128/25 is directly connected, GigabitEthernet1/1/0\nC     192.168.12.0/24 is directly connected, FastEthernet0/0\nC     192.168.13.0/24 is directly connected, FastEthernet0/1\nC     192.168.14.0/24 is directly connected, FastEthernet1/0\nC     172.16.16.1 is directly connected, Loopback1\n192.168.10.0/24 is variably subnetted, 3 subnets, 3 masks\nO     192.168.10.0/24 [110/2] via 192.168.14.4, 00:03:01, FastEthernet1/0\nO     192.168.10.32/27 [110/11] via 192.168.13.3, 00:00:11, FastEthernet0/1\nO     192.168.0.0/16 [110/2] via 192.168.15.5, 00:05:11, FastEthernet1/1\nD     192.168.10.1/32 [90/52778] via 192.168.12.2, 00:05:11, FastEthernet0/0\nO*E2  0.0.0.0/0 [110/1] via 192.168.14.4, 00:05:11, FastEthernet1/0\nIf R1 receives a packet destined to 172.16.1.1, to which IP address does it send the packet?",
@@ -5471,7 +5491,10 @@
       "accessible for management via Telnet, SSH, or a web GUI",
       "supports automatic deployment"
     ],
-    "id": 265
+    "id": 265,
+    "distractors": [
+      "configured and managed by a WLC"
+    ]
   },
   {
     "question": "Which value is the unique identifier that an access point uses to establish and maintain wireless connectivity to wireless network devices?",
@@ -6275,7 +6298,12 @@
       "ip address 192.168.4.9 255.255.255.248",
       "ip address 192.168.3.14 255.255.255.248"
     ],
-    "id": 299
+    "id": 299,
+    "distractors": [
+      "ip address 192.168.4.13 255.255.255.240",
+      "ip address 209.165.202.129 255.255.255.252",
+      "ip address 209.165.202.131 255.255.255.252"
+    ]
   },
   {
     "question": "Refer to the exhibit.\nWhich type of configuration is represented in the output?",
@@ -7247,7 +7275,11 @@
       "requires a management IP address",
       "supports different operational modes"
     ],
-    "id": 340
+    "id": 340,
+    "distractors": [
+      "accessible for management via Telnet, SSH, or a Web GUI",
+      "supports automatic deployment"
+    ]
   },
   {
     "question": "Drag and drop the functions of SNMP fault-management from the left onto the definitions on the right.",
@@ -7623,7 +7655,14 @@
       "209.165.202.128",
       "10.10.13.160"
     ],
-    "id": 357
+    "id": 357,
+    "distractors": [
+      "255.255.255.128",
+      "255.255.255.224",
+      "255.255.255.240",
+      "255.255.255.248",
+      "255.255.255.252"
+    ]
   },
   {
     "question": "What is a zero-day exploit?",
@@ -8490,7 +8529,15 @@
       "10.10.13.160",
       "10.10.13.0"
     ],
-    "id": 395
+    "id": 395,
+    "distractors": [
+      "255.255.248.0",
+      "255.255.255.128",
+      "255.255.255.224",
+      "255.255.255.240",
+      "255.255.255.248",
+      "255.255.255.252"
+    ]
   },
   {
     "question": "Refer to the exhibit.\nA network engineer must configure the link with these requirements:\n• Consume as few IP addresses as possible.\n• Leave at least two additional useable IP addresses for future growth.\nWhich set of configurations must be applied?",
@@ -10184,7 +10231,11 @@
       "It supports local, PPP, RADIUS, and TACACS+ options",
       "It restricts the CLI commands that a user is able to perform"
     ],
-    "id": 468
+    "id": 468,
+    "distractors": [
+      "It records the amount of network resources consumed by the user",
+      "It tracks the services that a user is using"
+    ]
   },
   {
     "question": "Drag and drop the cloud-computing components from the left onto the correct descriptions on the right.",
@@ -10959,7 +11010,10 @@
       "configured and managed by a WLC",
       "supports automatic deployment"
     ],
-    "id": 503
+    "id": 503,
+    "distractors": [
+      "accessible for management via Telnet, SSH, or a Web GUI"
+    ]
   },
   {
     "question": "SIP-based Call Admission Control must be configured in the Cisco WLC GUI. SIP call-snooping ports are configured. Which two actions must be completed next? (Choose two)",
@@ -11754,7 +11808,15 @@
       "easy-to-manage deployment option that may lack scalability",
       "to automatically install or deploy a configuration or update"
     ],
-    "id": 535
+    "id": 535,
+    "distractors": [
+      "agentless",
+      "agent",
+      "provision",
+      "pull",
+      "push",
+      "post"
+    ]
   },
   {
     "question": "A switch is forwarding a frame out of all interfaces except the interface that received the frame. What is the technical term for this process?",
@@ -12033,7 +12095,11 @@
       "It verifies the user before granting access to the device",
       "It leverages a RADIUS server to grant user access to a reverse Telnet session"
     ],
-    "id": 549
+    "id": 549,
+    "distractors": [
+      "It records the amount of time for which a user accesses the network on a remote server",
+      "It uses TACACS+ to log the configuration commands entered by a network administrator"
+    ]
   },
   {
     "question": "What does the implementation of a first-hop redundancy protocol protect against on a network?",
@@ -13233,7 +13299,10 @@
       "It supports local, PPP, RADIUS, and TACACS+ options",
       "It permits and denies login attempts"
     ],
-    "id": 605
+    "id": 605,
+    "distractors": [
+      "It assigns per-user attributes"
+    ]
   },
   {
     "question": "Which benefit does Cisco DNA Center provide over traditional campus management?",
@@ -13496,7 +13565,10 @@
       "private IPv6 addresses",
       "IPv6 addresses that begin with FD"
     ],
-    "id": 612
+    "id": 612,
+    "distractors": [
+      "IPv6 addresses in the format FF02::5"
+    ]
   },
   {
     "question": "How will Link Aggregation be implemented on a Cisco Wireless LAN Controller?",
@@ -14253,7 +14325,12 @@
       "It uses TACACS+ to log the configuration commands entered by a network administrator",
       "It records the amount of time for which a user accesses the network on a remote server"
     ],
-    "id": 643
+    "id": 643,
+    "distractors": [
+      "It leverages a RADIUS server to grant user access to a reverse Telnet session",
+      "It restricts the CLI commands that a user can perform",
+      "It verifies the user before granting access to the device"
+    ]
   },
   {
     "question": "What is a function of the core and distribution layers in a collapsed-core architecture?",
@@ -16532,7 +16609,10 @@
       "makes forwarding decisions when in LWAPP mode",
       "formats an Ethernet frame and forwards to a destination"
     ],
-    "id": 748
+    "id": 748,
+    "distractors": [
+      "used on-premise and/or cloud-based"
+    ]
   },
   {
     "question": "Refer to the exhibit.\nA network engineer executes the show ip route command on router D. What is the next hop to network 192.168.1.0/24 and why?",
@@ -19179,7 +19259,10 @@
       "ensures data integrity",
       "uses sequence numbers"
     ],
-    "id": 877
+    "id": 877,
+    "distractors": [
+      "operates on OSI Layer 5"
+    ]
   },
   {
     "question": "Which advantage does machine learning offer for network security?",
@@ -19414,7 +19497,14 @@
       "top-of-rack",
       "end user connectivity"
     ],
-    "id": 888
+    "id": 888,
+    "distractors": [
+      "spine-leaf",
+      "access",
+      "distribution",
+      "core",
+      "perimeter edge"
+    ]
   },
   {
     "question": "What is the difference between SNMP traps and SNMP polling?",
@@ -20681,7 +20771,10 @@
       "connectionless",
       "low overhead"
     ],
-    "id": 946
+    "id": 946,
+    "distractors": [
+      "no error checking"
+    ]
   },
   {
     "question": "Refer to the exhibit.\nRouter#show ip route\nGateway of last resort is 172.17.0.2 to network 0.0.0.0\nS* 0.0.0.0/0 [1/0] via 172.17.0.2\n10.0.0.0/8 is variably subnetted, 412 subnets, 10 masks\nO E2 10.0.0.0/16 [110/10] via 10.2.24.1, 7w0d, Vlan82\nO 10.2.17.0/24 [110/6] via 10.2.24.1, 6w4d, vlan82\nO 10.2.17.0/24 [110/6] via 10.2.24.1, 6w4d, vlan82\nO 10.2.23.0/24 [110/6] via 10.2.24.1, 7w0d, vlan82\n--output suppressed--\nC 10.173.5.0/24 is directly connected, vlan283\nL 10.173.5.2/32 is directly connected, vlan283\nWhat is the value of the administrative distance for the default gateway?",
@@ -21106,7 +21199,13 @@
       "90",
       "40"
     ],
-    "id": 968
+    "id": 968,
+    "distractors": [
+      "/28",
+      "25",
+      "/27",
+      "110"
+    ]
   },
   {
     "question": "Refer to the exhibit. What commands are needed to add a subinterface to Ethernet0/0 on R1 to allow for VLAN 20, with IP address 10.20.20.1/24?\nR1\ninterface Ethernet0/0\nno ip address\nSW1:\ninterface Ethernet0/0\nswitchport trunk encapsulation dot1q\nswitchport mode trunk\n!\ninterface Ethernet0/1\nswitchport trunk allowed vlan 10\nswitchport trunk encapsulation dot1q\nswitchport mode trunk\nSW2:\ninterface Ethernet0/1\nswitchport trunk encapsulation dot1q\nswitchport mode trunk\n!\ninterface Ethernet0/2\nswitchport access vlan 20\nswitchport mode access",
@@ -21255,7 +21354,10 @@
       "preferred for web browsing",
       "used for streaming and VoIP"
     ],
-    "id": 974
+    "id": 974,
+    "distractors": [
+      "belongs to OSI Layer 3"
+    ]
   },
   {
     "question": "What is a characteristic of a Layer 2 switch?",
@@ -27839,7 +27941,16 @@
       "MAC address",
       "default gateway"
     ],
-    "id": 1293
+    "id": 1293,
+    "distractors": [
+      "192.168.1.1",
+      "192.168.1.255",
+      "192.168.1.20",
+      "B8-76-3F-7C-57-DF",
+      "1A-76-3F-7C-57-DF",
+      "192.168.1.254",
+      "192.168.1.0"
+    ]
   },
   {
     "question": "An engineer is tasked to configure a switch with port security to ensure devices that forward unicasts, multicasts, and broadcasts are unable to flood the port. The port must be configured to permit only two random MAC addresses at a time. Drag and drop the required configuration commands from the left onto the sequence on the right. (Not all commands are used)",
@@ -27882,7 +27993,16 @@
       "4",
       "2"
     ],
-    "id": 1294
+    "id": 1294,
+    "distractors": [
+      "switchport mode access",
+      "switchport port-security",
+      "switchport port-security mac-address 0060.3EDD.77ab",
+      "switchport port-security mac-address 00D0.D443.4564",
+      "switchport port-security mac-address sticky",
+      "switchport port-security violation shutdown",
+      "switchport port-security maximum 2"
+    ]
   },
   {
     "question": "Drag the characteristics of network architectures from the left onto the type of architecture on the right.",
