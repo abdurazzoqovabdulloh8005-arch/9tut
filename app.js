@@ -5844,28 +5844,31 @@ function startCustomMixedExam() {
   state.isReviewMode = false;
   state.reviewOnlyWrong = false;
 
-  document.getElementById('quizPartSelector').style.display = 'none';
+  document.getElementById('partsSelectionView').style.display = 'none';
   document.getElementById('quizTestingArea').style.display = 'block';
   document.getElementById('questionCard').style.display = 'block';
   document.getElementById('finishedCard').style.display = 'none';
   document.getElementById('reviewScreenCard').style.display = 'none';
 
-  const modeBadge = document.getElementById('activeModeBadge');
-  if (modeBadge) {
-    modeBadge.textContent = chosenMode === 'exam' ? '⏱️ Imtihon Rejimi' : '📝 Mashq Rejimi';
+  const titleEl = document.getElementById('activePartTitle');
+  if (titleEl) titleEl.textContent = `🎯 ${state.activePartTitle}`;
+
+  const modeLabel = document.getElementById('activeModeLabel');
+  if (modeLabel) {
+    modeLabel.textContent = chosenMode === 'exam' ? '⏱️ Pearson VUE Imtihon Rejimi' : '📝 Mashq Rejimi';
   }
-  const timerBadge = document.getElementById('examTimerBadge');
+  clearInterval(state.timerInterval);
+  const timerDisplay = document.getElementById('examTimer');
   if (chosenMode === 'exam') {
     state.examTimeSeconds = reqCount * 90;
-    if (timerBadge) timerBadge.style.display = 'inline-flex';
+    if (timerDisplay) timerDisplay.style.display = 'inline-block';
     if (typeof startExamTimer === 'function') startExamTimer();
   } else {
-    clearInterval(state.timerInterval);
-    if (timerBadge) timerBadge.style.display = 'none';
+    if (timerDisplay) timerDisplay.style.display = 'none';
   }
 
-  renderCurrentQuestion();
   renderPalette();
+  renderCurrentQuestion();
   try { saveQuizProgress(); } catch(e) {}
 }
 
