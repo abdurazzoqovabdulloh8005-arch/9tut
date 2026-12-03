@@ -28825,12 +28825,8 @@
     "explanation": "In this example, the clock time is set to 12:00 am with the clock date of January 1,2020.\nR1#clock set 12:00:00 jan 1 2020",
     "explanation_uz": "<b>Javob: B</b> — clock set. Ushbu yechimning asosiy sababi: In this example, the clock time is set to 12:00 am with the clock date of January 1,2020.<br><br>🔑 <b>Ilgak:</b> Cisco CCNA imtihoni uchun [B] varianti va uning mazmunini eslab qoling.",
     "source": "new questions.docx",
-    "images": [
-      "images/new_questions_image4.png",
-      "images/new_questions_image5.png",
-      "images/new_questions_image6.png"
-    ],
-    "image": "images/new_questions_image4.png",
+    "images": [],
+    "image": null,
     "id": 1331
   }
 ]
