@@ -28828,5 +28828,257 @@
     "images": [],
     "image": null,
     "id": 1331
+  },
+  {
+    "question": "Which feature can validate address requests and filter out invalid messages?",
+    "options": {
+      "A": "dynamic ARP inspection",
+      "B": "port security",
+      "C": "IP Source Guard",
+      "D": "DHCP snooping"
+    },
+    "answer": [
+      "D"
+    ],
+    "explanation": "DHCP Snooping validates DHCP messages and filters out invalid (untrusted) DHCP messages.",
+    "explanation_uz": "<b>Javob: D</b> — DHCP snooping. DHCP Snooping DHCP xabarlarini tekshiradi va ishonchsiz (invalid) xabarlarni filtrlaydi.<br><br>🔑 <b>Ilgak:</b> DHCP xabarlarini filtrlash = DHCP Snooping.",
+    "source": "Part 16.docx",
+    "images": [],
+    "image": null,
+    "id": 1332
+  },
+  {
+    "question": "Which two command can you enter to display the current time sources statistics on devices ? (Choose two)",
+    "options": {
+      "A": "show ntp associations",
+      "B": "show clock details",
+      "C": "show clock",
+      "D": "show time",
+      "E": "show ntp status"
+    },
+    "answer": [
+      "A",
+      "E"
+    ],
+    "explanation": "Two most popular commands to display time sources statistics: show ntp status and show ntp associations.",
+    "explanation_uz": "<b>Javob: A, E</b> — show ntp associations va show ntp status. Qurilmadagi joriy vaqt manbalari statistikasini ko'rsatadi.",
+    "source": "Part 16.docx",
+    "images": [],
+    "image": null,
+    "id": 1333
+  },
+  {
+    "question": "In which situation would the use of a static route be appropriate?",
+    "options": {
+      "A": "To configure a route to the first Layer 3 device on the network segment.",
+      "B": "To configure a route from an ISP router into a corporate network.",
+      "C": "To configure a route when the administrative distance of the current routing protocol is too low.",
+      "D": "To reach a network is more than 15 hops away.",
+      "E": "To provide access to the Internet for enterprise hosts."
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "We cannot request ISP to run the routing protocols we want so we can only use a static route to point to the ISP for exit route.",
+    "explanation_uz": "<b>Javob: B</b> — ISP routeridan korporativ tarmoqqa marshrut sozlashda statik marshrutdan foydalanish maqsadga muvofiq.",
+    "source": "Part 16.docx",
+    "images": [],
+    "image": null,
+    "id": 1334
+  },
+  {
+    "question": "Drag and drop the characteristics of a cloud environment from the left onto the correct examples on the right.",
+    "options": {},
+    "answer": [
+      "Multitenancy",
+      "On-demand",
+      "Resiliency",
+      "Scalability",
+      "Workload movement"
+    ],
+    "explanation": "Multitenancy shares physical/virtual infrastructure; On-demand allocates resources only when needed; Resiliency migrates tasks from failed servers; Scalability adds/removes resources as needed; Workload movement migrates tasks to different physical locations.",
+    "explanation_uz": "<b>Javob: To'g'ri moslashtirish:</b><br>• <b>Multitenancy</b> ➔ One or more clients can be hosted with the same physical or virtual infrastructure<br>• <b>On-demand</b> ➔ Resources are dedicated only when necessary instead of on a permanent<br>• <b>Resiliency</b> ➔ Tasks and data residing on a failed server can be seamlessly migrated to other physical resources<br>• <b>Scalability</b> ➔ Resources can be added and removed as needed to support current workload and tasks<br>• <b>Workload movement</b> ➔ Tasks can be migrated to different physical locations to increase efficiency or reduce cost",
+    "source": "Part 16.docx",
+    "images": [],
+    "image": null,
+    "isDragDrop": true,
+    "pairs": [
+      {
+        "term": "Multitenancy",
+        "def": "One or more clients can be hosted with the same physical or virtual infrastructure"
+      },
+      {
+        "term": "On-demand",
+        "def": "Resources are dedicated only when necessary instead of on a permanent"
+      },
+      {
+        "term": "Resiliency",
+        "def": "Tasks and data residing on a failed server can be seamlessly migrated to other physical resources"
+      },
+      {
+        "term": "Scalability",
+        "def": "Resources can be added and removed as needed to support current workload and tasks"
+      },
+      {
+        "term": "Workload movement",
+        "def": "Tasks can be migrated to different physical locations to increase efficiency or reduce cost"
+      }
+    ],
+    "shuffledTerms": [
+      "Scalability",
+      "Multitenancy",
+      "Workload movement",
+      "On-demand",
+      "Resiliency"
+    ],
+    "id": 1335
+  },
+  {
+    "question": "Refer to the exhibit.\nPort Security : Enabled\nPort Status : Secure-up\nViolation Mode : Protect\nAging Time : 0 mins\nAging Type : Absolute\nSecureStatic Address Aging : Disabled\nMaximum MAC Addresses : 4\nTotal MAC Addresses : 3\nConfigured MAC Addresses: 1\nSticky MAC Addresses : 2\nLast Source Address: Vlan : 0001:0fAA:33BB:1\nSecurity Violation Count : 0\n\nWhich two events occur on the interface, if packets from an unknown source address arrive after the interface learns the maximum number of secure MAC address? (Choose two)",
+    "options": {
+      "A": "The security violation counter dose not increment",
+      "B": "The port LED turns off",
+      "C": "The interface is error-disabled",
+      "D": "A syslog message is generated",
+      "E": "The interface drops traffic from unknown MAC address"
+    },
+    "answer": [
+      "A",
+      "E"
+    ],
+    "explanation": "When port security is configured with protect mode, the security violation counter does not increment and violating packets are silently dropped.",
+    "explanation_uz": "<b>Javob: A, E</b> — Violation Mode: Protect bo'lganda hisoblagich oshmaydi va noma'lum MAC manzildan kelgan trafik jimgina tashlab yuboriladi.",
+    "source": "Part 16.docx",
+    "images": [],
+    "image": null,
+    "id": 1336
+  },
+  {
+    "question": "Which two benefits of implementing a full-mesh WAN topology are true? (Choose two)",
+    "options": {
+      "A": "increased latency",
+      "B": "redundancy",
+      "C": "reduced jitter",
+      "D": "reliability",
+      "E": "improved scalability"
+    },
+    "answer": [
+      "B",
+      "D"
+    ],
+    "explanation": "Full-mesh WAN topology provides high redundancy and reliability.",
+    "explanation_uz": "<b>Javob: B, D</b> — Full-mesh WAN topologiyasining asosiy afzalliklari: zaxiralash (redundancy) va ishonchlilik (reliability).",
+    "source": "Part 16.docx",
+    "images": [],
+    "image": null,
+    "id": 1337
+  },
+  {
+    "question": "How are the query parameters for a GET request passed to the REST API?",
+    "options": {
+      "A": "in the HTTP header",
+      "B": "in the URI",
+      "C": "in the authorization",
+      "D": "in the request body"
+    },
+    "answer": [
+      "B"
+    ],
+    "explanation": "In a GET request, query parameters are appended to the end of the URI following a question mark (?).",
+    "explanation_uz": "<b>Javob: B</b> — in the URI. GET so'rovida query parametrlari URI oxiriga ? belgisi bilan qo'shiladi.",
+    "source": "Part 16.docx",
+    "images": [],
+    "image": null,
+    "id": 1338
+  },
+  {
+    "question": "How do predictive models enhance network resource allocation?",
+    "options": {
+      "A": "They solely monitor historical traffic volumes.",
+      "B": "They assign IP addresses to devices.",
+      "C": "They anticipate future traffic spikes.",
+      "D": "They select correct cabling types for deployment."
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "Predictive models use historical traffic patterns to forecast future network demand and anticipate traffic spikes.",
+    "explanation_uz": "<b>Javob: C</b> — Bashoratli (predictive) modellar kelajakdagi trafik o'sishini oldindan bashorat qiladi.",
+    "source": "Part 16.docx",
+    "images": [],
+    "image": null,
+    "id": 1339
+  },
+  {
+    "question": "A network administrator creates a layer 3 EtherChannel, bundling four interfaces into channel group 1. On what interface is the IP address configured?",
+    "options": {
+      "A": "the port-channel 1 interface",
+      "B": "the highest number member interface",
+      "C": "all member interfaces",
+      "D": "the lowest number member interface"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "In a Layer 3 EtherChannel, the IP address is configured on the logical port-channel 1 interface.",
+    "explanation_uz": "<b>Javob: A</b> — Layer 3 EtherChannel da IP manzil port-channel 1 mantiqiy interfeysiga beriladi.",
+    "source": "Part 16.docx",
+    "images": [],
+    "image": null,
+    "id": 1340
+  },
+  {
+    "question": "Which command must you use to test DNS connectivity?",
+    "options": {
+      "A": "telnet",
+      "B": "show hosts",
+      "C": "ipconfig",
+      "D": "show interfaces"
+    },
+    "answer": [
+      "A"
+    ],
+    "explanation": "Telnet may be used to connect to port 53 on a DNS server (telnet {dns-server} 53) to confirm DNS connectivity.",
+    "explanation_uz": "<b>Javob: A</b> — telnet. DNS serverning 53-portiga ulanishni tekshirish uchun telnet {dns-server} 53 ishlatiladi.",
+    "source": "Part 16.docx",
+    "images": [],
+    "image": null,
+    "id": 1341
+  },
+  {
+    "question": "Which benefit does network automation provide for IT administrators?",
+    "options": {
+      "A": "It provides a set of tools that simplify endpoint virtualization.",
+      "B": "It reduces network management overhead by avoiding the need for network segmentation.",
+      "C": "It simplifies network management by generating a logical view of the network.",
+      "D": "It defines a framework for user authentication, authorization, and accounting on the network."
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "Network automation provides administrators with a centralized, logical view of the network.",
+    "explanation_uz": "<b>Javob: C</b> — Tarmoq avtomatizatsiyasi tarmoqning mantiqiy ko'rinishini yaratib boshqaruvni soddalashtiradi.",
+    "source": "Part 16.docx",
+    "images": [],
+    "image": null,
+    "id": 1342
+  },
+  {
+    "question": "Which HTTP header is used by a client to tell a web server what type of data format it can accept in the server’s response?",
+    "options": {
+      "A": "User-Agent",
+      "B": "Authorization",
+      "C": "Accept",
+      "D": "Content-Type"
+    },
+    "answer": [
+      "C"
+    ],
+    "explanation": "The Accept HTTP header informs the server what media/data formats the client can process in the response.",
+    "explanation_uz": "<b>Javob: C</b> — Accept sarlavhasi mijoz serverdan qaysi ma'lumot formatini (masalan, application/json) qabul qila olishini bildiradi.",
+    "source": "Part 16.docx",
+    "images": [],
+    "image": null,
+    "id": 1343
   }
 ]
