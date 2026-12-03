@@ -6574,7 +6574,8 @@ function renderCurrentQuestion() {
 
     if (idx === total - 1) {
 
-      nextBtn.style.display = 'none';
+      nextBtn.style.display = 'inline-flex';
+      nextBtn.textContent = "Natijani Ko'rish 🏁";
 
       reviewExamBtn.style.display = 'inline-flex';
 
