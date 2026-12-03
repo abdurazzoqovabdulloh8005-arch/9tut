@@ -112,6 +112,12 @@ async function handleSync(request, env) {
       return jsonResponse({ ok: true });
     }
 
+    if (act === 'clear_all_users') {
+      await redisSet(cfg, 'users', []);
+      await redisSet(cfg, 'deleted_users', []);
+      return jsonResponse({ ok: true, count: 0 });
+    }
+
     if (act === 'delete_user' && body) {
       let existing = await redisGet(cfg, 'users');
       if (!Array.isArray(existing)) existing = [];

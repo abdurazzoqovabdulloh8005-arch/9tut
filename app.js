@@ -225,7 +225,7 @@ const CloudSync = {
     return getMasterAdmin();
   },
 
-  // Pull cloud users (Robust Merge so local users are never wiped!)
+  // Pull cloud users (Cloud Redis is the single source of truth — never resurrect deleted users from local cache!)
   async syncUsers() {
     if (!this.isAvailable()) return getRegisteredUsers();
     try {
@@ -237,71 +237,19 @@ const CloudSync = {
           cloudUsers = parsed;
         } catch(e) { break; }
       }
-      let deletedLogins = [];
-      try {
-        deletedLogins = JSON.parse(localStorage.getItem('ccna_deleted_logins') || '[]');
-      } catch(e) {}
-      const delSet = new Set(deletedLogins.map(x => String(x).toLowerCase()));
 
-      const localUsers = getRegisteredUsers();
-      const userMap = new Map();
-
-      // Seed with local users
-      localUsers.forEach(u => {
-        if (!u || !u.login) return;
-        const uid = String(u.id || '').toLowerCase();
-        const ulog = String(u.login).trim().toLowerCase();
-        if (!delSet.has(uid) && !delSet.has(ulog)) {
-          userMap.set(ulog, u);
-        }
-      });
-
-      // Merge cloud users (cloud is source of truth; do not block cloud users with stale local ccna_deleted_logins)
       if (Array.isArray(cloudUsers)) {
-        cloudUsers.forEach(u => {
-          if (!u || !u.login) return;
-          const ulog = String(u.login).trim();
-          const existing = userMap.get(ulog) || userMap.get(ulog.toLowerCase());
-          if (existing) {
-            const mergedBoundDevices = (u.boundDevices && u.boundDevices.length > 0)
-              ? u.boundDevices 
-              : (existing.boundDevices || []);
-            userMap.set(ulog, { ...existing, ...u, boundDevices: mergedBoundDevices });
-          } else {
-            userMap.set(ulog, u);
-          }
-        });
+        const cleanUsers = cloudUsers.filter(u => u && u.login);
+        localStorage.setItem('ccna_registered_users', JSON.stringify(cleanUsers));
+        return cleanUsers;
       }
-
-      const mergedUsers = Array.from(userMap.values());
-      localStorage.setItem('ccna_registered_users', JSON.stringify(mergedUsers));
-
-      // Localda mavjud, lekin bulutda yo'q foydalanuvchilarni bulutga uzatish (barcha qurilmalardan)
-      if (Array.isArray(cloudUsers)) {
-        const cloudLogins = new Set(cloudUsers.map(u => String(u.login || '').trim().toLowerCase()));
-        const missingFromCloud = localUsers.filter(u => {
-          if (!u || !u.login) return false;
-          const ulog = String(u.login).trim().toLowerCase();
-          return !cloudLogins.has(ulog) && !delSet.has(ulog);
-        });
-        if (missingFromCloud.length > 0) {
-          if (state.isAdmin) {
-            this.saveAll('users', mergedUsers);
-          } else {
-            for (const mu of missingFromCloud) {
-              this.upsertUser(mu).catch(() => {});
-            }
-          }
-        }
-      }
-      return mergedUsers;
     } catch(e) {
       console.warn("CloudSync syncUsers error:", e);
     }
     return getRegisteredUsers();
   },
 
-  // Pull cloud quiz results and merge into state.results
+  // Pull cloud quiz results (Cloud Redis is the single source of truth — never wipe or hide student results!)
   async syncResults() {
     if (!this.isAvailable()) return state.results || [];
     try {
@@ -313,52 +261,27 @@ const CloudSync = {
           cloudResults = parsed;
         } catch(e) { break; }
       }
-      let deletedResults = [];
-      try {
-        deletedResults = JSON.parse(localStorage.getItem('ccna_deleted_results') || '[]');
-      } catch(e) {}
-      const delResSet = new Set(deletedResults.map(String));
 
-      let deletedLogins = [];
-      try {
-        deletedLogins = JSON.parse(localStorage.getItem('ccna_deleted_logins') || '[]');
-      } catch(e) {}
-      const delLogSet = new Set(deletedLogins.map(x => String(x).toLowerCase()));
-
-      const localRaw = localStorage.getItem('ccna_results');
-      const localResults = localRaw ? JSON.parse(localRaw) : [];
-      const resultMap = new Map();
-
-      const addResultIfValid = (r) => {
-        if (!r) return;
-        if (!r.date && r.timestamp) r.date = r.timestamp;
-        if (!r.group && r.studentGroup) r.group = r.studentGroup;
-        const k = String(r.id || `${r.studentName}_${r.timestamp || r.date}_${r.percent}`);
-        if (delResSet.has(k)) return;
-        if (r.id && delResSet.has(String(r.id))) return;
-        if (r.login && delLogSet.has(String(r.login).toLowerCase())) return;
-        if (r.studentName && delLogSet.has(String(r.studentName).toLowerCase())) return;
-        resultMap.set(k, { ...r, id: k });
-      };
-
-      localResults.forEach(addResultIfValid);
       if (Array.isArray(cloudResults)) {
-        cloudResults.forEach(addResultIfValid);
+        const resultMap = new Map();
+        cloudResults.forEach(r => {
+          if (!r) return;
+          if (!r.date && r.timestamp) r.date = r.timestamp;
+          if (!r.group && r.studentGroup) r.group = r.studentGroup;
+          const k = String(r.id || `${r.studentName}_${r.timestamp || r.date}_${r.percent}`);
+          resultMap.set(k, { ...r, id: k });
+        });
+
+        const sorted = Array.from(resultMap.values()).sort((a, b) => {
+          const ta = parseResultTimestamp(a.date || a.timestamp || a.createdAt);
+          const tb = parseResultTimestamp(b.date || b.timestamp || b.createdAt);
+          return tb - ta;
+        });
+
+        state.results = sorted;
+        localStorage.setItem('ccna_results', JSON.stringify(sorted));
+        return sorted;
       }
-
-      const merged = Array.from(resultMap.values()).sort((a,b) => {
-        const ta = parseResultTimestamp(a.date || a.timestamp || a.createdAt);
-        const tb = parseResultTimestamp(b.date || b.timestamp || b.createdAt);
-        return tb - ta;
-      });
-
-      state.results = merged;
-      localStorage.setItem('ccna_results', JSON.stringify(merged));
-
-      if (Array.isArray(cloudResults) && (merged.length !== cloudResults.length || delResSet.size > 0)) {
-        this.saveAll('results', merged);
-      }
-      return merged;
     } catch(e) {
       console.warn("CloudSync syncResults error:", e);
     }
