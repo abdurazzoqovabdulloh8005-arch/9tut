@@ -7230,8 +7230,7 @@ function submitFinalExam() {
   localStorage.setItem('ccna_results', JSON.stringify(state.results));
 
   if (typeof CloudSync !== 'undefined' && CloudSync.isAvailable()) {
-    // Sync full results array so admin receives it immediately in real-time
-    CloudSync.saveAll('results', state.results).catch(e => console.warn(e));
+    // Faqat yangi natijani append qilish (boshqa talabalar natijalarini o'chirib yubormaslik uchun!)
     CloudSync.append('results', newResult).catch(e => console.warn(e));
   }
 
