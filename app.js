@@ -256,22 +256,19 @@ const CloudSync = {
         }
       });
 
-      // Merge cloud users
+      // Merge cloud users (cloud is source of truth; do not block cloud users with stale local ccna_deleted_logins)
       if (Array.isArray(cloudUsers)) {
         cloudUsers.forEach(u => {
           if (!u || !u.login) return;
-          const uid = String(u.id || '').toLowerCase();
-          const ulog = String(u.login).trim().toLowerCase();
-          if (!delSet.has(uid) && !delSet.has(ulog)) {
-            const existing = userMap.get(ulog);
-            if (existing) {
-              const mergedBoundDevices = (u.boundDevices && u.boundDevices.length > 0)
-                ? u.boundDevices 
-                : (existing.boundDevices || []);
-              userMap.set(ulog, { ...existing, ...u, boundDevices: mergedBoundDevices });
-            } else {
-              userMap.set(ulog, u);
-            }
+          const ulog = String(u.login).trim();
+          const existing = userMap.get(ulog) || userMap.get(ulog.toLowerCase());
+          if (existing) {
+            const mergedBoundDevices = (u.boundDevices && u.boundDevices.length > 0)
+              ? u.boundDevices 
+              : (existing.boundDevices || []);
+            userMap.set(ulog, { ...existing, ...u, boundDevices: mergedBoundDevices });
+          } else {
+            userMap.set(ulog, u);
           }
         });
       }
