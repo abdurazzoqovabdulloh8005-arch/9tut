@@ -4543,7 +4543,7 @@ async function handleUserLogin() {
       // Check registered users (admins or students)
       const registeredUsers = getRegisteredUsers();
 
-      const found = registeredUsers.find(u => u.login.toLowerCase() === normalizedLogin && u.hash === computedHash);
+      const found = registeredUsers.find(u => u.login === normalizedLogin && u.hash === computedHash);
 
       if (found) {
 
@@ -4578,7 +4578,7 @@ async function handleUserLogin() {
       if (match.role !== 'admin') {
         const currentDev = getDeviceFingerprint();
         const registeredUsers = getRegisteredUsers();
-        const userIdx = registeredUsers.findIndex(u => u.login.toLowerCase() === normalizedLogin);
+        const userIdx = registeredUsers.findIndex(u => u.login === normalizedLogin);
 
         if (userIdx !== -1) {
           const userRec = registeredUsers[userIdx];
