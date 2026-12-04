@@ -224,6 +224,17 @@ export default {
         return jsonResponse({ error: err.message || 'Internal server error' }, 500);
       }
     }
-    return env.ASSETS.fetch(request);
+    const assetResp = await env.ASSETS.fetch(request);
+    // Long-term browser/CDN caching for images and versioned static assets (?v=...)
+    if (assetResp.ok && (url.pathname.startsWith('/images/') || url.searchParams.has('v'))) {
+      const headers = new Headers(assetResp.headers);
+      headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+      return new Response(assetResp.body, {
+        status: assetResp.status,
+        statusText: assetResp.statusText,
+        headers,
+      });
+    }
+    return assetResp;
   },
 };
