@@ -148,7 +148,7 @@ async function handleSync(request, env) {
       let existing = await redisGet(cfg, 'users');
       if (!Array.isArray(existing)) existing = [];
       const u = body.user;
-      const idx = existing.findIndex(x => x.login && x.login === u.login);
+      const idx = existing.findIndex(x => (x.id && u.id && String(x.id) === String(u.id)) || (x.login && x.login === u.login));
       if (idx >= 0) existing[idx] = { ...existing[idx], ...u };
       else existing.push(u);
       await redisSet(cfg, 'users', existing);

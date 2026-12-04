@@ -241,6 +241,28 @@ const CloudSync = {
       if (Array.isArray(cloudUsers)) {
         const cleanUsers = cloudUsers.filter(u => u && u.login);
         localStorage.setItem('ccna_registered_users', JSON.stringify(cleanUsers));
+
+        // Agar joriy foydalanuvchining roli (masalan, Adminlik berilgan bo'lsa) bulutda o'zgargan bo'lsa, sessiyani darhol yangilash
+        if (state.currentUser && state.currentUser.login && state.currentUser.login.toLowerCase() !== 'abdulloh') {
+          const me = cleanUsers.find(u => u.login === state.currentUser.login) ||
+                     cleanUsers.find(u => u.login.toLowerCase() === state.currentUser.login.toLowerCase());
+          if (me) {
+            const newRole = me.role || 'student';
+            const roleChanged = (state.currentUser.role !== newRole) || (state.isAdmin !== (newRole === 'admin'));
+            if (roleChanged) {
+              state.currentUser.role = newRole;
+              state.currentUser.name = me.name || state.currentUser.name;
+              state.currentUser.group = me.group || state.currentUser.group;
+              state.isAdmin = (newRole === 'admin');
+              try {
+                const sStr = JSON.stringify(state.currentUser);
+                sessionStorage.setItem('ccna_auth_session', sStr);
+                localStorage.setItem('ccna_auth_session', sStr);
+              } catch(e) {}
+              try { if (typeof checkAuth === 'function') checkAuth(); } catch(e) {}
+            }
+          }
+        }
         return cleanUsers;
       }
     } catch(e) {
@@ -2193,6 +2215,7 @@ updateDynamicQuestionCounts();
 // Initialize
 
 function initializeApp() {
+  try { localStorage.removeItem('ccna_deleted_logins'); } catch(e) {}
   // Autofill himoyasi: Sahifa yuklanganda barcha admin qidiruv inputlarini tozalash
   try {
     ['adminResultsSearch', 'adminStudentSearch', 'studentResultSearch'].forEach(id => {
@@ -2965,7 +2988,7 @@ function adminResetUserDevice(studentId) {
 
   u.boundDevices = [];
   u.currentSessionToken = '';
-  saveRegisteredUsers(users);
+  saveRegisteredUsers(users, u);
 
   try { SoundEffects.playCorrect(); } catch(e) {}
   renderAdminStudentsList();
@@ -3075,7 +3098,7 @@ function adminApproveNewDeviceFromAlert(alertId) {
     lastActive: new Date().toLocaleString('uz-UZ')
   }];
   u.currentSessionToken = '';
-  saveRegisteredUsers(users);
+  saveRegisteredUsers(users, u);
 
   alertItem.isRead = true;
   alertItem.status = 'APPROVED';
@@ -3286,7 +3309,7 @@ function adminApproveNewDeviceFromAlert(alertId) {
     lastActive: new Date().toLocaleString('uz-UZ')
   }];
   u.currentSessionToken = '';
-  saveRegisteredUsers(users);
+  saveRegisteredUsers(users, u);
 
   alertItem.isRead = true;
   alertItem.status = 'APPROVED';
@@ -3811,7 +3834,7 @@ function adminQuickApproveDeviceFromChat() {
   // Clear devices so student can bind new device
   u.boundDevices = [];
   u.currentSessionToken = '';
-  saveRegisteredUsers(users);
+  saveRegisteredUsers(users, u);
 
   // Send automatic confirmation message into chat!
   sendChatMessage(
@@ -4158,24 +4181,11 @@ function getRegisteredUsers() {
 
 }
 
-function saveRegisteredUsers(users) {
+function saveRegisteredUsers(users, changedUser = null) {
   try {
-    let deletedList = [];
-    try {
-      deletedList = JSON.parse(localStorage.getItem('ccna_deleted_logins') || '[]');
-    } catch(e) {}
-    if (deletedList.length > 0) {
-      const delSet = new Set(deletedList.map(s => String(s).toLowerCase()));
-      users = users.filter(u => {
-        if (!u || !u.login) return false;
-        const uid = String(u.id || '').toLowerCase();
-        const ulog = String(u.login).trim().toLowerCase();
-        return !delSet.has(uid) && !delSet.has(ulog);
-      });
-    }
     localStorage.setItem('ccna_registered_users', JSON.stringify(users));
-    if (state.isAdmin && typeof CloudSync !== 'undefined') {
-      CloudSync.saveAll('users', users);
+    if (changedUser && typeof CloudSync !== 'undefined' && CloudSync.isAvailable()) {
+      CloudSync.upsertUser(changedUser).catch(() => {});
     }
   } catch(e) {}
 }
@@ -9004,7 +9014,7 @@ async function saveStudentFromModal() {
 
   const name = document.getElementById('modalStudentName').value.trim();
 
-  const login = document.getElementById('modalStudentLogin').value.trim().toLowerCase();
+  const login = document.getElementById('modalStudentLogin').value.trim();
 
   const group = document.getElementById('modalStudentGroup').value.trim();
 
@@ -9030,7 +9040,7 @@ async function saveStudentFromModal() {
 
     if (userIndex !== -1) {
 
-      if (users.some((u, i) => i !== userIndex && u.login.toLowerCase() === login)) {
+      if (users.some((u, i) => i !== userIndex && u.login === login)) {
 
         alert("Bu login boshqa foydalanuvchi tomonidan band qilingan!");
 
@@ -9054,6 +9064,9 @@ async function saveStudentFromModal() {
       }
 
       saveRegisteredUsers(users);
+      if (typeof CloudSync !== 'undefined' && CloudSync.isAvailable()) {
+        await CloudSync.upsertUser(users[userIndex]);
+      }
 
       SoundEffects.playCorrect();
 
@@ -9069,7 +9082,7 @@ async function saveStudentFromModal() {
 
     const master = getMasterAdmin();
 
-    if (login === 'abdulloh' || login === master.login.toLowerCase() || users.some(u => u.login.toLowerCase() === login)) {
+    if (login.toLowerCase() === 'abdulloh' || login.toLowerCase() === master.login.toLowerCase() || users.some(u => u.login === login)) {
 
       alert("Ushbu login tizimda band!");
 
@@ -9113,6 +9126,9 @@ async function saveStudentFromModal() {
     users.push(newUser);
 
     saveRegisteredUsers(users);
+    if (typeof CloudSync !== 'undefined' && CloudSync.isAvailable()) {
+      await CloudSync.upsertUser(newUser);
+    }
 
     SoundEffects.playCorrect();
 
@@ -9901,7 +9917,7 @@ async function saveNewPassword() {
 
   const users = getRegisteredUsers();
 
-  const userIndex = users.findIndex(u => u.login.toLowerCase() === targetLogin);
+  const userIndex = users.findIndex(u => u.login === targetLogin || u.login.toLowerCase() === targetLogin.toLowerCase());
 
   if (userIndex === -1) {
 
@@ -9915,7 +9931,7 @@ async function saveNewPassword() {
 
   if (isChangingOwn && (oldPwdGroup && oldPwdGroup.style.display !== 'none')) {
 
-    const oldHash = await computeSha256Hex(`${targetLogin}:${oldPwd}:${AUTH_SALT}`);
+    const oldHash = await computeSha256Hex(`${user.login}:${oldPwd}:${AUTH_SALT}`);
 
     if (oldHash !== user.hash) {
 
@@ -9929,11 +9945,11 @@ async function saveNewPassword() {
 
   }
 
-  const newHash = await computeSha256Hex(`${targetLogin}:${newPwd}:${AUTH_SALT}`);
+  const newHash = await computeSha256Hex(`${user.login}:${newPwd}:${AUTH_SALT}`);
 
   users[userIndex].hash = newHash;
 
-  saveRegisteredUsers(users);
+  saveRegisteredUsers(users, users[userIndex]);
 
   SoundEffects.playCorrect();
 
@@ -11054,7 +11070,6 @@ async function approveUser(userId) {
   if (typeof CloudSync !== 'undefined' && CloudSync.isAvailable()) {
     try {
       await CloudSync.upsertUser(u);
-      await CloudSync.saveAll('users', users);
     } catch(e) {}
   }
 
@@ -11089,7 +11104,6 @@ async function toggleUserApproval(userId) {
   if (typeof CloudSync !== 'undefined' && CloudSync.isAvailable()) {
     try {
       await CloudSync.upsertUser(u);
-      await CloudSync.saveAll('users', users);
     } catch(e) {}
   }
 
