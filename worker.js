@@ -108,11 +108,23 @@ async function handleSync(request, env) {
 
     if (act === 'save_all') {
       const dataToSave = body && body.data !== undefined ? body.data : body;
+      const existing = await redisGet(cfg, key);
+      // Protect against accidental empty overwrite from stale clients
+      if ((key === 'users' || key === 'results') && Array.isArray(existing) && existing.length > 0) {
+        if (Array.isArray(dataToSave) && dataToSave.length === 0 && !body.force) {
+          return jsonResponse({ ok: false, error: 'Refused to overwrite non-empty data with empty array' }, 400);
+        }
+        await redisSet(cfg, `${key}_backup`, existing);
+      }
       await redisSet(cfg, key, dataToSave);
       return jsonResponse({ ok: true });
     }
 
     if (act === 'clear_all_users') {
+      const existing = await redisGet(cfg, 'users');
+      if (Array.isArray(existing) && existing.length > 0) {
+        await redisSet(cfg, 'users_backup', existing);
+      }
       await redisSet(cfg, 'users', []);
       await redisSet(cfg, 'deleted_users', []);
       return jsonResponse({ ok: true, count: 0 });
@@ -188,6 +200,13 @@ async function handleSync(request, env) {
   }
 
   if (request.method === 'DELETE') {
+    if (url.searchParams.get('confirm') !== 'yes') {
+      return jsonResponse({ error: 'DELETE requires confirm=yes' }, 403);
+    }
+    const existing = await redisGet(cfg, key);
+    if (Array.isArray(existing) && existing.length > 0) {
+      await redisSet(cfg, `${key}_backup`, existing);
+    }
     await redisSet(cfg, key, []);
     return jsonResponse({ ok: true });
   }
