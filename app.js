@@ -6233,7 +6233,7 @@ function renderCurrentQuestion() {
     diagramHtml = imgList.map((imgSrc, i) => `
       <div class="question-diagram-wrapper" style="margin-top:10px;">
         ${imgList.length > 1 ? `<div style="font-size:0.8rem; font-weight:700; color:var(--text-muted); margin-bottom:4px;">Rasm / Exhibit ${i + 1}:</div>` : ''}
-        <img src="${imgSrc}" class="question-diagram" onclick="openImageModal(this.src)" alt="Topology / Exhibit" title="Kattalashtirish uchun bosing">
+        <img src="${imgSrc}" loading="lazy" decoding="async" class="question-diagram" onclick="openImageModal(this.src)" alt="Topology / Exhibit" title="Kattalashtirish uchun bosing">
         <div class="diagram-hint">🔍 Kattalashtirish uchun rasm ustiga bosing</div>
       </div>
     `).join('');
