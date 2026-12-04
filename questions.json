@@ -7027,13 +7027,13 @@
     "question": "Drag and drop the IPv6 addresses from the left onto the corresponding address types on the right.",
     "options": {},
     "answer": [
-      "Global unicast",
-      "Link-Local unicast",
-      "Multicast",
-      "Unique Local"
+      "2001:db8:600d:cafe::123",
+      "fe80:a00:27ff:feeb:8eaa",
+      "ff05::1:3",
+      "fcba:926a:e8e:7a25:b1:c6d2:1a76:8fdc"
     ],
     "explanation": "Link-local addresses are allocated with the FE80::/64 prefix -> can be easily recognized by the prefix FE80\nAll IPv6 multicast addresses share the prefix of FF00::/8 -> The first octet is FF (1111 1111). This way you can tell at a glance if an IPv6 address is intended for multicast or not.\nUnique local IPv6 addresses have the similar function as IPv4 private addresses. They are not allocated by an address registry and are not meant to be routed outside their domain. Unique local IPv6 addresses start with FC00::/7 -> The first octet can be FC or FD. However when you implement this you have to set the L-bit (the right-most bit of the first octet) to 1 which means that the first two digits will be FD.",
-    "explanation_uz": "<b>Javob: To'g'ri moslashtirish:</b><br>• <b>Global unicast</b> ➔ 2001:db8:600d:cafe::123<br>• <b>Link-Local unicast</b> ➔ fe80:a00:27ff:feeb:8eaa<br>• <b>Multicast</b> ➔ ff05::1:3<br>• <b>Unique Local</b> ➔ fcba:926a:e8e:7a25:b1:c6d2:1a76:8fdc<br><br>🔑 <b>Ilgak:</b> CCNA imtihonida ushbu tushunchalar o'rtasidagi asosiy bog'liqlikni eslab qoling.",
+    "explanation_uz": "<b>Javob: To'g'ri moslashtirish:</b><br>• <b>2001:db8:600d:cafe::123</b> ➔ Global unicast<br>• <b>fe80:a00:27ff:feeb:8eaa</b> ➔ Link-Local unicast<br>• <b>ff05::1:3</b> ➔ Multicast<br>• <b>fcba:926a:e8e:7a25:b1:c6d2:1a76:8fdc</b> ➔ Unique Local<br><br>🔑 <b>Ilgak:</b> CCNA imtihonida ushbu tushunchalar o'rtasidagi asosiy bog'liqlikni eslab qoling.",
     "source": "Part 10.docx",
     "images": [
       "images/part_10_image3.jpeg"
@@ -7042,27 +7042,27 @@
     "isDragDrop": true,
     "pairs": [
       {
-        "term": "Global unicast",
-        "def": "2001:db8:600d:cafe::123"
+        "term": "2001:db8:600d:cafe::123",
+        "def": "Global unicast"
       },
       {
-        "term": "Link-Local unicast",
-        "def": "fe80:a00:27ff:feeb:8eaa"
+        "term": "fe80:a00:27ff:feeb:8eaa",
+        "def": "Link-Local unicast"
       },
       {
-        "term": "Multicast",
-        "def": "ff05::1:3"
+        "term": "ff05::1:3",
+        "def": "Multicast"
       },
       {
-        "term": "Unique Local",
-        "def": "fcba:926a:e8e:7a25:b1:c6d2:1a76:8fdc"
+        "term": "fcba:926a:e8e:7a25:b1:c6d2:1a76:8fdc",
+        "def": "Unique Local"
       }
     ],
     "shuffledTerms": [
-      "Global unicast",
-      "Link-Local unicast",
-      "Multicast",
-      "Unique Local"
+      "2001:db8:600d:cafe::123",
+      "fe80:a00:27ff:feeb:8eaa",
+      "ff05::1:3",
+      "fcba:926a:e8e:7a25:b1:c6d2:1a76:8fdc"
     ],
     "id": 332
   },
@@ -10094,13 +10094,13 @@
     "question": "Drag and drop the IPv6 address types from the left onto their description on the right.",
     "options": {},
     "answer": [
-      "multicast address used only locally within the site",
-      "address that is automatically created on a link when IPv6 is enabled on an interface",
-      "address that is prohibited from routing to the Internet",
-      "address that is unique and reserved for documentation purposes"
+      "FF05::23:becf:22:1111",
+      "FE80::abcf:ffff:12de:3992",
+      "FD00:0000:0000:1a2d:a153:3992:a19d:ccca",
+      "2001:DB8::bced:1234:456d:aacc"
     ],
     "explanation": "FF00::/8 range is used for IPv6 multicast -> The first octet is FF which indicates a multicast address.\nAddress that is automatically created on a link when IPv6 is enabled on an interface -> Link-local address in the range of FE80::/10\nAddress that is prohibited from routing to the Internet -> Site-local address (or Unique local address). They are analogous to IPv4’s private address classes. They start with FC00::/7 (for used in private networks) -> The first octet can be FC or FD. However when you implement this you have to set the L-bit (the right-most bit of the first octet) to 1 which means that the first two digits will be FD.",
-    "explanation_uz": "<b>Javob: To'g'ri moslashtirish:</b><br>• <b>multicast address used only locally within the site</b> ➔ FF05::23:becf:22:1111<br>• <b>address that is automatically created on a link when IPv6 is enabled on an interface</b> ➔ FE80::abcf:ffff:12de:3992<br>• <b>address that is prohibited from routing to the Internet</b> ➔ FD00:0000:0000:1a2d:a153:3992:a19d:ccca<br>• <b>address that is unique and reserved for documentation purposes</b> ➔ 2001:DB8::bced:1234:456d:aacc<br><br>🔑 <b>Ilgak:</b> CCNA imtihonida ushbu tushunchalar o'rtasidagi asosiy bog'liqlikni eslab qoling.",
+    "explanation_uz": "<b>Javob: To'g'ri moslashtirish:</b><br>• <b>FF05::23:becf:22:1111</b> ➔ multicast address used only locally within the site<br>• <b>FE80::abcf:ffff:12de:3992</b> ➔ address that is automatically created on a link when IPv6 is enabled on an interface<br>• <b>FD00:0000:0000:1a2d:a153:3992:a19d:ccca</b> ➔ address that is prohibited from routing to the Internet<br>• <b>2001:DB8::bced:1234:456d:aacc</b> ➔ address that is unique and reserved for documentation purposes<br><br>🔑 <b>Ilgak:</b> CCNA imtihonida ushbu tushunchalar o'rtasidagi asosiy bog'liqlikni eslab qoling.",
     "source": "Part 11.docx",
     "images": [
       "images/part_11_image18.jpeg"
@@ -10109,27 +10109,27 @@
     "isDragDrop": true,
     "pairs": [
       {
-        "term": "multicast address used only locally within the site",
-        "def": "FF05::23:becf:22:1111"
+        "term": "FF05::23:becf:22:1111",
+        "def": "multicast address used only locally within the site"
       },
       {
-        "term": "address that is automatically created on a link when IPv6 is enabled on an interface",
-        "def": "FE80::abcf:ffff:12de:3992"
+        "term": "FE80::abcf:ffff:12de:3992",
+        "def": "address that is automatically created on a link when IPv6 is enabled on an interface"
       },
       {
-        "term": "address that is prohibited from routing to the Internet",
-        "def": "FD00:0000:0000:1a2d:a153:3992:a19d:ccca"
+        "term": "FD00:0000:0000:1a2d:a153:3992:a19d:ccca",
+        "def": "address that is prohibited from routing to the Internet"
       },
       {
-        "term": "address that is unique and reserved for documentation purposes",
-        "def": "2001:DB8::bced:1234:456d:aacc"
+        "term": "2001:DB8::bced:1234:456d:aacc",
+        "def": "address that is unique and reserved for documentation purposes"
       }
     ],
     "shuffledTerms": [
-      "address that is unique and reserved for documentation purposes",
-      "address that is automatically created on a link when IPv6 is enabled on an interface",
-      "multicast address used only locally within the site",
-      "address that is prohibited from routing to the Internet"
+      "FF05::23:becf:22:1111",
+      "FE80::abcf:ffff:12de:3992",
+      "FD00:0000:0000:1a2d:a153:3992:a19d:ccca",
+      "2001:DB8::bced:1234:456d:aacc"
     ],
     "id": 466
   },
@@ -14342,13 +14342,13 @@
     "question": "Drag and drop the IPv6 addresses from the left onto the corresponding address types on the right.",
     "options": {},
     "answer": [
-      "Global unicast",
-      "Link-Local unicast",
-      "Multicast",
-      "Unique Local"
+      "3ffe:e54d:620:a87a::f00d",
+      "fe80::a00:23ff:feeb:89aa",
+      "ff05::1:3",
+      "fd6d:c83b:5cef:b6b2::1"
     ],
     "explanation": "Refer to the matched terms above for correct CCNA mapping.",
-    "explanation_uz": "<b>Javob: To'g'ri moslashtirish:</b><br>• <b>Global unicast</b> ➔ 3ffe:e54d:620:a87a::f00d<br>• <b>Link-Local unicast</b> ➔ fe80::a00:23ff:feeb:89aa<br>• <b>Multicast</b> ➔ ff05::1:3<br>• <b>Unique Local</b> ➔ fd6d:c83b:5cef:b6b2::1<br><br>🔑 <b>Ilgak:</b> CCNA imtihonida ushbu tushunchalar o'rtasidagi asosiy bog'liqlikni eslab qoling.",
+    "explanation_uz": "<b>Javob: To'g'ri moslashtirish:</b><br>• <b>3ffe:e54d:620:a87a::f00d</b> ➔ Global unicast<br>• <b>fe80::a00:23ff:feeb:89aa</b> ➔ Link-Local unicast<br>• <b>ff05::1:3</b> ➔ Multicast<br>• <b>fd6d:c83b:5cef:b6b2::1</b> ➔ Unique Local<br><br>🔑 <b>Ilgak:</b> CCNA imtihonida ushbu tushunchalar o'rtasidagi asosiy bog'liqlikni eslab qoling.",
     "source": "Part 13.docx",
     "images": [
       "images/part_13_image10.jpeg"
@@ -14357,27 +14357,27 @@
     "isDragDrop": true,
     "pairs": [
       {
-        "term": "Global unicast",
-        "def": "3ffe:e54d:620:a87a::f00d"
+        "term": "3ffe:e54d:620:a87a::f00d",
+        "def": "Global unicast"
       },
       {
-        "term": "Link-Local unicast",
-        "def": "fe80::a00:23ff:feeb:89aa"
+        "term": "fe80::a00:23ff:feeb:89aa",
+        "def": "Link-Local unicast"
       },
       {
-        "term": "Multicast",
-        "def": "ff05::1:3"
+        "term": "ff05::1:3",
+        "def": "Multicast"
       },
       {
-        "term": "Unique Local",
-        "def": "fd6d:c83b:5cef:b6b2::1"
+        "term": "fd6d:c83b:5cef:b6b2::1",
+        "def": "Unique Local"
       }
     ],
     "shuffledTerms": [
-      "Multicast",
-      "Unique Local",
-      "Link-Local unicast",
-      "Global unicast"
+      "3ffe:e54d:620:a87a::f00d",
+      "fe80::a00:23ff:feeb:89aa",
+      "ff05::1:3",
+      "fd6d:c83b:5cef:b6b2::1"
     ],
     "id": 645
   },
@@ -14621,13 +14621,13 @@
     "question": "Drag and drop the IPv6 address from the left onto the type on the right.",
     "options": {},
     "answer": [
-      "Global Unicast",
-      "Link-Local Unicast",
-      "Multicast",
-      "Unique Local"
+      "2000:1092:a1e8:827d:527c:3ce7:9816:1",
+      "fe80:cc72:4b9e:445c:8179:0420:5988:7",
+      "ff00:ec6c:dbb1:3e8b:6d46:bd27:a236:12",
+      "fc00:9860:653f:5146:8cb2:a27c:cb6f:3"
     ],
     "explanation": "Refer to the matched terms above for correct CCNA mapping.",
-    "explanation_uz": "<b>Javob: To'g'ri moslashtirish:</b><br>• <b>Global Unicast</b> ➔ 2000:1092 :a1e8:827d:527c:3ce7:9816:1<br>• <b>Link-Local Unicast</b> ➔ fe80:cc72:4b9e:445c:8179:0420:5988:7<br>• <b>Multicast</b> ➔ ff00:ec6c:dbb1:3e8b:6d46:bd27:a236:12<br>• <b>Unique Local</b> ➔ fc00:9860:653f:5146:8cb2:a27c:cb6f:3<br><br>🔑 <b>Ilgak:</b> CCNA imtihonida ushbu tushunchalar o'rtasidagi asosiy bog'liqlikni eslab qoling.",
+    "explanation_uz": "<b>Javob: To'g'ri moslashtirish:</b><br>• <b>2000:1092:a1e8:827d:527c:3ce7:9816:1</b> ➔ Global Unicast<br>• <b>fe80:cc72:4b9e:445c:8179:0420:5988:7</b> ➔ Link-Local Unicast<br>• <b>ff00:ec6c:dbb1:3e8b:6d46:bd27:a236:12</b> ➔ Multicast<br>• <b>fc00:9860:653f:5146:8cb2:a27c:cb6f:3</b> ➔ Unique Local<br><br>🔑 <b>Ilgak:</b> CCNA imtihonida ushbu tushunchalar o'rtasidagi asosiy bog'liqlikni eslab qoling.",
     "source": "Part 13.docx",
     "images": [
       "images/part_13_image16.jpeg"
@@ -14636,27 +14636,27 @@
     "isDragDrop": true,
     "pairs": [
       {
-        "term": "Global Unicast",
-        "def": "2000:1092 :a1e8:827d:527c:3ce7:9816:1"
+        "term": "2000:1092:a1e8:827d:527c:3ce7:9816:1",
+        "def": "Global Unicast"
       },
       {
-        "term": "Link-Local Unicast",
-        "def": "fe80:cc72:4b9e:445c:8179:0420:5988:7"
+        "term": "fe80:cc72:4b9e:445c:8179:0420:5988:7",
+        "def": "Link-Local Unicast"
       },
       {
-        "term": "Multicast",
-        "def": "ff00:ec6c:dbb1:3e8b:6d46:bd27:a236:12"
+        "term": "ff00:ec6c:dbb1:3e8b:6d46:bd27:a236:12",
+        "def": "Multicast"
       },
       {
-        "term": "Unique Local",
-        "def": "fc00:9860:653f:5146:8cb2:a27c:cb6f:3"
+        "term": "fc00:9860:653f:5146:8cb2:a27c:cb6f:3",
+        "def": "Unique Local"
       }
     ],
     "shuffledTerms": [
-      "Multicast",
-      "Link-Local Unicast",
-      "Unique Local",
-      "Global Unicast"
+      "2000:1092:a1e8:827d:527c:3ce7:9816:1",
+      "fe80:cc72:4b9e:445c:8179:0420:5988:7",
+      "ff00:ec6c:dbb1:3e8b:6d46:bd27:a236:12",
+      "fc00:9860:653f:5146:8cb2:a27c:cb6f:3"
     ],
     "id": 656
   },
@@ -20404,13 +20404,13 @@
     "question": "Drag and drop the IPv6 addresses from the left onto the corresponding address types on the right.",
     "options": {},
     "answer": [
-      "2001",
-      "3ffe",
-      "fd6d",
-      "fcba"
+      "2001:db8:600d:cafe::123",
+      "3ffe:e54d:620:a87a::f00d",
+      "fcba:926a:e8e:7a25:b1:c6d2:1a76:8fdc",
+      "fd6d:c83b:5cef:b6b2::1"
     ],
     "explanation": "Note:\nUnique Local is the counterpart of private IPv4 addresses so it is not routable on the global Internet. A Unique Local is an IPv6 address in the block FC00::/7.  They start with FC00::/7 (for used in private networks) -> The first octet can be FC or FD.",
-    "explanation_uz": "<b>Javob: To'g'ri moslashtirish:</b><br>• <b>2001</b> ➔ db8:600d:cafe::123<br>• <b>3ffe</b> ➔ e54d:620:a87a::f00d<br>• <b>fd6d</b> ➔ c83b:5cef:b6b2::1<br>• <b>fcba</b> ➔ 926a:e8e:7a25:b1:c6d2:1a76:8fdc<br><br>🔑 <b>Ilgak:</b> CCNA imtihonida ushbu tushunchalar o'rtasidagi asosiy bog'liqlikni eslab qoling.",
+    "explanation_uz": "<b>Javob: To'g'ri moslashtirish:</b><br>• <b>2001:db8:600d:cafe::123</b> ➔ Global Unicast<br>• <b>3ffe:e54d:620:a87a::f00d</b> ➔ Global Unicast<br>• <b>fcba:926a:e8e:7a25:b1:c6d2:1a76:8fdc</b> ➔ Unique Local<br>• <b>fd6d:c83b:5cef:b6b2::1</b> ➔ Unique Local<br><br>🔑 <b>Ilgak:</b> CCNA imtihonida ushbu tushunchalar o'rtasidagi asosiy bog'liqlikni eslab qoling.",
     "source": "Part 15.docx",
     "images": [
       "images/part_15_image50.jpeg"
@@ -20419,27 +20419,27 @@
     "isDragDrop": true,
     "pairs": [
       {
-        "term": "2001",
-        "def": "db8:600d:cafe::123"
+        "term": "2001:db8:600d:cafe::123",
+        "def": "Global Unicast"
       },
       {
-        "term": "3ffe",
-        "def": "e54d:620:a87a::f00d"
+        "term": "3ffe:e54d:620:a87a::f00d",
+        "def": "Global Unicast"
       },
       {
-        "term": "fd6d",
-        "def": "c83b:5cef:b6b2::1"
+        "term": "fcba:926a:e8e:7a25:b1:c6d2:1a76:8fdc",
+        "def": "Unique Local"
       },
       {
-        "term": "fcba",
-        "def": "926a:e8e:7a25:b1:c6d2:1a76:8fdc"
+        "term": "fd6d:c83b:5cef:b6b2::1",
+        "def": "Unique Local"
       }
     ],
     "shuffledTerms": [
-      "3ffe",
-      "2001",
-      "fd6d",
-      "fcba"
+      "2001:db8:600d:cafe::123",
+      "3ffe:e54d:620:a87a::f00d",
+      "fcba:926a:e8e:7a25:b1:c6d2:1a76:8fdc",
+      "fd6d:c83b:5cef:b6b2::1"
     ],
     "id": 932
   },
@@ -21388,13 +21388,13 @@
     "question": "Drag and drop the IPv6 address from the left onto the type on the right.",
     "options": {},
     "answer": [
-      "Global unicast",
-      "Link-Local unicast",
-      "Multicast",
-      "Unique Local"
+      "2000:93f3:caf1:ec6e:d653:68b7:0fd1:1",
+      "fe80:8ce3:4cd2:27ff:5cdb:77f8:72fb:7",
+      "ff00:04cd:fa3e:a298:a1a3:0047:aad2:12",
+      "fc00:c7cb:1f00:1c32:39bf:a19b:48cc:3"
     ],
     "explanation": "Link-local addresses are allocated with the FE80::/64 prefix -> can be easily recognized by the prefix FE80\nAll IPv6 multicast addresses share the prefix of FF00::/8 -> The first octet is FF (1111 1111). This way you can tell at a glance if an IPv6 address is intended for multicast or not.\nUnique local IPv6 addresses have the similar function as IPv4 private addresses. They are not allocated by an address registry and are not meant to be routed outside their domain. Unique local IPv6 addresses start with FC00::/7 -> The first octet can be FC or FD.",
-    "explanation_uz": "<b>Javob: To'g'ri moslashtirish:</b><br>• <b>Global unicast</b> ➔ 2000:93f3:caf1:ec6e:d653:68b7:0fd1:1<br>• <b>Link-Local unicast</b> ➔ fe80:8ce3:4cd2:27ff:5cdb:77f8:72fb:7<br>• <b>Multicast</b> ➔ ff00:04cd:fa3e:a298:a1a3:0047:aad2:12<br>• <b>Unique Local</b> ➔ fc00:c7cb:1f00:1c32:39bf:a19b:48cc:3<br><br>🔑 <b>Ilgak:</b> CCNA imtihonida ushbu tushunchalar o'rtasidagi asosiy bog'liqlikni eslab qoling.",
+    "explanation_uz": "<b>Javob: To'g'ri moslashtirish:</b><br>• <b>2000:93f3:caf1:ec6e:d653:68b7:0fd1:1</b> ➔ Global unicast<br>• <b>fe80:8ce3:4cd2:27ff:5cdb:77f8:72fb:7</b> ➔ Link-Local unicast<br>• <b>ff00:04cd:fa3e:a298:a1a3:0047:aad2:12</b> ➔ Multicast<br>• <b>fc00:c7cb:1f00:1c32:39bf:a19b:48cc:3</b> ➔ Unique Local<br><br>🔑 <b>Ilgak:</b> CCNA imtihonida ushbu tushunchalar o'rtasidagi asosiy bog'liqlikni eslab qoling.",
     "source": "Part 16.docx",
     "images": [
       "images/part_16_image8.jpeg"
@@ -21403,27 +21403,27 @@
     "isDragDrop": true,
     "pairs": [
       {
-        "term": "Global unicast",
-        "def": "2000:93f3:caf1:ec6e:d653:68b7:0fd1:1"
+        "term": "2000:93f3:caf1:ec6e:d653:68b7:0fd1:1",
+        "def": "Global unicast"
       },
       {
-        "term": "Link-Local unicast",
-        "def": "fe80:8ce3:4cd2:27ff:5cdb:77f8:72fb:7"
+        "term": "fe80:8ce3:4cd2:27ff:5cdb:77f8:72fb:7",
+        "def": "Link-Local unicast"
       },
       {
-        "term": "Multicast",
-        "def": "ff00:04cd:fa3e:a298:a1a3:0047:aad2:12"
+        "term": "ff00:04cd:fa3e:a298:a1a3:0047:aad2:12",
+        "def": "Multicast"
       },
       {
-        "term": "Unique Local",
-        "def": "fc00:c7cb:1f00:1c32:39bf:a19b:48cc:3"
+        "term": "fc00:c7cb:1f00:1c32:39bf:a19b:48cc:3",
+        "def": "Unique Local"
       }
     ],
     "shuffledTerms": [
-      "Link-Local unicast",
-      "Global unicast",
-      "Unique Local",
-      "Multicast"
+      "2000:93f3:caf1:ec6e:d653:68b7:0fd1:1",
+      "fe80:8ce3:4cd2:27ff:5cdb:77f8:72fb:7",
+      "ff00:04cd:fa3e:a298:a1a3:0047:aad2:12",
+      "fc00:c7cb:1f00:1c32:39bf:a19b:48cc:3"
     ],
     "id": 977
   },
@@ -27683,14 +27683,14 @@
     "question": "Refer to the exhibit.\n[root#HostTime=]#ip route\ndefault via 192.168.1.193 dev eth1 proto static\n192.168.1.0/26 dev sth1 proto kernel scope link src 192.168.1.200 metric 1\n[root#HostTime=]#ip addr show eth1\neth1:mtu 1500 qdisc pfifo_fast qlan 1000\nlink/ether 00:0C:22:83:79:A3 brd ff:ff:ff:ff:ff:ff\ninet 192.168.1.200/26 hrd 192.168.1.255 scope global eth1\ninet6 fe80::20c::29ff:fe89:79b3/64 scope link\nvalid_lft forever preferred_lft forever\nDrag and drop the networking parameters from the left onto the correct values on the right.",
     "options": {},
     "answer": [
-      "00",
-      "00",
-      "192.168.1.193",
-      "192.168.1.200",
-      "255.255.255.192"
+      "NIC vendor OUI",
+      "NIC MAC address",
+      "default gateway",
+      "host IP address",
+      "subnet mask"
     ],
     "explanation": "The “ip route” and “ip addr show eth1” are Linux commands.\n+ “ip route”: display the routing table\n+ “ip addr show eth1”: get depth information (only on eth1 interface) about your network interfaces like IP Address, MAC Address information",
-    "explanation_uz": "<b>Javob: To'g'ri moslashtirish:</b><br>• <b>00</b> ➔ 0C:22: NIC vendor OUI<br>• <b>00</b> ➔ 0C:22:83:79:A3: NIC MAC address<br>• <b>192.168.1.193</b> ➔ default gateway<br>• <b>192.168.1.200</b> ➔ host IP address<br>• <b>255.255.255.192</b> ➔ subnet mask<br><br>🔑 <b>Ilgak:</b> CCNA imtihonida ushbu tushunchalar o'rtasidagi asosiy bog'liqlikni eslab qoling.",
+    "explanation_uz": "<b>Javob: To'g'ri moslashtirish:</b><br>• <b>NIC vendor OUI</b> ➔ 00:0C:22<br>• <b>NIC MAC address</b> ➔ 00:0C:22:83:79:A3<br>• <b>default gateway</b> ➔ 192.168.1.193<br>• <b>host IP address</b> ➔ 192.168.1.200<br>• <b>subnet mask</b> ➔ 255.255.255.192<br><br>🔑 <b>Ilgak:</b> CCNA imtihonida ushbu tushunchalar o'rtasidagi asosiy bog'liqlikni eslab qoling.",
     "source": "new questions.docx",
     "images": [
       "images/new_questions_image81.jpeg"
@@ -27699,32 +27699,32 @@
     "isDragDrop": true,
     "pairs": [
       {
-        "term": "00",
-        "def": "0C:22: NIC vendor OUI"
+        "term": "NIC vendor OUI",
+        "def": "00:0C:22"
       },
       {
-        "term": "00",
-        "def": "0C:22:83:79:A3: NIC MAC address"
+        "term": "NIC MAC address",
+        "def": "00:0C:22:83:79:A3"
       },
       {
-        "term": "192.168.1.193",
-        "def": "default gateway"
+        "term": "default gateway",
+        "def": "192.168.1.193"
       },
       {
-        "term": "192.168.1.200",
-        "def": "host IP address"
+        "term": "host IP address",
+        "def": "192.168.1.200"
       },
       {
-        "term": "255.255.255.192",
-        "def": "subnet mask"
+        "term": "subnet mask",
+        "def": "255.255.255.192"
       }
     ],
     "shuffledTerms": [
-      "192.168.1.200",
-      "255.255.255.192",
-      "192.168.1.193",
-      "00",
-      "00"
+      "NIC vendor OUI",
+      "NIC MAC address",
+      "default gateway",
+      "host IP address",
+      "subnet mask"
     ],
     "id": 1289
   },
