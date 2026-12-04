@@ -4040,20 +4040,30 @@ function startChatLiveMonitor() {
   }
 
   setInterval(async () => {
+    // Yopiq / fonda turgan tablarda ortiqcha so'rov yubormaslik (Upstash va trafikni 50x tejaydi!)
+    if (typeof document !== 'undefined' && document.hidden) return;
+
+    const studentModal = document.getElementById('studentChatModal');
+    const isStudentChatOpen = studentModal && studentModal.style.display === 'flex';
+    const adminChatView = document.getElementById('adminViewChat');
+    const isAdminChatOpen = adminChatView && adminChatView.style.display === 'block';
+
     if (typeof CloudSync !== 'undefined' && CloudSync.isAvailable()) {
-      await CloudSync.syncChat();
-      // Periodically sync quiz results for all users so results are always live
-      const prevResultCount = (state.results || []).length;
-      await CloudSync.syncResults();
-      if ((state.results || []).length !== prevResultCount) {
-        try {
-          renderPartsGrid();
-          updateHeroDashboard();
-          if (state.currentTab === 'admin') {
-            if (state.isAdmin) renderAdminDashboard();
-            else renderStudentPersonalResults();
-          }
-        } catch(e) {}
+      if (state.isAdmin || isStudentChatOpen) {
+        await CloudSync.syncChat();
+      }
+      if (state.isAdmin) {
+        const prevResultCount = (state.results || []).length;
+        await CloudSync.syncResults();
+        if ((state.results || []).length !== prevResultCount) {
+          try {
+            renderPartsGrid();
+            updateHeroDashboard();
+            if (state.currentTab === 'admin') {
+              renderAdminDashboard();
+            }
+          } catch(e) {}
+        }
       }
     }
     updateChatBadges();
@@ -4062,28 +4072,24 @@ function startChatLiveMonitor() {
     try { checkLiveNotifications(); } catch(e) {}
 
     // If student chat modal is open, refresh silently and mark messages as read
-    const studentModal = document.getElementById('studentChatModal');
-    if (studentModal && studentModal.style.display === 'flex' && state.currentUser) {
+    if (isStudentChatOpen && state.currentUser) {
       markChatDialogueAsRead(state.currentUser.login, 'student');
       renderStudentChatMessages();
     }
 
     // If admin chat tab is active, refresh active dialogue and mark incoming as read
-    const adminChatView = document.getElementById('adminViewChat');
-    if (adminChatView && adminChatView.style.display === 'block' && activeAdminChatUser) {
+    if (isAdminChatOpen && activeAdminChatUser) {
       markChatDialogueAsRead(activeAdminChatUser.login, 'admin');
       renderAdminActiveChatMessages();
       renderAdminChatConversations();
     }
 
-    // If admin is active, also sync registered users, quiz results, and security alerts in background!
+    // If admin is active, also sync registered users and security alerts in background!
     if (state.isAdmin && typeof CloudSync !== 'undefined' && CloudSync.isAvailable()) {
-      const prevResultCount = (state.results || []).length;
       const prevUsers = getRegisteredUsers();
       const prevUserCount = prevUsers.length;
 
       const syncedUsers = await CloudSync.syncUsers();
-      await CloudSync.syncResults();
       await CloudSync.syncAlerts();
       updateSecurityAlertBadge();
 
@@ -4097,14 +4103,6 @@ function startChatLiveMonitor() {
         renderAdminStudentsList();
       }
 
-      if (state.results && state.results.length > prevResultCount && prevResultCount > 0) {
-        const latest = state.results[0];
-        if (latest) {
-          try { SoundEffects.playNotify(); } catch(e) {}
-          try { showAppToast(`📊 Yangi Natija: ${latest.studentName} (${latest.partTitle}) — ${latest.percent}%`); } catch(e) {}
-        }
-      }
-
       const studentsTbody = document.getElementById('adminStudentsTableBody');
       const adminViewStudents = document.getElementById('adminViewStudents');
       if (studentsTbody && adminViewStudents && (adminViewStudents.style.display === 'block' || adminViewStudents.style.display !== 'none')) {
@@ -4116,7 +4114,7 @@ function startChatLiveMonitor() {
         renderAdminResultsList();
       }
     }
-  }, 3200);
+  }, 60000);
 
   window.addEventListener('storage', (e) => {
     if (e.key === 'ccna_chat_messages') {
