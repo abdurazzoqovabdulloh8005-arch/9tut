@@ -388,9 +388,14 @@ function healQuestionAnswer(q) {
     q.isDragDrop = true;
     if (master && master.isDragDrop && Array.isArray(master.pairs)) {
       q.pairs = JSON.parse(JSON.stringify(master.pairs));
-      if (master.distractors) q.distractors = JSON.parse(JSON.stringify(master.distractors));
-      if (!q.shuffledTerms || q.shuffledTerms.length < (q.pairs.length + (q.distractors ? q.distractors.length : 0))) {
-        q.shuffledTerms = shuffleArray([...q.pairs.map(p => p.term), ...(q.distractors || [])]);
+      q.distractors = master.distractors ? JSON.parse(JSON.stringify(master.distractors)) : [];
+      const expectedTerms = [...q.pairs.map(p => p.term), ...q.distractors];
+      const expectedSet = new Set(expectedTerms);
+      const hasValidShuffled = Array.isArray(q.shuffledTerms) &&
+        q.shuffledTerms.length === expectedTerms.length &&
+        q.shuffledTerms.every(t => expectedSet.has(t));
+      if (!hasValidShuffled) {
+        q.shuffledTerms = shuffleArray(expectedTerms);
       }
       if (master.answer) q.answer = JSON.parse(JSON.stringify(master.answer));
       if (master.images && (!q.images || q.images.length === 0)) q.images = JSON.parse(JSON.stringify(master.images));
