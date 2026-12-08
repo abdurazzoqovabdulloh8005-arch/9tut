@@ -2187,13 +2187,17 @@ const PARTS_CONFIG = [
 
   { key: 'Part 15.docx', title: 'Part 15', count: 121, desc: 'SDN, Cisco DNA Center, REST APIs, JSON/YAML avtomatizatsiya + Drag & Drop' },
 
-  { key: 'Part 16.docx', title: 'Part 16', count: 78, desc: 'EtherChannel (LACP/PAgP), Spanning Tree Protocol (STP) + Drag & Drop' },
+  { key: 'Part 16.docx', title: 'Part 16', count: 90, desc: 'EtherChannel (LACP/PAgP), Spanning Tree Protocol (STP) + Drag & Drop' },
 
-  { key: 'new questions.docx', title: 'New Questions', count: 306, desc: 'Eng so\'nggi yangi CCNA imtihon savollari to\'plami' },
+  { key: 'new_questions_1', title: 'New Questions — 1-blok', count: 102, desc: 'Yangi CCNA savollari: 1-blok (1–102-savollar) — yodlash va mashq uchun' },
+
+  { key: 'new_questions_2', title: 'New Questions — 2-blok', count: 102, desc: 'Yangi CCNA savollari: 2-blok (103–204-savollar) — yodlash va mashq uchun' },
+
+  { key: 'new_questions_3', title: 'New Questions — 3-blok', count: 102, desc: 'Yangi CCNA savollari: 3-blok (205–306-savollar) — yodlash va mashq uchun' },
 
   { key: 'dragdrop', title: '🎯 Drag & Drop Amaliyot', count: 126, desc: 'Cisco rasmiy barcha 126 ta interaktiv Drag & Drop moslashtirish mashqlari', isDragDrop: true },
 
-  { key: 'all', title: 'Full Exam (Barcha Savollar)', count: 1331, desc: 'Barcha 1331 ta savoldan iborat aralash to\'liq CCNA imtihoni', featured: true }
+  { key: 'all', title: 'Full Exam (Barcha Savollar)', count: 1343, desc: 'Barcha 1343 ta savoldan iborat aralash to\'liq CCNA imtihoni', featured: true }
 
 ];
 
