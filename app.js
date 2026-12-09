@@ -5246,7 +5246,7 @@ function updateHeroDashboard() {
       totalSolved = Object.values(partBestMap).reduce((a, b) => a + b, 0);
     }
     
-    const totalQuestions = (typeof CCNA_QUESTIONS !== 'undefined' && Array.isArray(CCNA_QUESTIONS)) ? CCNA_QUESTIONS.length : 1331;
+    const totalQuestions = (typeof CCNA_QUESTIONS !== 'undefined' && Array.isArray(CCNA_QUESTIONS)) ? CCNA_QUESTIONS.length : 1343;
     const cappedSolved = Math.min(totalSolved, totalQuestions);
     const pct = totalQuestions > 0 ? Math.round((cappedSolved / totalQuestions) * 100) : 0;
     
@@ -5259,47 +5259,25 @@ function updateHeroDashboard() {
       barElem.style.width = `${pct}%`;
     }
     
-    // 4. Quick Resume Box
+    // 4. Quick Resume Box (faqat yarim qolgan faol test bo'lsa ko'rinadi)
     const resumeBox = document.getElementById('heroResumeBox');
     const resumeTitle = document.getElementById('heroResumeTitle');
     if (resumeBox && resumeTitle) {
+      let showResume = false;
       const key = getActiveQuizKey();
       const raw = sessionStorage.getItem(key) || localStorage.getItem(key);
       if (raw) {
         try {
           const data = JSON.parse(raw);
-          if (data && data.partTitle && data.questions && data.questions.length > 0) {
+          const sameUser = !state.currentUser || !data.userLogin || data.userLogin === 'guest' ||
+            state.currentUser.login.toLowerCase() === String(data.userLogin).toLowerCase();
+          if (sameUser && data && data.partTitle && Array.isArray(data.questions) && data.questions.length > 0) {
             resumeTitle.textContent = `${data.partTitle} (${(data.currentIndex || 0) + 1}/${data.questions.length})`;
-            resumeBox.style.display = 'block';
-            return;
+            showResume = true;
           }
         } catch(e) {}
       }
-      
-      const currentStudentLogin = (state.currentUser && state.currentUser.login)
-        ? String(state.currentUser.login).trim().toLowerCase()
-        : '';
-      if ((currentStudentName || currentStudentLogin) && Array.isArray(state.results) && state.results.length > 0) {
-        const userResults = state.results.filter(r => {
-          if (!r) return false;
-          const rName = r.studentName ? String(r.studentName).trim().toLowerCase() : '';
-          const rLogin = r.login ? String(r.login).trim().toLowerCase() : '';
-          return (currentStudentLogin && rLogin === currentStudentLogin) ||
-                 (currentStudentName && rName === currentStudentName);
-        });
-        if (userResults.length > 0) {
-          userResults.sort((a, b) => {
-            const ta = parseResultTimestamp(a.date || a.timestamp || a.createdAt);
-            const tb = parseResultTimestamp(b.date || b.timestamp || b.createdAt);
-            return tb - ta;
-          });
-          const last = userResults[0]; // Yangi oxirgi natija
-          resumeTitle.textContent = `${last.partTitle || 'Oxirgi Part'} (${last.percent || 0}%)`;
-          resumeBox.style.display = 'block';
-          return;
-        }
-      }
-      resumeBox.style.display = 'none';
+      resumeBox.style.display = showResume ? 'block' : 'none';
     }
   } catch(err) {
     console.warn("updateHeroDashboard error:", err);
@@ -5311,38 +5289,8 @@ function resumeLastActiveQuiz() {
   if (typeof restoreActiveQuiz === 'function' && restoreActiveQuiz()) {
     return;
   }
-  const currentStudentName = (state.currentUser && state.currentUser.name)
-    ? String(state.currentUser.name).trim().toLowerCase()
-    : '';
-  const currentStudentLogin = (state.currentUser && state.currentUser.login)
-    ? String(state.currentUser.login).trim().toLowerCase()
-    : '';
-  if ((currentStudentName || currentStudentLogin) && Array.isArray(state.results) && state.results.length > 0) {
-    const userResults = state.results.filter(r => {
-      if (!r) return false;
-      const rName = r.studentName ? String(r.studentName).trim().toLowerCase() : '';
-      const rLogin = r.login ? String(r.login).trim().toLowerCase() : '';
-      return (currentStudentLogin && rLogin === currentStudentLogin) ||
-             (currentStudentName && rName === currentStudentName);
-    });
-    if (userResults.length > 0) {
-      userResults.sort((a, b) => {
-        const ta = parseResultTimestamp(a.date || a.timestamp || a.createdAt);
-        const tb = parseResultTimestamp(b.date || b.timestamp || b.createdAt);
-        return tb - ta;
-      });
-      const last = userResults[0]; // Yangi oxirgi natija
-      const partKey = last.partKey || last.part;
-      const targetPart = PARTS_CONFIG.find(p => p.key === partKey || p.title === last.partTitle);
-      if (targetPart) {
-        startPartQuiz(targetPart);
-        return;
-      }
-    }
-  }
-  if (Array.isArray(PARTS_CONFIG) && PARTS_CONFIG.length > 0) {
-    startPartQuiz(PARTS_CONFIG[0]);
-  }
+  const resumeBox = document.getElementById('heroResumeBox');
+  if (resumeBox) resumeBox.style.display = 'none';
 }
 
 // PART GRID
@@ -5511,6 +5459,7 @@ function saveQuizProgress() {
       userAnswers: state.userAnswers || {},
       checkedQuestions: state.checkedQuestions || {},
       flaggedQuestions: state.flaggedQuestions || {},
+      masteryRecorded: state.masteryRecorded || {},
       examTimeSeconds: state.examTimeSeconds,
       timestamp: Date.now(),
       questions: state.quizQuestions.map(q => ({
@@ -5568,6 +5517,7 @@ function restoreActiveQuiz() {
     state.userAnswers = data.userAnswers || {};
     state.checkedQuestions = data.checkedQuestions || {};
     state.flaggedQuestions = data.flaggedQuestions || {};
+    state.masteryRecorded = data.masteryRecorded || {};
     state.isQuizFinished = false;
     state.isReviewMode = false;
     state.reviewOnlyWrong = false;
@@ -6360,6 +6310,7 @@ function backToPartsList() {
     localStorage.removeItem(key);
     localStorage.removeItem('ccna_active_quiz_progress');
   } catch(e) {}
+  try { updateHeroDashboard(); } catch(e) {}
 
   document.getElementById('quizTestingArea').style.display = 'none';
 
@@ -7655,6 +7606,7 @@ function submitFinalExam() {
     localStorage.removeItem(key);
     localStorage.removeItem('ccna_active_quiz_progress');
   } catch(e) {}
+  try { updateHeroDashboard(); } catch(e) {}
 
   const wrongBadge = document.getElementById('wrongCountBadge');
 
