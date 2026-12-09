@@ -19,7 +19,7 @@
 
   <title>CCNA Professional Quiz & Practical Labs</title>
 
-  <link rel="stylesheet" href="style.css?v=6.34">
+  <link rel="stylesheet" href="style.css?v=6.35">
 
   <script>
 
@@ -398,7 +398,7 @@
             <div class="hero-greeting">
               <div class="hero-badge">CCNA 200-301 PLATFORMA</div>
               <h2 class="hero-title">Xush kelibsiz, <span id="heroStudentName">Talaba</span>! 🎯</h2>
-              <p class="hero-desc">1331 ta rasmiy savol, 21 ta amaliy laboratoriya va Pearson VUE simulyatori. Qulay rejimni tanlang va bilimingizni mustahkamlang.</p>
+              <p class="hero-desc">1343 ta rasmiy savol, 21 ta amaliy laboratoriya va Pearson VUE simulyatori. Qulay rejimni tanlang va bilimingizni mustahkamlang.</p>
             </div>
             <div id="heroResumeBox" class="hero-resume-box" style="display:none;">
               <div style="font-size:0.78rem; color:var(--text-muted); text-transform:uppercase; font-weight:700; letter-spacing:0.5px;">Oxirgi faollik:</div>
@@ -413,7 +413,7 @@
           <div class="hero-progress-section">
             <div class="hero-progress-header">
               <span style="font-weight:700; font-size:0.88rem; color:var(--text-main);">📈 Umumiy Tayyorgarlik Ko'rsatkichi</span>
-              <span id="heroProgressStats" style="font-weight:800; font-size:0.9rem; color:var(--primary);">0 / 1331 ta savol (0%)</span>
+              <span id="heroProgressStats" style="font-weight:800; font-size:0.9rem; color:var(--primary);">0 / 1343 ta savol (0%)</span>
             </div>
             <div class="hero-progress-track">
               <div id="heroProgressBar" class="hero-progress-bar" style="width:0%;"></div>
@@ -446,6 +446,87 @@
               <option value="practice" selected>practice</option>
               <option value="exam">exam</option>
             </select>
+          </div>
+        </div>
+
+        <!-- 🧠 Aqlli Mashg'ulot (Smart Mastery) Panel -->
+        <div id="smartMasteryPanel" class="smart-mastery-card">
+          <div class="sm-top-row">
+            <div class="sm-title-block">
+              <div class="sm-title-line">
+                <h3 class="sm-title">🧠 Aqlli Mashg'ulot <span class="sm-tag">Smart Mastery</span></h3>
+                <span id="smHeaderSummary" class="sm-header-summary">0% yodlandi</span>
+              </div>
+              <p class="sm-subtitle">Qaysi savolni bilishingiz va qaysisida qiynalishingizni avtomatik kuzatib, yodlashni tezlashtiradi.</p>
+            </div>
+            <div class="sm-controls">
+              <select id="smartMasteryPartFilter" class="form-control sm-select" onchange="renderSmartMasteryPanel()" title="Bo'lim bo'yicha filtrlash">
+                <option value="all">🌐 Barcha bo'limlar</option>
+              </select>
+              <select id="smartMasteryCountSelect" class="form-control sm-select" title="Testdagi savollar soni">
+                <option value="25">🎯 25 ta savol</option>
+                <option value="50" selected>🎯 50 ta savol</option>
+                <option value="100">🎯 100 ta savol</option>
+                <option value="all">♾️ Hammasi</option>
+              </select>
+              <button type="button" class="btn-secondary sm-reset-btn" onclick="resetSmartMasteryStats()" title="Aqlli Mashg'ulot statistikasini tozalash">🔄 Tozalash</button>
+            </div>
+          </div>
+
+          <div class="sm-progress-track" title="O'zlashtirish taqsimoti">
+            <div id="smSegMastered" class="sm-seg is-mastered" style="width:0%"></div>
+            <div id="smSegLearning" class="sm-seg is-learning" style="width:0%"></div>
+            <div id="smSegWeak" class="sm-seg is-weak" style="width:0%"></div>
+            <div id="smSegUnseen" class="sm-seg is-unseen" style="width:100%"></div>
+          </div>
+
+          <div class="sm-stats-grid">
+            <div class="sm-stat-pill is-weak">
+              <span class="sm-stat-icon">🔴</span>
+              <div>
+                <div class="sm-stat-val" id="smStatWeak">0</div>
+                <div class="sm-stat-lbl">Xato / Zaif</div>
+              </div>
+            </div>
+            <div class="sm-stat-pill is-unseen">
+              <span class="sm-stat-icon">⚪</span>
+              <div>
+                <div class="sm-stat-val" id="smStatUnseen">0</div>
+                <div class="sm-stat-lbl">Ko'rilmagan</div>
+              </div>
+            </div>
+            <div class="sm-stat-pill is-learning">
+              <span class="sm-stat-icon">🟡</span>
+              <div>
+                <div class="sm-stat-val" id="smStatLearning">0</div>
+                <div class="sm-stat-lbl">O'rganilmoqda</div>
+              </div>
+            </div>
+            <div class="sm-stat-pill is-mastered">
+              <span class="sm-stat-icon">🟢</span>
+              <div>
+                <div class="sm-stat-val" id="smStatMastered">0</div>
+                <div class="sm-stat-lbl">Yodlangan (2+ ketma-ket)</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sm-actions-row">
+            <button type="button" id="smBtnWeak" class="sm-action-btn is-weak" onclick="startSmartQuiz('weak')">
+              <span>🔴 Xatolarni Ishlash</span>
+              <span class="sm-btn-count" id="smBtnWeakCount">0</span>
+            </button>
+            <button type="button" id="smBtnUnseen" class="sm-action-btn is-unseen" onclick="startSmartQuiz('unseen')">
+              <span>⚪ Yangilarini O'rganish</span>
+              <span class="sm-btn-count" id="smBtnUnseenCount">0</span>
+            </button>
+            <button type="button" id="smBtnMix" class="sm-action-btn is-mix" onclick="startSmartQuiz('smart_mix')">
+              <span>🧠 Aqlli Aralash (60/30/10)</span>
+            </button>
+            <button type="button" id="smBtnNotes" class="sm-action-btn is-notes" onclick="openWeakNotesModal()">
+              <span>📖 Xato Konspekti</span>
+              <span class="sm-btn-count" id="smBtnNotesCount">0</span>
+            </button>
           </div>
         </div>
 
@@ -513,6 +594,24 @@
           <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
             <button type="button" class="btn-secondary" onclick="closeCustomExamModal()" style="padding:9px 16px;">Bekor qilish</button>
             <button type="button" class="btn-primary" onclick="startCustomMixedExam()" style="padding:9px 20px; font-weight:700;">🚀 Testni Boshlash</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 📖 Weak Questions Konspekt Modal -->
+      <div id="weakNotesModal" class="modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.68); z-index:9999; align-items:center; justify-content:center; padding:16px;" onclick="if(event.target===this) closeWeakNotesModal()">
+        <div class="modal-box sm-notes-modal-box">
+          <div class="sm-notes-modal-header">
+            <div>
+              <h3 style="margin:0; font-size:1.15rem; color:var(--text-main);">📖 Xato Savollar Konspekti (Yodlash Uchun)</h3>
+              <p id="weakNotesSubtitle" style="margin:4px 0 0; font-size:0.84rem; color:var(--text-muted);">Xato qilingan savollar, to'g'ri javoblar va izohlar ro'yxati</p>
+            </div>
+            <button type="button" onclick="closeWeakNotesModal()" style="background:none; border:none; font-size:1.35rem; color:var(--text-muted); cursor:pointer; padding:4px 8px;">✕</button>
+          </div>
+          <div id="weakNotesList" class="sm-notes-list"></div>
+          <div class="sm-notes-modal-footer">
+            <button type="button" class="btn-secondary" onclick="closeWeakNotesModal()">Yopish</button>
+            <button type="button" class="btn-primary" onclick="closeWeakNotesModal(); startSmartQuiz('weak');">🔴 Xatolarni Testda Mustahkamlash</button>
           </div>
         </div>
       </div>
@@ -606,6 +705,8 @@
                 <div class="question-meta">
 
                   <span id="sourceBadge" class="badge-source">Part 5</span>
+
+                  <span id="qMasteryBadge" class="q-mastery-badge" style="display:none;"></span>
 
                   <span style="font-size:0.85rem; color:var(--text-muted); font-weight:600;">Savol <span id="currentQNum">1 / 49</span></span>
 
@@ -2658,9 +2759,9 @@
 
   <!-- Load Data and Main Script -->
 
-  <script src="data.js?v=6.34"></script>
+  <script src="data.js?v=6.35"></script>
 
-  <script src="app.js?v=6.34"></script>
+  <script src="app.js?v=6.35"></script>
 
 
   <!-- ========================================== -->

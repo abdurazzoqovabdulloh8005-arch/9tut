@@ -1136,6 +1136,8 @@ const state = {
 
   flaggedQuestions: {},
 
+  masteryRecorded: {},
+
   mode: 'practice',
 
   examTimeSeconds: 0,
@@ -5078,6 +5080,7 @@ function resetQuizState() {
   state.userAnswers = {};
   state.checkedQuestions = {};
   state.flaggedQuestions = {};
+  state.masteryRecorded = {};
   state.currentIndex = 0;
   state.isQuizFinished = false;
   state.isReviewMode = false;
@@ -5347,6 +5350,7 @@ function resumeLastActiveQuiz() {
 function renderPartsGrid() {
 
   updateHeroDashboard();
+  try { renderSmartMasteryPanel(); } catch(e) {}
 
   const grid = document.getElementById('partsGrid');
 
@@ -5673,6 +5677,409 @@ function restoreUserNavigationAndQuiz() {
   renderPartsGrid();
 }
 
+// ==========================================
+// SMART MASTERY (AQLLI MASHG'ULOT) v6.35
+// ==========================================
+const SmartMastery = {
+  getUserKey() {
+    const login = (state.currentUser && state.currentUser.login)
+      ? String(state.currentUser.login).trim().toLowerCase()
+      : (state.isAdmin ? 'admin' : 'guest');
+    return 'ccna_smart_mastery_' + login;
+  },
+  load() {
+    try {
+      const raw = localStorage.getItem(this.getUserKey());
+      const parsed = raw ? JSON.parse(raw) : {};
+      return (parsed && typeof parsed === 'object') ? parsed : {};
+    } catch (e) {
+      return {};
+    }
+  },
+  save(map) {
+    try {
+      localStorage.setItem(this.getUserKey(), JSON.stringify(map || {}));
+    } catch (e) {}
+  },
+  classify(rec) {
+    if (!rec) return 'unseen';
+    if (rec.st === 'weak' || (rec.s === 0 && (rec.w || 0) > 0)) return 'weak';
+    if ((rec.s || 0) >= 2 || rec.st === 'mastered') return 'mastered';
+    if ((rec.s || 0) === 1 || rec.st === 'learning') return 'learning';
+    return 'unseen';
+  },
+  getStatusForId(qId) {
+    const map = this.load();
+    const rec = map[qId] || null;
+    return { status: this.classify(rec), rec: rec || { c: 0, w: 0, s: 0, st: 'unseen', t: 0 } };
+  },
+  record(qId, isCorrect) {
+    if (qId === undefined || qId === null) return;
+    const map = this.load();
+    const cur = map[qId] || { c: 0, w: 0, s: 0, st: 'unseen', t: 0 };
+    if (isCorrect) {
+      cur.c = (cur.c || 0) + 1;
+      cur.s = (cur.s || 0) + 1;
+      cur.st = cur.s >= 2 ? 'mastered' : 'learning';
+    } else {
+      cur.w = (cur.w || 0) + 1;
+      cur.s = 0;
+      cur.st = 'weak';
+    }
+    cur.t = Date.now();
+    map[qId] = cur;
+    this.save(map);
+  },
+  getBuckets(partFilterKey) {
+    const allQ = Array.isArray(CCNA_QUESTIONS) ? CCNA_QUESTIONS : [];
+    const pool = (!partFilterKey || partFilterKey === 'all')
+      ? allQ
+      : allQ.filter(q => q.source === partFilterKey);
+    const map = this.load();
+    const weak = [];
+    const unseen = [];
+    const learning = [];
+    const mastered = [];
+    pool.forEach(q => {
+      const rec = map[q.id] || null;
+      const st = this.classify(rec);
+      const item = { q, rec: rec || { c: 0, w: 0, s: 0, st: 'unseen', t: 0 } };
+      if (st === 'weak') weak.push(item);
+      else if (st === 'learning') learning.push(item);
+      else if (st === 'mastered') mastered.push(item);
+      else unseen.push(item);
+    });
+    // Sort weak questions hardest-first (most wrongs, then most recent error)
+    weak.sort((a, b) => (b.rec.w - a.rec.w) || (b.rec.t - a.rec.t));
+    // Sort learning oldest-reviewed first
+    learning.sort((a, b) => (a.rec.t - b.rec.t));
+    return { total: pool.length, weak, unseen, learning, mastered, map };
+  },
+  reset(partFilterKey) {
+    if (!partFilterKey || partFilterKey === 'all') {
+      try { localStorage.removeItem(this.getUserKey()); } catch (e) {}
+      return;
+    }
+    const map = this.load();
+    const allQ = Array.isArray(CCNA_QUESTIONS) ? CCNA_QUESTIONS : [];
+    allQ.forEach(q => {
+      if (q.source === partFilterKey && map[q.id]) {
+        delete map[q.id];
+      }
+    });
+    this.save(map);
+  }
+};
+
+function populateSmartMasteryFilter() {
+  const sel = document.getElementById('smartMasteryPartFilter');
+  if (!sel) return;
+  const prevVal = sel.value || 'all';
+  const totalQ = Array.isArray(CCNA_QUESTIONS) ? CCNA_QUESTIONS.length : 0;
+  let html = `<option value="all">🌐 Barcha bo'limlar (${totalQ} ta)</option>`;
+  const realParts = (typeof PARTS_CONFIG !== 'undefined' ? PARTS_CONFIG : []).filter(
+    p => p.key !== 'all' && p.key !== 'dragdrop' && !p.isDragDrop
+  );
+  realParts.forEach(p => {
+    const cnt = (Array.isArray(CCNA_QUESTIONS) ? CCNA_QUESTIONS : []).filter(q => q.source === p.key).length;
+    if (cnt > 0) {
+      html += `<option value="${escapeHtml(p.key)}">${escapeHtml(p.title)} (${cnt} ta)</option>`;
+    }
+  });
+  sel.innerHTML = html;
+  if (Array.from(sel.options).some(o => o.value === prevVal)) {
+    sel.value = prevVal;
+  } else {
+    sel.value = 'all';
+  }
+}
+
+function renderSmartMasteryPanel() {
+  populateSmartMasteryFilter();
+  const sel = document.getElementById('smartMasteryPartFilter');
+  const partKey = sel ? sel.value : 'all';
+  const b = SmartMastery.getBuckets(partKey);
+  const total = b.total || 0;
+  const wCnt = b.weak.length;
+  const uCnt = b.unseen.length;
+  const lCnt = b.learning.length;
+  const mCnt = b.mastered.length;
+
+  const setTxt = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  };
+  setTxt('smStatWeak', wCnt);
+  setTxt('smStatUnseen', uCnt);
+  setTxt('smStatLearning', lCnt);
+  setTxt('smStatMastered', mCnt);
+  setTxt('smBtnWeakCount', wCnt);
+  setTxt('smBtnUnseenCount', uCnt);
+  setTxt('smBtnNotesCount', wCnt);
+
+  const pctMastered = total > 0 ? Math.round((mCnt / total) * 100) : 0;
+  setTxt('smHeaderSummary', `${pctMastered}% yodlandi (${mCnt} / ${total})`);
+
+  const setWidth = (id, count) => {
+    const el = document.getElementById(id);
+    if (el) el.style.width = total > 0 ? ((count / total) * 100).toFixed(2) + '%' : '0%';
+  };
+  setWidth('smSegMastered', mCnt);
+  setWidth('smSegLearning', lCnt);
+  setWidth('smSegWeak', wCnt);
+  setWidth('smSegUnseen', uCnt);
+
+  const btnWeak = document.getElementById('smBtnWeak');
+  const btnUnseen = document.getElementById('smBtnUnseen');
+  const btnMix = document.getElementById('smBtnMix');
+  const btnNotes = document.getElementById('smBtnNotes');
+  if (btnWeak) btnWeak.disabled = (wCnt === 0);
+  if (btnNotes) btnNotes.disabled = (wCnt === 0);
+  if (btnUnseen) btnUnseen.disabled = (uCnt === 0);
+  if (btnMix) btnMix.disabled = (total === 0);
+}
+
+function startSmartQuiz(smartType) {
+  if (!state.currentUser && !state.isAdmin) {
+    checkAuth();
+    return;
+  }
+  const partSel = document.getElementById('smartMasteryPartFilter');
+  const countSel = document.getElementById('smartMasteryCountSelect');
+  const partKey = partSel ? partSel.value : 'all';
+  const countRaw = countSel ? countSel.value : '50';
+  const reqCount = countRaw === 'all' ? 99999 : (parseInt(countRaw, 10) || 50);
+
+  const b = SmartMastery.getBuckets(partKey);
+  if (b.total === 0) {
+    alert("Tanlangan bo'limda savollar topilmadi!");
+    return;
+  }
+
+  let selectedPool = [];
+  let baseTitle = '';
+
+  if (smartType === 'weak') {
+    if (b.weak.length === 0) {
+      alert("Ajoyib! Hozircha xato qilingan savollar yo'q 🎉");
+      return;
+    }
+    selectedPool = b.weak.slice(0, reqCount).map(x => x.q);
+    baseTitle = '🔴 Xato Savollar';
+  } else if (smartType === 'unseen') {
+    if (b.unseen.length === 0) {
+      alert("Tabriklaymiz! Tanlangan bo'limdagi barcha savollarni ko'rib chiqdingiz 🎉");
+      return;
+    }
+    selectedPool = shuffleArray(b.unseen.map(x => x.q)).slice(0, reqCount);
+    baseTitle = '⚪ Yangi Savollar';
+  } else {
+    // 'smart_mix': 60% weak, 30% unseen, 10% learning (topped up without duplicates)
+    const targetN = Math.min(reqCount, b.total);
+    const nWeak = Math.round(targetN * 0.6);
+    const nUnseen = Math.round(targetN * 0.3);
+    const nLearn = Math.max(0, targetN - nWeak - nUnseen);
+
+    const usedIds = new Set();
+    const addUnique = (arr, limit) => {
+      for (let i = 0; i < arr.length && selectedPool.length < targetN; i++) {
+        if (limit !== undefined && limit <= 0) break;
+        const q = arr[i].q;
+        if (!usedIds.has(q.id)) {
+          usedIds.add(q.id);
+          selectedPool.push(q);
+          if (limit !== undefined) limit--;
+        }
+      }
+    };
+
+    const unseenShuf = shuffleArray(b.unseen);
+    const learnShuf = shuffleArray(b.learning);
+    const masteredShuf = shuffleArray(b.mastered);
+
+    addUnique(b.weak, nWeak);
+    addUnique(unseenShuf, nUnseen);
+    addUnique(learnShuf, nLearn);
+
+    // Top up remaining slots in priority order: weak -> unseen -> learning -> mastered
+    if (selectedPool.length < targetN) addUnique(b.weak);
+    if (selectedPool.length < targetN) addUnique(unseenShuf);
+    if (selectedPool.length < targetN) addUnique(learnShuf);
+    if (selectedPool.length < targetN) addUnique(masteredShuf);
+
+    baseTitle = '🧠 Aqlli Mashg\'ulot';
+  }
+
+  if (selectedPool.length === 0) {
+    alert("Test uchun mos savollar topilmadi.");
+    return;
+  }
+
+  const partObj = (partKey !== 'all' && typeof PARTS_CONFIG !== 'undefined')
+    ? PARTS_CONFIG.find(p => p.key === partKey)
+    : null;
+  const partSuffix = partObj ? ` · ${partObj.title}` : '';
+
+  const modeSelect = document.getElementById('partModeSelect');
+  const chosenMode = modeSelect ? modeSelect.value : 'practice';
+
+  const prepared = prepareQuizQuestions(selectedPool);
+  state.activePartKey = 'smart_' + smartType;
+  state.activePartTitle = `${baseTitle}${partSuffix} (${prepared.length} ta)`;
+  state.mode = chosenMode;
+
+  try {
+    sessionStorage.setItem('ccna_active_main_tab', 'quiz');
+    localStorage.setItem('ccna_active_main_tab', 'quiz');
+    sessionStorage.setItem('ccna_is_inside_active_quiz', 'true');
+  } catch (e) {}
+
+  state.quizQuestions = prepared;
+  state.currentIndex = 0;
+  state.userAnswers = {};
+  state.checkedQuestions = {};
+  state.flaggedQuestions = {};
+  state.masteryRecorded = {};
+  state.isQuizFinished = false;
+  state.isReviewMode = false;
+  state.reviewOnlyWrong = false;
+
+  document.getElementById('partsSelectionView').style.display = 'none';
+  document.getElementById('quizTestingArea').style.display = 'block';
+  document.getElementById('questionCard').style.display = 'block';
+  document.getElementById('finishedCard').style.display = 'none';
+  document.getElementById('reviewScreenCard').style.display = 'none';
+
+  const titleEl = document.getElementById('activePartTitle');
+  if (titleEl) titleEl.textContent = state.activePartTitle;
+
+  const modeLabel = document.getElementById('activeModeLabel');
+  if (modeLabel) {
+    modeLabel.textContent = chosenMode === 'exam' ? '⏱️ Pearson VUE Imtihon Rejimi' : '📝 Mashq Rejimi';
+  }
+  clearInterval(state.timerInterval);
+  const timerDisplay = document.getElementById('examTimer');
+  if (chosenMode === 'exam') {
+    state.examTimeSeconds = prepared.length * 90;
+    if (timerDisplay) timerDisplay.style.display = 'inline-block';
+    if (typeof startExamTimer === 'function') startExamTimer();
+  } else {
+    if (timerDisplay) timerDisplay.style.display = 'none';
+  }
+
+  renderPalette();
+  renderCurrentQuestion();
+  try { saveQuizProgress(); } catch (e) {}
+}
+
+function openWeakNotesModal() {
+  const modal = document.getElementById('weakNotesModal');
+  const listEl = document.getElementById('weakNotesList');
+  const subEl = document.getElementById('weakNotesSubtitle');
+  if (!modal || !listEl) return;
+
+  const partSel = document.getElementById('smartMasteryPartFilter');
+  const partKey = partSel ? partSel.value : 'all';
+  const b = SmartMastery.getBuckets(partKey);
+  const partLabel = (partSel && partSel.selectedOptions && partSel.selectedOptions[0])
+    ? partSel.selectedOptions[0].textContent
+    : "Barcha bo'limlar";
+
+  if (subEl) {
+    subEl.textContent = `${partLabel} — jami ${b.weak.length} ta xato / zaif savol`;
+  }
+
+  if (b.weak.length === 0) {
+    listEl.innerHTML = `<div style="text-align:center; padding:32px 16px; color:var(--text-muted);">
+      <div style="font-size:2.2rem; margin-bottom:8px;">🎉</div>
+      <div style="font-weight:700; color:var(--text-main); margin-bottom:4px;">Hozircha xato qilingan savollar yo'q!</div>
+      <div style="font-size:0.86rem;">Testlarda xato qilgan savollaringiz shu yerda konspekt sifatida yig'ilib boradi.</div>
+    </div>`;
+    modal.style.display = 'flex';
+    return;
+  }
+
+  const chunks = b.weak.map((item, idx) => {
+    const q = item.q;
+    const rec = item.rec;
+    const cloneQ = Object.assign({}, q);
+    try { healQuestionAnswer(cloneQ); } catch (e) {}
+
+    const srcPart = (typeof PARTS_CONFIG !== 'undefined') ? PARTS_CONFIG.find(p => p.key === q.source) : null;
+    const srcName = srcPart ? srcPart.title : (q.source || 'CCNA');
+
+    const imgList = (Array.isArray(q.images) && q.images.length > 0) ? q.images : (q.image ? [q.image] : []);
+    const imgsHtml = imgList.map(src =>
+      `<div class="weak-note-img-wrap"><img src="${escapeHtml(src)}" alt="Diagramma" onclick="openImageModal(this.src)"></div>`
+    ).join('');
+
+    let ansHtml = '';
+    if (cloneQ.isDragDrop && Array.isArray(cloneQ.pairs)) {
+      ansHtml = cloneQ.pairs.map(pr =>
+        `<div>• <strong>${escapeHtml(pr.term || '')}</strong> → ${escapeHtml(pr.target || '')}</div>`
+      ).join('');
+    } else {
+      const ansLetters = Array.isArray(cloneQ.answer) ? cloneQ.answer : [];
+      if (ansLetters.length > 0 && cloneQ.options) {
+        ansHtml = ansLetters.map(ltr => {
+          const optTxt = cloneQ.options[ltr] || '';
+          return `<div><strong>${escapeHtml(ltr)}.</strong> ${typeof formatOptionText === 'function' ? formatOptionText(optTxt) : escapeHtml(optTxt)}</div>`;
+        }).join('');
+      } else {
+        ansHtml = `<div><strong>${escapeHtml(ansLetters.join(', ') || '—')}</strong></div>`;
+      }
+    }
+
+    const cleanExp = (cloneQ.explanation || '').replace(/[\ufffd]/g, ' - ').trim();
+    let uzExp = '';
+    try {
+      uzExp = cloneQ.explanation_uz || (typeof translateExplanationToUzbek === 'function' ? translateExplanationToUzbek(cleanExp, cloneQ) : cleanExp);
+    } catch (e) {
+      uzExp = cleanExp;
+    }
+
+    const qHtml = typeof formatQuestionText === 'function' ? formatQuestionText(q.question || '') : escapeHtml(q.question || '');
+
+    return `
+      <div class="weak-note-item">
+        <div class="weak-note-meta">
+          <span class="weak-note-source">#${idx + 1} · ${escapeHtml(srcName)}</span>
+          <span class="weak-note-wrong-cnt">❌ ${rec.w || 1} marta xato</span>
+        </div>
+        <div class="weak-note-q">${qHtml}</div>
+        ${imgsHtml}
+        <div class="weak-note-ans">
+          <div style="font-size:0.78rem; font-weight:700; color:#10b981; margin-bottom:4px;">✅ TO'G'RI JAVOB:</div>
+          ${ansHtml}
+        </div>
+        ${uzExp ? `<div class="weak-note-exp">💡 ${uzExp}</div>` : ''}
+      </div>
+    `;
+  });
+
+  listEl.innerHTML = chunks.join('');
+  modal.style.display = 'flex';
+}
+
+function closeWeakNotesModal() {
+  const modal = document.getElementById('weakNotesModal');
+  if (modal) modal.style.display = 'none';
+}
+
+function resetSmartMasteryStats() {
+  const sel = document.getElementById('smartMasteryPartFilter');
+  const partKey = sel ? sel.value : 'all';
+  const partLabel = (sel && sel.selectedOptions && sel.selectedOptions[0])
+    ? sel.selectedOptions[0].textContent
+    : "Barcha bo'limlar";
+  const msg = partKey === 'all'
+    ? "Barcha bo'limlar bo'yicha Aqlli Mashg'ulot (Xato / O'rganilmoqda / Yodlangan) statistikasini tozalaysizmi?"
+    : `"${partLabel}" bo'limi bo'yicha Aqlli Mashg'ulot statistikasini tozalaysizmi?`;
+  if (!confirm(msg)) return;
+  SmartMastery.reset(partKey);
+  renderSmartMasteryPanel();
+}
+
 // START PART QUIZ
 
 function openCustomExamModal() {
@@ -5777,6 +6184,7 @@ function startCustomMixedExam() {
   state.userAnswers = {};
   state.checkedQuestions = {};
   state.flaggedQuestions = {};
+  state.masteryRecorded = {};
   state.isQuizFinished = false;
   state.isReviewMode = false;
   state.reviewOnlyWrong = false;
@@ -5875,6 +6283,8 @@ function startPartQuiz(part) {
   state.checkedQuestions = {};
 
   state.flaggedQuestions = {};
+
+  state.masteryRecorded = {};
 
   state.isQuizFinished = false;
 
@@ -6222,7 +6632,31 @@ function renderCurrentQuestion() {
 
   document.getElementById('currentQNum').textContent = `${idx + 1} / ${total}`;
 
-  document.getElementById('sourceBadge').textContent = state.activePartTitle || q.source;
+  const srcPart = (typeof PARTS_CONFIG !== 'undefined') ? PARTS_CONFIG.find(p => p.key === q.source) : null;
+  const srcLabel = (state.activePartKey && (String(state.activePartKey).startsWith('smart_') || state.activePartKey === 'custom_mixed') && srcPart)
+    ? srcPart.title
+    : (state.activePartTitle || q.source);
+  document.getElementById('sourceBadge').textContent = srcLabel;
+
+  const mBadge = document.getElementById('qMasteryBadge');
+  if (mBadge) {
+    try {
+      const mInfo = SmartMastery.getStatusForId(q.id);
+      mBadge.className = 'q-mastery-badge is-' + mInfo.status;
+      if (mInfo.status === 'weak') {
+        mBadge.textContent = `🔴 Xato savol (${mInfo.rec.w || 1}x)`;
+      } else if (mInfo.status === 'learning') {
+        mBadge.textContent = `🟡 O'rganilmoqda (${mInfo.rec.s || 1}/2)`;
+      } else if (mInfo.status === 'mastered') {
+        mBadge.textContent = `🟢 Yodlangan (${mInfo.rec.s || 2}x)`;
+      } else {
+        mBadge.textContent = '⚪ Yangi savol';
+      }
+      mBadge.style.display = 'inline-flex';
+    } catch (e) {
+      mBadge.style.display = 'none';
+    }
+  }
 
   const flagBtn = document.getElementById('flagBtn');
 
@@ -6611,6 +7045,12 @@ function checkCurrentAnswer() {
 
   const isCorrect = isQuestionCorrect(q, uAns);
 
+  state.masteryRecorded = state.masteryRecorded || {};
+  if (!state.masteryRecorded[idx]) {
+    try { SmartMastery.record(q.id, isCorrect); } catch (e) {}
+    state.masteryRecorded[idx] = true;
+  }
+
   if (isCorrect) {
     SoundEffects.playCorrect();
   } else {
@@ -6902,6 +7342,8 @@ function retryWrongQuestionsOnly() {
 
   state.flaggedQuestions = {};
 
+  state.masteryRecorded = {};
+
   state.isQuizFinished = false;
 
   state.isReviewMode = false;
@@ -7087,6 +7529,8 @@ function submitFinalExam() {
 
   let unansCount = 0;
 
+  state.masteryRecorded = state.masteryRecorded || {};
+
   state.quizQuestions.forEach((q, idx) => {
 
     const uAns = state.userAnswers[idx];
@@ -7098,14 +7542,23 @@ function submitFinalExam() {
     } else if (isQuestionCorrect(q, uAns)) {
 
       correctCount++;
+      if (!state.masteryRecorded[idx]) {
+        try { SmartMastery.record(q.id, true); } catch (e) {}
+        state.masteryRecorded[idx] = true;
+      }
 
     } else {
 
       wrongCount++;
+      if (!state.masteryRecorded[idx]) {
+        try { SmartMastery.record(q.id, false); } catch (e) {}
+        state.masteryRecorded[idx] = true;
+      }
 
     }
 
   });
+  try { renderSmartMasteryPanel(); } catch (e) {}
 
   const total = state.quizQuestions.length;
 
