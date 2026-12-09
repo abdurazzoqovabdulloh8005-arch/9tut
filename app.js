@@ -6030,6 +6030,552 @@ function resetSmartMasteryStats() {
   renderSmartMasteryPanel();
 }
 
+// ==========================================
+// SIMILAR QUESTIONS (O'XSHASH SAVOLLAR) v6.37
+// ==========================================
+const SIM_BOILERPLATE_RE = /(refer to the exhibit\.?|drag and drop|from the left|onto the|to the right|corresponding|not all .*? are used|choose two|choose three|codes:\s*.*?gateway of last resort[^\n]*|gateway of last resort is not set)/gi;
+const SIM_CLI_LINE_RE = /^\s*[A-Z0-9*]+\s+\d+\.\d+\.\d+\.\d+/;
+const SIM_STOP_WORDS = new Set([
+  'the','a','an','is','are','of','to','in','on','for','with','by','that','this',
+  'what','which','when','where','how','does','do','can','must','be','from','as',
+  'it','its','into','onto','and','or','not','all','if','two','three','each',
+  'used','using','left','right','refer','exhibit','descriptions','characteristics',
+  'statements','options','terms','parameters','items','values','functions','components',
+  'network','router','switch','device','interface','address','packet','traffic',
+  'command','configuration','following','true','correct','must','when'
+]);
+
+const similarViewState = {
+  filter: 'all',
+  sensitivity: 'balanced',
+  visibleLimit: 40,
+  lastFilteredClusters: []
+};
+
+const SimilarQuestionsEngine = {
+  _cache: {},
+  _thresholds: {
+    strict: { jac: 0.75, minInter: 3, shortJac: 0.85 },
+    balanced: { jac: 0.62, minInter: 3, shortJac: 0.80 },
+    broad: { jac: 0.50, minInter: 3, shortJac: 0.72 }
+  },
+  extractTokens(q) {
+    let t = String((q && q.question) || '').replace(SIM_BOILERPLATE_RE, ' ');
+    const lines = t.split(/\r?\n/).filter(ln => !SIM_CLI_LINE_RE.test(ln));
+    if (lines.length > 0) t = lines.join(' ');
+    const words = t.toLowerCase().match(/[a-z0-9]+/g) || [];
+    const set = new Set();
+    for (let i = 0; i < words.length; i++) {
+      const w = words[i];
+      if (w.length > 2 && !SIM_STOP_WORDS.has(w) && !/^\d+$/.test(w)) {
+        set.add(w);
+      }
+    }
+    return set;
+  },
+  getAnswerSignature(q) {
+    if (!q) return '';
+    if (q.isDragDrop && Array.isArray(q.pairs)) {
+      return q.pairs
+        .map(p => `${String(p.term || '').trim().toLowerCase()}=${String(p.target || '').trim().toLowerCase()}`)
+        .sort()
+        .join('||');
+    }
+    const cloneQ = Object.assign({}, q);
+    try { healQuestionAnswer(cloneQ); } catch (e) {}
+    const ansLetters = Array.isArray(cloneQ.answer) ? cloneQ.answer : [];
+    const opts = cloneQ.options || {};
+    return ansLetters
+      .map(ltr => (opts[ltr] ? String(opts[ltr]).trim().toLowerCase().replace(/\s+/g, ' ') : String(ltr).toLowerCase()))
+      .sort()
+      .join('||');
+  },
+  build(sensitivity) {
+    const mode = this._thresholds[sensitivity] ? sensitivity : 'balanced';
+    if (this._cache[mode]) return this._cache[mode];
+
+    const cfg = this._thresholds[mode];
+    const qs = Array.isArray(CCNA_QUESTIONS) ? CCNA_QUESTIONS : [];
+    const n = qs.length;
+    const tokSets = new Array(n);
+    const tokArrs = new Array(n);
+    const inverted = new Map();
+
+    for (let i = 0; i < n; i++) {
+      const s = this.extractTokens(qs[i]);
+      tokSets[i] = s;
+      const arr = Array.from(s);
+      tokArrs[i] = arr;
+      if (arr.length >= 2) {
+        for (let k = 0; k < arr.length; k++) {
+          const w = arr[k];
+          let bucket = inverted.get(w);
+          if (!bucket) {
+            bucket = [];
+            inverted.set(w, bucket);
+          }
+          bucket.push(i);
+        }
+      }
+    }
+
+    const parent = new Int32Array(n);
+    for (let i = 0; i < n; i++) parent[i] = i;
+    const find = (x) => {
+      while (parent[x] !== x) {
+        parent[x] = parent[parent[x]];
+        x = parent[x];
+      }
+      return x;
+    };
+    const union = (a, b) => {
+      const ra = find(a);
+      const rb = find(b);
+      if (ra !== rb) parent[ra] = rb;
+    };
+
+    const checkedPairs = new Set();
+    inverted.forEach((indices) => {
+      if (indices.length < 2 || indices.length > 180) return;
+      for (let a = 0; a < indices.length; a++) {
+        const i = indices[a];
+        const si = tokSets[i];
+        const ai = tokArrs[i];
+        const isDndI = !!qs[i].isDragDrop;
+        for (let b = a + 1; b < indices.length; b++) {
+          const j = indices[b];
+          if (isDndI !== !!qs[j].isDragDrop) continue;
+          const pairKey = i < j ? (i * 10000 + j) : (j * 10000 + i);
+          if (checkedPairs.has(pairKey)) continue;
+          checkedPairs.add(pairKey);
+
+          const sj = tokSets[j];
+          if (si.size < 2 || sj.size < 2) continue;
+          let inter = 0;
+          for (let k = 0; k < ai.length; k++) {
+            if (sj.has(ai[k])) inter++;
+          }
+          if (inter < 2) continue;
+          const unionCnt = si.size + sj.size - inter;
+          const jac = inter / unionCnt;
+          if ((inter >= cfg.minInter && jac >= cfg.jac) || (inter >= 2 && jac >= cfg.shortJac)) {
+            union(i, j);
+          }
+        }
+      }
+    });
+
+    const groups = new Map();
+    for (let i = 0; i < n; i++) {
+      const r = find(i);
+      let grp = groups.get(r);
+      if (!grp) {
+        grp = [];
+        groups.set(r, grp);
+      }
+      grp.push(i);
+    }
+
+    const clusters = [];
+    const idToCluster = new Map();
+
+    groups.forEach((idxs) => {
+      if (idxs.length < 2) return;
+      const questions = idxs.map(i => qs[i]);
+      const sigs = new Set();
+      let hasDnd = false;
+      questions.forEach(q => {
+        if (q.isDragDrop) hasDnd = true;
+        const sg = this.getAnswerSignature(q);
+        if (sg) sigs.add(sg);
+      });
+      const diffAnswers = sigs.size > 1;
+
+      // Common word tokens appearing in ALL questions of this cluster (for diff highlighting)
+      const wordDocFreq = new Map();
+      questions.forEach(q => {
+        const rawWords = new Set(
+          String(q.question || '')
+            .toLowerCase()
+            .replace(/[^a-z0-9_.:/-]+/g, ' ')
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean)
+        );
+        rawWords.forEach(w => {
+          wordDocFreq.set(w, (wordDocFreq.get(w) || 0) + 1);
+        });
+      });
+      const commonWords = new Set();
+      wordDocFreq.forEach((cnt, w) => {
+        if (cnt === questions.length) commonWords.add(w);
+      });
+
+      const firstClean = String(questions[0].question || '').replace(/\s+/g, ' ').trim();
+      const titleSnippet = firstClean.length > 92 ? firstClean.slice(0, 92) + '...' : firstClean;
+
+      const clusterObj = {
+        questions,
+        diffAnswers,
+        hasDnd,
+        commonWords,
+        titleSnippet
+      };
+      clusters.push(clusterObj);
+      questions.forEach(q => {
+        idToCluster.set(String(q.id), clusterObj);
+      });
+    });
+
+    clusters.sort((a, b) => {
+      if (a.diffAnswers !== b.diffAnswers) return a.diffAnswers ? -1 : 1;
+      return b.questions.length - a.questions.length;
+    });
+
+    const result = { clusters, idToCluster };
+    this._cache[mode] = result;
+    return result;
+  },
+  getClusterForQuestion(qId) {
+    if (qId === undefined || qId === null) return null;
+    const data = this.build('balanced');
+    return data.idToCluster.get(String(qId)) || null;
+  }
+};
+
+function highlightDiffWords(rawText, commonWords) {
+  const safeText = String(rawText || '').replace(/[\ufffd]/g, ' - ');
+  if (!commonWords || commonWords.size === 0) {
+    return escapeHtml(safeText);
+  }
+  const tokens = safeText.split(/([A-Za-z0-9_.:/-]+|[^A-Za-z0-9_.:/-]+)/g);
+  return tokens.map(tok => {
+    if (!tok) return '';
+    if (/^[A-Za-z0-9_.:/-]+$/.test(tok)) {
+      const norm = tok.toLowerCase();
+      const stripped = norm.replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, '');
+      if (
+        stripped.length >= 2 &&
+        !commonWords.has(norm) &&
+        !commonWords.has(stripped) &&
+        !SIM_STOP_WORDS.has(stripped)
+      ) {
+        return `<mark class="sim-diff-word">${escapeHtml(tok)}</mark>`;
+      }
+    }
+    return escapeHtml(tok);
+  }).join('');
+}
+
+function setSimilarFilter(filterName) {
+  similarViewState.filter = filterName || 'all';
+  similarViewState.visibleLimit = 40;
+  document.querySelectorAll('.sim-filter-pill').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-sim-filter') === similarViewState.filter);
+  });
+  renderSimilarQuestionsView();
+}
+
+function openSimilarQuestionsView() {
+  switchMainTab('study');
+  switchStudyView('similar');
+  try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+}
+
+function renderSimilarQuestionCardHtml(q, commonWords, currentQId) {
+  const cloneQ = Object.assign({}, q);
+  try { healQuestionAnswer(cloneQ); } catch (e) {}
+
+  const srcPart = (typeof PARTS_CONFIG !== 'undefined') ? PARTS_CONFIG.find(p => p.key === q.source) : null;
+  const srcName = srcPart ? srcPart.title : (q.source || 'CCNA');
+
+  let masteryHtml = '';
+  try {
+    const mInfo = SmartMastery.getStatusForId(q.id);
+    if (mInfo.status === 'weak') masteryHtml = `<span class="q-mastery-badge is-weak">🔴 Xato (${mInfo.rec.w || 1}x)</span>`;
+    else if (mInfo.status === 'learning') masteryHtml = `<span class="q-mastery-badge is-learning">🟡 O'rganilmoqda</span>`;
+    else if (mInfo.status === 'mastered') masteryHtml = `<span class="q-mastery-badge is-mastered">🟢 Yodlangan</span>`;
+    else masteryHtml = `<span class="q-mastery-badge is-unseen">⚪ Yangi</span>`;
+  } catch (e) {}
+
+  const imgList = (Array.isArray(q.images) && q.images.length > 0) ? q.images : (q.image ? [q.image] : []);
+  const imgsHtml = imgList.map(src =>
+    `<div><img src="${escapeHtml(src)}" loading="lazy" class="sim-q-img" alt="Exhibit" onclick="openImageModal(this.src)"></div>`
+  ).join('');
+
+  let ansHtml = '';
+  if (cloneQ.isDragDrop && Array.isArray(cloneQ.pairs)) {
+    ansHtml = cloneQ.pairs.map(pr =>
+      `<div>• <strong>${escapeHtml(pr.term || '')}</strong> → ${escapeHtml(pr.target || '')}</div>`
+    ).join('');
+  } else {
+    const ansLetters = Array.isArray(cloneQ.answer) ? cloneQ.answer : [];
+    const opts = cloneQ.options || {};
+    if (ansLetters.length > 0) {
+      ansHtml = ansLetters.map(ltr => {
+        const optTxt = opts[ltr] || '';
+        return `<div><strong>${escapeHtml(ltr)}.</strong> ${typeof formatOptionText === 'function' ? formatOptionText(optTxt) : escapeHtml(optTxt)}</div>`;
+      }).join('');
+    } else {
+      ansHtml = '<div>—</div>';
+    }
+  }
+
+  const cleanExp = (cloneQ.explanation || '').replace(/[\ufffd]/g, ' - ').trim();
+  let uzExp = '';
+  try {
+    uzExp = cloneQ.explanation_uz || (typeof translateExplanationToUzbek === 'function' ? translateExplanationToUzbek(cleanExp, cloneQ) : cleanExp);
+  } catch (e) {
+    uzExp = cleanExp;
+  }
+
+  const isCurrent = (currentQId !== undefined && currentQId !== null && String(q.id) === String(currentQId));
+  const qHighlighted = highlightDiffWords(q.question || '', commonWords);
+
+  return `
+    <div class="sim-q-card${isCurrent ? ' is-current' : ''}">
+      <div class="sim-q-head">
+        <span class="sim-q-part">${escapeHtml(srcName)}${isCurrent ? ' · Joriy savol' : ''}</span>
+        ${masteryHtml}
+      </div>
+      <div class="sim-q-text">${qHighlighted}</div>
+      ${imgsHtml}
+      <div class="sim-q-ans">
+        <div style="font-size:0.74rem; font-weight:700; color:#10b981; margin-bottom:3px;">✅ TO'G'RI JAVOB:</div>
+        ${ansHtml}
+      </div>
+      ${uzExp ? `<details class="sim-q-exp"><summary>💡 Izohni ko'rish</summary><div class="sim-q-exp-body">${uzExp}</div></details>` : ''}
+    </div>
+  `;
+}
+
+function renderSimilarQuestionsView() {
+  const listEl = document.getElementById('studySimilarList');
+  const statsEl = document.getElementById('simStatsSummary');
+  const sensEl = document.getElementById('simSensitivitySelect');
+  const sourceEl = document.getElementById('studySourceSelect');
+  const searchEl = document.getElementById('studySearchInput');
+  const countBadge = document.getElementById('studyResultsCount');
+  const quizBtn = document.getElementById('simStartQuizBtn');
+  if (!listEl) return;
+
+  const sens = sensEl ? sensEl.value : 'balanced';
+  similarViewState.sensitivity = sens;
+  const built = SimilarQuestionsEngine.build(sens);
+
+  const selectedPart = sourceEl ? sourceEl.value : 'all';
+  const query = (searchEl ? searchEl.value : '').trim().toLowerCase();
+
+  let pool = built.clusters;
+  if (selectedPart && selectedPart !== 'all') {
+    pool = pool.filter(cl => cl.questions.some(q => q.source === selectedPart));
+  }
+  if (query) {
+    pool = pool.filter(cl => cl.questions.some(q =>
+      String(q.question || '').toLowerCase().includes(query) ||
+      (q.options && Object.values(q.options).some(o => String(o).toLowerCase().includes(query))) ||
+      (q.explanation && String(q.explanation).toLowerCase().includes(query))
+    ));
+  }
+
+  const diffAllCnt = pool.filter(c => c.diffAnswers).length;
+  const sameAllCnt = pool.length - diffAllCnt;
+
+  let filtered = pool;
+  if (similarViewState.filter === 'diff') {
+    filtered = pool.filter(c => c.diffAnswers);
+  } else if (similarViewState.filter === 'same') {
+    filtered = pool.filter(c => !c.diffAnswers);
+  } else if (similarViewState.filter === 'dnd') {
+    filtered = pool.filter(c => c.hasDnd);
+  }
+
+  similarViewState.lastFilteredClusters = filtered;
+  const totalQsInFiltered = filtered.reduce((sum, c) => sum + c.questions.length, 0);
+
+  if (statsEl) {
+    statsEl.innerHTML = `
+      <span class="sim-stat-chip">📦 ${pool.length} ta guruh</span>
+      <span class="sim-stat-chip is-warn">⚠️ Har xil javobli: ${diffAllCnt}</span>
+      <span class="sim-stat-chip is-same">🔁 Bir xil javobli: ${sameAllCnt}</span>
+    `;
+  }
+  if (countBadge) {
+    countBadge.textContent = `${filtered.length} ta guruh (${totalQsInFiltered} ta savol)`;
+  }
+  if (quizBtn) {
+    quizBtn.disabled = (filtered.length === 0);
+  }
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = `
+      <div style="text-align:center; padding:36px 16px; background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); color:var(--text-muted);">
+        <div style="font-size:2.2rem; margin-bottom:8px;">🔍</div>
+        <div style="font-weight:700; color:var(--text-main); margin-bottom:4px;">Mos o'xshash savollar guruhi topilmadi</div>
+        <div style="font-size:0.86rem;">Filtrni, bo'limni yoki o'xshashlik darajasini o'zgartirib ko'ring.</div>
+      </div>
+    `;
+    return;
+  }
+
+  const limit = similarViewState.visibleLimit || 40;
+  const slice = filtered.slice(0, limit);
+
+  let html = slice.map((cl, idx) => {
+    const cardsHtml = cl.questions.map(q => renderSimilarQuestionCardHtml(q, cl.commonWords, null)).join('');
+    const badgeCls = cl.diffAnswers ? 'is-diff' : 'is-same';
+    const badgeTxt = cl.diffAnswers ? '⚠️ Javoblari farqli — diqqat!' : '🔁 Bir xil javobli takror';
+    return `
+      <div class="sim-cluster-card ${badgeCls}">
+        <div class="sim-cluster-header">
+          <div class="sim-cluster-title-wrap">
+            <span class="sim-cluster-title">#${idx + 1} · ${cl.questions.length} ta o'xshash savol</span>
+            <span class="sim-cluster-badge ${badgeCls}">${badgeTxt}</span>
+          </div>
+          <button type="button" class="btn-secondary" onclick="startSimilarClusterQuiz(${idx})" style="padding:5px 12px; font-size:0.8rem; font-weight:700; border-radius:8px;">
+            🎯 Shu guruhni test qilish
+          </button>
+        </div>
+        <div class="sim-cards-grid">${cardsHtml}</div>
+      </div>
+    `;
+  }).join('');
+
+  if (filtered.length > limit) {
+    html += `
+      <div style="text-align:center; padding:10px 0;">
+        <button type="button" class="btn-secondary" onclick="showMoreSimilarClusters()" style="padding:10px 22px; font-weight:700; border-radius:10px;">
+          ⬇️ Yana ko'rsatish (yana ${Math.min(40, filtered.length - limit)} ta guruh, jami ${filtered.length})
+        </button>
+      </div>
+    `;
+  }
+
+  listEl.innerHTML = html;
+}
+
+function showMoreSimilarClusters() {
+  similarViewState.visibleLimit = (similarViewState.visibleLimit || 40) + 40;
+  renderSimilarQuestionsView();
+}
+
+function startSimilarClusterQuiz(target) {
+  if (!state.currentUser && !state.isAdmin) {
+    checkAuth();
+    return;
+  }
+
+  const clusters = similarViewState.lastFilteredClusters || [];
+  let selectedPool = [];
+  let quizTitle = '';
+
+  if (typeof target === 'number' && clusters[target]) {
+    selectedPool = clusters[target].questions.slice();
+    quizTitle = `👯 O'xshash Guruh #${target + 1} (${selectedPool.length} ta)`;
+  } else {
+    const usedIds = new Set();
+    clusters.forEach(cl => {
+      cl.questions.forEach(q => {
+        if (!usedIds.has(q.id)) {
+          usedIds.add(q.id);
+          selectedPool.push(q);
+        }
+      });
+    });
+    if (selectedPool.length > 60) {
+      selectedPool = shuffleArray(selectedPool).slice(0, 60);
+    }
+    quizTitle = `👯 O'xshash Savollar (${selectedPool.length} ta)`;
+  }
+
+  if (selectedPool.length === 0) {
+    alert("Test uchun o'xshash savollar topilmadi!");
+    return;
+  }
+
+  const modeSelect = document.getElementById('partModeSelect');
+  const chosenMode = modeSelect ? modeSelect.value : 'practice';
+  const prepared = prepareQuizQuestions(selectedPool);
+
+  switchMainTab('quiz');
+  state.activePartKey = 'smart_similar';
+  state.activePartTitle = quizTitle;
+  state.mode = chosenMode;
+
+  try {
+    sessionStorage.setItem('ccna_active_main_tab', 'quiz');
+    localStorage.setItem('ccna_active_main_tab', 'quiz');
+    sessionStorage.setItem('ccna_is_inside_active_quiz', 'true');
+  } catch (e) {}
+
+  state.quizQuestions = prepared;
+  state.currentIndex = 0;
+  state.userAnswers = {};
+  state.checkedQuestions = {};
+  state.flaggedQuestions = {};
+  state.masteryRecorded = {};
+  state.isQuizFinished = false;
+  state.isReviewMode = false;
+  state.reviewOnlyWrong = false;
+
+  document.getElementById('partsSelectionView').style.display = 'none';
+  document.getElementById('quizTestingArea').style.display = 'block';
+  document.getElementById('questionCard').style.display = 'block';
+  document.getElementById('finishedCard').style.display = 'none';
+  document.getElementById('reviewScreenCard').style.display = 'none';
+
+  const titleEl = document.getElementById('activePartTitle');
+  if (titleEl) titleEl.textContent = state.activePartTitle;
+
+  const modeLabel = document.getElementById('activeModeLabel');
+  if (modeLabel) {
+    modeLabel.textContent = chosenMode === 'exam' ? '⏱️ Pearson VUE Imtihon Rejimi' : '📝 Mashq Rejimi';
+  }
+  clearInterval(state.timerInterval);
+  const timerDisplay = document.getElementById('examTimer');
+  if (chosenMode === 'exam') {
+    state.examTimeSeconds = prepared.length * 90;
+    if (timerDisplay) timerDisplay.style.display = 'inline-block';
+    if (typeof startExamTimer === 'function') startExamTimer();
+  } else {
+    if (timerDisplay) timerDisplay.style.display = 'none';
+  }
+
+  renderPalette();
+  renderCurrentQuestion();
+  try { saveQuizProgress(); } catch (e) {}
+}
+
+function openCurrentQuestionSimilarModal() {
+  const modal = document.getElementById('similarCompareModal');
+  const listEl = document.getElementById('similarCompareList');
+  const subEl = document.getElementById('similarCompareSubtitle');
+  if (!modal || !listEl) return;
+
+  const q = state.quizQuestions && state.quizQuestions[state.currentIndex];
+  if (!q) return;
+  const cluster = SimilarQuestionsEngine.getClusterForQuestion(q.id);
+  if (!cluster || cluster.questions.length < 2) return;
+
+  if (subEl) {
+    subEl.textContent = cluster.diffAnswers
+      ? `⚠️ Diqqat: bu guruhda ${cluster.questions.length} ta o'xshash savol bor va ularning javoblari har xil!`
+      : `🔁 Ushbu guruhda ${cluster.questions.length} ta bir xil mazmundagi savol mavjud.`;
+  }
+
+  listEl.innerHTML = `
+    <div class="sim-cards-grid">
+      ${cluster.questions.map(item => renderSimilarQuestionCardHtml(item, cluster.commonWords, q.id)).join('')}
+    </div>
+  `;
+  modal.style.display = 'flex';
+}
+
+function closeSimilarCompareModal() {
+  const modal = document.getElementById('similarCompareModal');
+  if (modal) modal.style.display = 'none';
+}
+
 // START PART QUIZ
 
 function openCustomExamModal() {
@@ -6606,6 +7152,23 @@ function renderCurrentQuestion() {
       mBadge.style.display = 'inline-flex';
     } catch (e) {
       mBadge.style.display = 'none';
+    }
+  }
+
+  const sBadge = document.getElementById('qSimilarBadge');
+  if (sBadge) {
+    try {
+      const simCluster = SimilarQuestionsEngine.getClusterForQuestion(q.id);
+      const canShowSim = simCluster && simCluster.questions.length > 1 && (isReview || (state.mode === 'practice' && isChecked));
+      if (canShowSim) {
+        const otherCnt = simCluster.questions.length - 1;
+        sBadge.textContent = `👯 ${otherCnt} ta o'xshash${simCluster.diffAnswers ? ' ⚠️' : ''}`;
+        sBadge.style.display = 'inline-flex';
+      } else {
+        sBadge.style.display = 'none';
+      }
+    } catch (e) {
+      sBadge.style.display = 'none';
     }
   }
 
@@ -7801,6 +8364,9 @@ function switchStudyView(viewName) {
 
   document.getElementById('studyTabKeys').classList.toggle('active', viewName === 'keys');
 
+  const simTabBtn = document.getElementById('studyTabSimilar');
+  if (simTabBtn) simTabBtn.classList.toggle('active', viewName === 'similar');
+
   document.getElementById('studyBookView').style.display = viewName === 'book' ? 'block' : 'none';
 
   document.getElementById('studyFlashView').style.display = viewName === 'flash' ? 'block' : 'none';
@@ -7812,6 +8378,9 @@ function switchStudyView(viewName) {
   document.getElementById('studyDragDropView').style.display = viewName === 'dragdrop' ? 'block' : 'none';
 
   document.getElementById('studyKeysView').style.display = viewName === 'keys' ? 'block' : 'none';
+
+  const simViewEl = document.getElementById('studySimilarView');
+  if (simViewEl) simViewEl.style.display = viewName === 'similar' ? 'block' : 'none';
 
   if (viewName !== 'blitz' && typeof blitzState !== 'undefined' && blitzState.interval) {
     clearInterval(blitzState.interval);
@@ -7829,6 +8398,10 @@ function switchStudyView(viewName) {
   } else if (viewName === 'dragdrop') {
 
     initDragDropModule();
+
+  } else if (viewName === 'similar') {
+
+    renderSimilarQuestionsView();
 
   } else {
 
@@ -7904,6 +8477,10 @@ function renderStudyContent() {
       nextBlitzQuestion();
 
     }
+
+  } else if (state.study.view === 'similar') {
+
+    renderSimilarQuestionsView();
 
   }
 

@@ -19,7 +19,7 @@
 
   <title>CCNA Professional Quiz & Practical Labs</title>
 
-  <link rel="stylesheet" href="style.css?v=6.36">
+  <link rel="stylesheet" href="style.css?v=6.37">
 
   <script>
 
@@ -536,6 +536,9 @@
             <button type="button" class="btn-primary" onclick="openCustomExamModal()" style="padding:6px 14px; font-size:0.85rem; font-weight:700; border-radius:8px; display:inline-flex; align-items:center; gap:6px;">
               🎯 Maxsus / Aralash Imtihon
             </button>
+            <button type="button" class="btn-secondary" onclick="openSimilarQuestionsView()" style="padding:6px 14px; font-size:0.85rem; font-weight:700; border-radius:8px; display:inline-flex; align-items:center; gap:6px; border:1px solid rgba(139,92,246,0.45); color:var(--text-main);">
+              👯 O'xshash Savollar
+            </button>
             <label for="partsSortSelect" style="font-size:0.82rem; color:var(--text-muted); font-weight:600;">Tartiblash:</label>
             <select id="partsSortSelect" class="form-control" style="padding:4px 10px; font-size:0.82rem; width:auto; height:32px; border-radius:6px; background:var(--bg-card); color:var(--text-main); border:1px solid var(--border);" onchange="try { localStorage.setItem('ccna_parts_sort_mode', this.value); } catch(e){} renderPartsGrid();">
               <option value="highest_score" selected>Eng yuqori foizlar tepada 🏆</option>
@@ -612,6 +615,24 @@
           <div class="sm-notes-modal-footer">
             <button type="button" class="btn-secondary" onclick="closeWeakNotesModal()">Yopish</button>
             <button type="button" class="btn-primary" onclick="closeWeakNotesModal(); startSmartQuiz('weak');">🔴 Xatolarni Testda Mustahkamlash</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 👯 Similar Questions Comparator Modal (inside Quiz) -->
+      <div id="similarCompareModal" class="modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.68); z-index:9999; align-items:center; justify-content:center; padding:16px;" onclick="if(event.target===this) closeSimilarCompareModal()">
+        <div class="modal-box sm-notes-modal-box">
+          <div class="sm-notes-modal-header">
+            <div>
+              <h3 style="margin:0; font-size:1.15rem; color:var(--text-main);">👯 O'xshash Savollarni Taqqoslash</h3>
+              <p id="similarCompareSubtitle" style="margin:4px 0 0; font-size:0.84rem; color:var(--text-muted);">Chalg'ituvchi farqlarni yonma-yon solishtiring</p>
+            </div>
+            <button type="button" onclick="closeSimilarCompareModal()" style="background:none; border:none; font-size:1.35rem; color:var(--text-muted); cursor:pointer; padding:4px 8px;">✕</button>
+          </div>
+          <div id="similarCompareList" class="sm-notes-list"></div>
+          <div class="sm-notes-modal-footer">
+            <button type="button" class="btn-secondary" onclick="closeSimilarCompareModal()">Yopish</button>
+            <button type="button" class="btn-primary" onclick="closeSimilarCompareModal(); openSimilarQuestionsView();">👯 O'xshash Savollar Zali</button>
           </div>
         </div>
       </div>
@@ -707,6 +728,8 @@
                   <span id="sourceBadge" class="badge-source">Part 5</span>
 
                   <span id="qMasteryBadge" class="q-mastery-badge" style="display:none;"></span>
+
+                  <button type="button" id="qSimilarBadge" class="q-similar-badge" style="display:none;" onclick="openCurrentQuestionSimilarModal()" title="Shu savolga o'xshash savollarni taqqoslash"></button>
 
                   <span style="font-size:0.85rem; color:var(--text-muted); font-weight:600;">Savol <span id="currentQNum">1 / 49</span></span>
 
@@ -1020,6 +1043,8 @@
 
           <button id="studyTabKeys" class="study-view-btn" onclick="switchStudyView('keys')">⚡ Kalit So'zlar</button>
 
+          <button id="studyTabSimilar" class="study-view-btn" onclick="switchStudyView('similar')">👯 O'xshash Savollar</button>
+
         </div>
 
       </div>
@@ -1035,7 +1060,7 @@
           <div style="display:flex; align-items:center; gap:6px;">
             <button type="button" class="btn btn-secondary" onclick="navStudyPart('prev')" title="Oldingi bo'lim" style="padding:6px 11px; font-weight:700; font-size:0.85rem; border-radius:6px; cursor:pointer;">◀</button>
             <select id="studySourceSelect" class="form-control" style="width:auto; padding:8px 14px; min-width:210px;" onchange="onStudyPartChange(this.value)">
-              <option value="all">Barcha Bo'limlar (1331 ta savol)</option>
+              <option value="all">Barcha Bo'limlar (1343 ta savol)</option>
             </select>
             <button type="button" class="btn btn-secondary" onclick="navStudyPart('next')" title="Keyingi bo'lim" style="padding:6px 11px; font-weight:700; font-size:0.85rem; border-radius:6px; cursor:pointer;">▶</button>
           </div>
@@ -1323,6 +1348,40 @@
 
         </div>
 
+      </div>
+
+      <!-- VIEW 7: SIMILAR & CONFUSING-TWIN QUESTIONS -->
+      <div id="studySimilarView" style="display:none;">
+        <div class="sim-toolbar">
+          <div class="sim-toolbar-top">
+            <div>
+              <h3 style="margin:0; font-size:1.12rem; color:var(--text-main);">👯 O'xshash va Chalg'ituvchi Savollar</h3>
+              <p style="margin:4px 0 0; font-size:0.85rem; color:var(--text-muted);">Bir-biriga o'xshash savollar yonma-yon ajratiladi, farqli so'zlar esa sariq rangda belgilanadi.</p>
+            </div>
+            <div id="simStatsSummary" class="sim-stats-bar"></div>
+          </div>
+
+          <div class="sim-controls-row">
+            <div class="sim-filter-pills">
+              <button type="button" class="sim-filter-pill active" data-sim-filter="all" onclick="setSimilarFilter('all')">🌐 Barchasi</button>
+              <button type="button" class="sim-filter-pill" data-sim-filter="diff" onclick="setSimilarFilter('diff')">⚠️ Har xil javobli (Chalg'ituvchi)</button>
+              <button type="button" class="sim-filter-pill" data-sim-filter="same" onclick="setSimilarFilter('same')">🔁 Bir xil javobli (Takroriy)</button>
+              <button type="button" class="sim-filter-pill" data-sim-filter="dnd" onclick="setSimilarFilter('dnd')">🎯 Drag &amp; Drop</button>
+            </div>
+            <div class="sim-right-controls">
+              <select id="simSensitivitySelect" class="form-control sm-select" onchange="renderSimilarQuestionsView()" title="O'xshashlik darajasi">
+                <option value="strict">Aniq egizaklar (≥75%)</option>
+                <option value="balanced" selected>O'xshashlar (≥62%)</option>
+                <option value="broad">Yaqin mavzular (≥50%)</option>
+              </select>
+              <button type="button" id="simStartQuizBtn" class="btn-primary" onclick="startSimilarClusterQuiz('filtered')" style="padding:8px 14px; font-weight:700; font-size:0.85rem; border-radius:8px; white-space:nowrap;">
+                🚀 O'xshashlardan Test
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="studySimilarList" class="sim-clusters-list"></div>
       </div>
 
     </section>
@@ -2759,9 +2818,9 @@
 
   <!-- Load Data and Main Script -->
 
-  <script src="data.js?v=6.36"></script>
+  <script src="data.js?v=6.37"></script>
 
-  <script src="app.js?v=6.36"></script>
+  <script src="app.js?v=6.37"></script>
 
 
   <!-- ========================================== -->
