@@ -1166,999 +1166,16 @@ const state = {
 
   selectedLabIndex: 0,
 
-  // CLI Simulator scenarios
-
+  // CLI Simulator (Interactive multi-device labs loaded from CLI_LABS_DATA in cli-labs.js)
   cli: {
-
     device: 'SW-1',
-
     mode: 'user',
-
     scenarioIndex: 0,
-
     currentLabStep: 0,
-
-    scenarios: [
-  {
-    "device": "SW-1",
-    "title": "Lab 1: Switch Port Access, Voice VLAN & LLDP Sozlash",
-    "steps": [
-      {
-        "cmd": "enable",
-        "tip": "Privileged EXEC rejimiga o'tish: enable"
-      },
-      {
-        "cmd": "configure terminal",
-        "tip": "Global konfiguratsiyaga o'tish: configure terminal"
-      },
-      {
-        "cmd": "interface e0/1",
-        "tip": "E0/1 interfeysiga kirish: interface e0/1"
-      },
-      {
-        "cmd": "switchport mode access",
-        "tip": "Portni access rejimiga o'tkazish: switchport mode access"
-      },
-      {
-        "cmd": "switchport access vlan 10",
-        "tip": "Data VLAN 10 ni biriktirish: switchport access vlan 10"
-      },
-      {
-        "cmd": "switchport voice vlan 11",
-        "tip": "IP Phone uchun Voice VLAN 11 sozlash: switchport voice vlan 11"
-      },
-      {
-        "cmd": "exit",
-        "tip": "Interfeysdan chiqish: exit"
-      },
-      {
-        "cmd": "vlan 10",
-        "tip": "VLAN 10 yaratish: vlan 10"
-      },
-      {
-        "cmd": "name Engineering",
-        "tip": "VLAN nomini berish: name Engineering"
-      },
-      {
-        "cmd": "exit",
-        "tip": "VLAN rejimidan chiqish: exit"
-      },
-      {
-        "cmd": "lldp run",
-        "tip": "Vendor-neutral qo'shnilarni aniqlashni yoqish: lldp run"
-      },
-      {
-        "cmd": "interface e0/0",
-        "tip": "E0/0 interfeysiga kirish: interface e0/0"
-      },
-      {
-        "cmd": "lldp transmit",
-        "tip": "LLDP uzatishni faollashtirish: lldp transmit"
-      },
-      {
-        "cmd": "lldp receive",
-        "tip": "LLDP qabul qilishni faollashtirish: lldp receive"
-      },
-      {
-        "cmd": "exit",
-        "tip": "Interfeysdan chiqish: exit"
-      },
-      {
-        "cmd": "interface e0/2",
-        "tip": "R1 routerga ulangan E0/2 portiga kirish: interface e0/2"
-      },
-      {
-        "cmd": "no cdp enable",
-        "tip": "CDP ni o'chirish: no cdp enable"
-      },
-      {
-        "cmd": "end",
-        "tip": "Privileged rejimga qaytish: end (yoki exit)"
-      },
-      {
-        "cmd": "show lldp neighbors",
-        "tip": "LLDP qo'shnilarni tekshirish: show lldp neighbors"
-      },
-      {
-        "cmd": "copy running-config startup-config",
-        "tip": "Sozlamalarni xotiraga saqlash: copy running-config startup-config"
-      }
-    ]
-  },
-  {
-    "device": "Sw1",
-    "title": "Lab 2: Voice & Data VLAN, Port Range & LLDP Sozlash",
-    "steps": [
-      {
-        "cmd": "enable",
-        "tip": "Privileged EXEC rejimiga o'tish: enable"
-      },
-      {
-        "cmd": "configure terminal",
-        "tip": "Global konfiguratsiyaga o'tish: configure terminal"
-      },
-      {
-        "cmd": "vlan 77",
-        "tip": "User VLAN 77 yaratish: vlan 77"
-      },
-      {
-        "cmd": "name User_VLAN",
-        "tip": "VLAN nomini User_VLAN deb belgilash: name User_VLAN"
-      },
-      {
-        "cmd": "vlan 177",
-        "tip": "Voice VLAN 177 yaratish: vlan 177"
-      },
-      {
-        "cmd": "name Voice_VLAN",
-        "tip": "VLAN nomini Voice_VLAN deb belgilash: name Voice_VLAN"
-      },
-      {
-        "cmd": "exit",
-        "tip": "VLAN rejimidan chiqish: exit"
-      },
-      {
-        "cmd": "interface range e0/1 - 3",
-        "tip": "E0/1 - 3 portlar diapazoniga kirish: interface range e0/1 - 3"
-      },
-      {
-        "cmd": "switchport mode access",
-        "tip": "Access rejimiga o'tkazish: switchport mode access"
-      },
-      {
-        "cmd": "switchport access vlan 77",
-        "tip": "User VLAN 77 ni biriktirish: switchport access vlan 77"
-      },
-      {
-        "cmd": "switchport voice vlan 177",
-        "tip": "Voice VLAN 177 ni sozlash: switchport voice vlan 177"
-      },
-      {
-        "cmd": "exit",
-        "tip": "Interfeys diapazonidan chiqish: exit"
-      },
-      {
-        "cmd": "lldp run",
-        "tip": "Vendor-neutral qo'shnilarni aniqlash (LLDP) ni yoqish: lldp run"
-      },
-      {
-        "cmd": "interface e0/0",
-        "tip": "E0/0 portiga kirish: interface e0/0"
-      },
-      {
-        "cmd": "lldp transmit",
-        "tip": "LLDP uzatishni yoqish: lldp transmit"
-      },
-      {
-        "cmd": "lldp receive",
-        "tip": "LLDP qabul qilishni yoqish: lldp receive"
-      },
-      {
-        "cmd": "end",
-        "tip": "Privileged rejimga qaytish: end (yoki exit)"
-      },
-      {
-        "cmd": "show lldp neighbors",
-        "tip": "LLDP qo'shnilarni tekshirish: show lldp neighbors"
-      },
-      {
-        "cmd": "copy running-config startup-config",
-        "tip": "Konfiguratsiyani saqlash: copy running-config startup-config"
-      }
-    ]
-  },
-  {
-    "device": "SW-1",
-    "title": "Lab 3: Trunk Allowed VLANs & Native VLAN Untagged",
-    "steps": [
-      {
-        "cmd": "enable",
-        "tip": "Privileged rejimga o'tish: enable"
-      },
-      {
-        "cmd": "configure terminal",
-        "tip": "Konfiguratsiyaga o'tish: configure terminal"
-      },
-      {
-        "cmd": "interface e0/0",
-        "tip": "E0/0 trunk interfeysini tanlash: interface e0/0"
-      },
-      {
-        "cmd": "switchport mode trunk",
-        "tip": "Trunk rejimini belgilash: switchport mode trunk"
-      },
-      {
-        "cmd": "switchport trunk allowed vlan 5,6",
-        "tip": "Faqat VLAN 5 va 6 ga ruxsat berish: switchport trunk allowed vlan 5,6"
-      },
-      {
-        "cmd": "exit",
-        "tip": "Chiqish: exit"
-      },
-      {
-        "cmd": "interface e0/1",
-        "tip": "E0/1 trunk interfeysiga kirish: interface e0/1"
-      },
-      {
-        "cmd": "switchport trunk native vlan 77",
-        "tip": "Native VLAN ni 77 qilib sozlash: switchport trunk native vlan 77"
-      },
-      {
-        "cmd": "exit",
-        "tip": "Chiqish: exit"
-      },
-      {
-        "cmd": "end",
-        "tip": "Privileged rejimga o'tish: end"
-      },
-      {
-        "cmd": "show interfaces trunk",
-        "tip": "Trunk holatini tekshirish: show interfaces trunk"
-      },
-      {
-        "cmd": "copy running-config startup-config",
-        "tip": "Saqlash: copy running-config startup-config"
-      }
-    ]
-  },
-  {
-    "device": "R1",
-    "title": "Lab 4: Floating Static Route (Zaxira yo'l)",
-    "steps": [
-      {
-        "cmd": "enable",
-        "tip": "Privileged EXEC: enable"
-      },
-      {
-        "cmd": "show ip interface brief",
-        "tip": "Interfeyslarni tekshirish: show ip interface brief"
-      },
-      {
-        "cmd": "configure terminal",
-        "tip": "Konfiguratsiyaga o'tish: configure terminal"
-      },
-      {
-        "cmd": "ip route 10.0.41.10 255.255.255.255 10.0.12.2",
-        "tip": "Asosiy marshrut (AD=1): ip route 10.0.41.10 255.255.255.255 10.0.12.2"
-      },
-      {
-        "cmd": "ip route 10.0.41.10 255.255.255.255 10.0.13.3 254",
-        "tip": "Floating zaxira yo'l (AD=254): ip route 10.0.41.10 255.255.255.255 10.0.13.3 254"
-      },
-      {
-        "cmd": "ip route 0.0.0.0 0.0.0.0 10.0.13.3",
-        "tip": "Internetga default marshrut: ip route 0.0.0.0 0.0.0.0 10.0.13.3"
-      },
-      {
-        "cmd": "end",
-        "tip": "Privileged rejimga chiqish: end"
-      },
-      {
-        "cmd": "show ip route static",
-        "tip": "Statik marshrutlarni tekshirish: show ip route static"
-      },
-      {
-        "cmd": "copy running-config startup-config",
-        "tip": "Saqlash: copy running-config startup-config"
-      }
-    ]
-  },
-  {
-    "device": "R1",
-    "title": "Lab 5: IPv4 Subnetting & Interface Configuration",
-    "steps": [
-      {
-        "cmd": "enable",
-        "tip": "Privileged EXEC: enable"
-      },
-      {
-        "cmd": "configure terminal",
-        "tip": "Konfiguratsiyaga o'tish: configure terminal"
-      },
-      {
-        "cmd": "interface e0/1",
-        "tip": "E0/1 interfeysiga kirish: interface e0/1"
-      },
-      {
-        "cmd": "ip address 192.168.180.17 255.255.255.240",
-        "tip": "Birinchi yaroqli IP ni berish: ip address 192.168.180.17 255.255.255.240"
-      },
-      {
-        "cmd": "no shutdown",
-        "tip": "Interfeysni yoqish: no shutdown"
-      },
-      {
-        "cmd": "ipv6 address 2001:db8:acca::1/64",
-        "tip": "IPv6 manzil berish: ipv6 address 2001:db8:acca::1/64"
-      },
-      {
-        "cmd": "end",
-        "tip": "Privileged rejimga chiqish: end"
-      },
-      {
-        "cmd": "ping 192.168.180.30",
-        "tip": "R2 bilan aloqani tekshirish: ping 192.168.180.30"
-      },
-      {
-        "cmd": "copy running-config startup-config",
-        "tip": "Saqlash: copy running-config startup-config"
-      }
-    ]
-  },
-  {
-    "device": "SW-1",
-    "title": "Lab 6: Enterprise VLAN 99 FINANCIAL & Access Ports",
-    "steps": [
-      {
-        "cmd": "enable",
-        "tip": "Privileged rejimga o'tish: enable"
-      },
-      {
-        "cmd": "configure terminal",
-        "tip": "Global konfiguratsiyaga o'tish: configure terminal"
-      },
-      {
-        "cmd": "vlan 99",
-        "tip": "VLAN 99 yaratish: vlan 99"
-      },
-      {
-        "cmd": "name FINANCIAL",
-        "tip": "VLAN nomini FINANCIAL deb belgilash: name FINANCIAL"
-      },
-      {
-        "cmd": "exit",
-        "tip": "VLAN rejimidan chiqish: exit"
-      },
-      {
-        "cmd": "interface e0/2",
-        "tip": "PC1 ulangan E0/2 portiga kirish: interface e0/2"
-      },
-      {
-        "cmd": "switchport mode access",
-        "tip": "Access rejimini tanlash: switchport mode access"
-      },
-      {
-        "cmd": "switchport access vlan 99",
-        "tip": "Portni VLAN 99 ga biriktirish: switchport access vlan 99"
-      },
-      {
-        "cmd": "end",
-        "tip": "Chiqish: end"
-      },
-      {
-        "cmd": "show vlan brief",
-        "tip": "VLAN 99 va portlarni tekshirish: show vlan brief"
-      },
-      {
-        "cmd": "copy running-config startup-config",
-        "tip": "Saqlash: copy running-config startup-config"
-      }
-    ]
-  },
-  {
-    "device": "R1",
-    "title": "Lab 7: Point-to-Point IPv4 Subnetting /30",
-    "steps": [
-      {
-        "cmd": "enable",
-        "tip": "Privileged rejimga o'tish: enable"
-      },
-      {
-        "cmd": "configure terminal",
-        "tip": "Konfiguratsiyaga o'tish: configure terminal"
-      },
-      {
-        "cmd": "interface e0/0",
-        "tip": "E0/0 interfeysiga kirish: interface e0/0"
-      },
-      {
-        "cmd": "ip address 10.0.12.5 255.255.255.252",
-        "tip": "/30 birinchi IP ni berish: ip address 10.0.12.5 255.255.255.252"
-      },
-      {
-        "cmd": "no shutdown",
-        "tip": "Portni yoqish: no shutdown"
-      },
-      {
-        "cmd": "end",
-        "tip": "Privileged rejimga chiqish: end"
-      },
-      {
-        "cmd": "ping 10.0.12.6",
-        "tip": "R2 routerini ping qilish: ping 10.0.12.6"
-      },
-      {
-        "cmd": "copy running-config startup-config",
-        "tip": "Saqlash: copy running-config startup-config"
-      }
-    ]
-  },
-  {
-    "device": "R1",
-    "title": "Lab 9: OSPF Area 0 & Process ID Sozlash",
-    "steps": [
-      {
-        "cmd": "enable",
-        "tip": "Privileged rejim: enable"
-      },
-      {
-        "cmd": "configure terminal",
-        "tip": "Konfiguratsiyaga o'tish: configure terminal"
-      },
-      {
-        "cmd": "interface e0/2",
-        "tip": "E0/2 interfeysiga kirish: interface e0/2"
-      },
-      {
-        "cmd": "ip ospf 110 area 0",
-        "tip": "Interfeys ostida OSPF Area 0 ni yoqish: ip ospf 110 area 0"
-      },
-      {
-        "cmd": "exit",
-        "tip": "Chiqish: exit"
-      },
-      {
-        "cmd": "end",
-        "tip": "Privileged rejim: end"
-      },
-      {
-        "cmd": "show ip ospf neighbor",
-        "tip": "OSPF qo'shnilarni ko'rish: show ip ospf neighbor"
-      },
-      {
-        "cmd": "copy running-config startup-config",
-        "tip": "Saqlash: copy running-config startup-config"
-      }
-    ]
-  },
-  {
-    "device": "R1",
-    "title": "Lab 10: OSPF Router ID & Network Sozlash",
-    "steps": [
-      {
-        "cmd": "enable",
-        "tip": "Privileged EXEC: enable"
-      },
-      {
-        "cmd": "show ip interface brief",
-        "tip": "E0/1 IP manzilini aniqlash: show ip interface brief"
-      },
-      {
-        "cmd": "configure terminal",
-        "tip": "Konfiguratsiyaga o'tish: configure terminal"
-      },
-      {
-        "cmd": "router ospf 33",
-        "tip": "OSPF Process 33 ga kirish: router ospf 33"
-      },
-      {
-        "cmd": "router-id 10.0.33.1",
-        "tip": "Router ID ni 10.0.33.1 deb belgilash: router-id 10.0.33.1"
-      },
-      {
-        "cmd": "network 10.0.0.0 0.255.255.255 area 0",
-        "tip": "Tarmoqni OSPF ga e'lon qilish: network 10.0.0.0 0.255.255.255 area 0"
-      },
-      {
-        "cmd": "end",
-        "tip": "Chiqish: end"
-      },
-      {
-        "cmd": "show ip ospf neighbor",
-        "tip": "Qo'shnilarni tekshirish: show ip ospf neighbor"
-      },
-      {
-        "cmd": "copy running-config startup-config",
-        "tip": "Saqlash: copy running-config startup-config"
-      }
-    ]
-  },
-  {
-    "device": "Sw1",
-    "title": "Lab 11: 802.1Q Trunking & Untagged Native VLAN",
-    "steps": [
-      {
-        "cmd": "enable",
-        "tip": "Privileged EXEC: enable"
-      },
-      {
-        "cmd": "configure terminal",
-        "tip": "Konfiguratsiyaga o'tish: configure terminal"
-      },
-      {
-        "cmd": "interface range e0/0 - 1",
-        "tip": "E0/0 va E0/1 portlariga kirish: interface range e0/0 - 1"
-      },
-      {
-        "cmd": "switchport trunk encapsulation dot1q",
-        "tip": "802.1Q inkapsulyatsiyani yoqish: switchport trunk encapsulation dot1q"
-      },
-      {
-        "cmd": "switchport mode trunk",
-        "tip": "Trunk rejimini faollashtirish: switchport mode trunk"
-      },
-      {
-        "cmd": "switchport trunk native vlan 45",
-        "tip": "Native VLAN ni 45 qilish: switchport trunk native vlan 45"
-      },
-      {
-        "cmd": "end",
-        "tip": "Chiqish: end"
-      },
-      {
-        "cmd": "show interfaces trunk",
-        "tip": "Trunkni tekshirish: show interfaces trunk"
-      },
-      {
-        "cmd": "copy running-config startup-config",
-        "tip": "Saqlash: copy running-config startup-config"
-      }
-    ]
-  },
-  {
-    "device": "Sw1",
-    "title": "Lab 12: Multi-VLAN Naming (IT & HR User VLAN)",
-    "steps": [
-      {
-        "cmd": "enable",
-        "tip": "Privileged EXEC: enable"
-      },
-      {
-        "cmd": "configure terminal",
-        "tip": "Konfiguratsiyaga o'tish: configure terminal"
-      },
-      {
-        "cmd": "vlan 10",
-        "tip": "VLAN 10 yaratish: vlan 10"
-      },
-      {
-        "cmd": "name IT_Users",
-        "tip": "Nom berish: name IT_Users"
-      },
-      {
-        "cmd": "vlan 20",
-        "tip": "VLAN 20 yaratish: vlan 20"
-      },
-      {
-        "cmd": "name HR_Users",
-        "tip": "Nom berish: name HR_Users"
-      },
-      {
-        "cmd": "exit",
-        "tip": "Chiqish: exit"
-      },
-      {
-        "cmd": "end",
-        "tip": "Privileged rejimga chiqish: end"
-      },
-      {
-        "cmd": "show vlan brief",
-        "tip": "VLAN ro'yxatini tekshirish: show vlan brief"
-      },
-      {
-        "cmd": "copy running-config startup-config",
-        "tip": "Saqlash: copy running-config startup-config"
-      }
-    ]
-  },
-  {
-    "device": "SW-1",
-    "title": "Lab 13: Trunk Allowed VLAN Lists on Port Range",
-    "steps": [
-      {
-        "cmd": "enable",
-        "tip": "Privileged EXEC: enable"
-      },
-      {
-        "cmd": "configure terminal",
-        "tip": "Konfiguratsiyaga o'tish: configure terminal"
-      },
-      {
-        "cmd": "interface range e0/0 - 2",
-        "tip": "Portlar oralig'iga kirish: interface range e0/0 - 2"
-      },
-      {
-        "cmd": "switchport trunk allowed vlan 10,20,30",
-        "tip": "Faqat VLAN 10,20,30 ga ruxsat berish: switchport trunk allowed vlan 10,20,30"
-      },
-      {
-        "cmd": "end",
-        "tip": "Chiqish: end"
-      },
-      {
-        "cmd": "show interfaces trunk",
-        "tip": "Ruxsat etilgan VLAN larni ko'rish: show interfaces trunk"
-      },
-      {
-        "cmd": "copy running-config startup-config",
-        "tip": "Saqlash: copy running-config startup-config"
-      }
-    ]
-  },
-  {
-    "device": "SW1",
-    "title": "Lab 14: IEEE 802.1Q Dot1q Trunk Encapsulation",
-    "steps": [
-      {
-        "cmd": "enable",
-        "tip": "Privileged EXEC: enable"
-      },
-      {
-        "cmd": "configure terminal",
-        "tip": "Konfiguratsiyaga o'tish: configure terminal"
-      },
-      {
-        "cmd": "interface range e0/0 - 1",
-        "tip": "Trunk portlar diapazoniga kirish: interface range e0/0 - 1"
-      },
-      {
-        "cmd": "switchport trunk encapsulation dot1q",
-        "tip": "802.1Q inkapsulyatsiya: switchport trunk encapsulation dot1q"
-      },
-      {
-        "cmd": "switchport mode trunk",
-        "tip": "Trunk rejimi: switchport mode trunk"
-      },
-      {
-        "cmd": "switchport trunk allowed vlan 10,30",
-        "tip": "Faqat PC lar VLAN iga ruxsat: switchport trunk allowed vlan 10,30"
-      },
-      {
-        "cmd": "end",
-        "tip": "Chiqish: end"
-      },
-      {
-        "cmd": "show etherchannel summary",
-        "tip": "Port holatini tekshirish: show etherchannel summary"
-      },
-      {
-        "cmd": "copy running-config startup-config",
-        "tip": "Saqlash: copy running-config startup-config"
-      }
-    ]
-  },
-  {
-    "device": "R1",
-    "title": "Lab 15: IPv4 /28 Host Configuration & Default Gateway",
-    "steps": [
-      {
-        "cmd": "enable",
-        "tip": "Privileged EXEC: enable"
-      },
-      {
-        "cmd": "configure terminal",
-        "tip": "Konfiguratsiyaga o'tish: configure terminal"
-      },
-      {
-        "cmd": "interface e0/1",
-        "tip": "E0/1 interfeysiga kirish: interface e0/1"
-      },
-      {
-        "cmd": "ip address 192.168.168.193 255.255.255.240",
-        "tip": "/28 birinchi host IP: ip address 192.168.168.193 255.255.255.240"
-      },
-      {
-        "cmd": "no shutdown",
-        "tip": "Portni yoqish: no shutdown"
-      },
-      {
-        "cmd": "end",
-        "tip": "Chiqish: end"
-      },
-      {
-        "cmd": "ping 192.168.168.206",
-        "tip": "R2 routerini ping qilish: ping 192.168.168.206"
-      },
-      {
-        "cmd": "copy running-config startup-config",
-        "tip": "Saqlash: copy running-config startup-config"
-      }
-    ]
-  },
-  {
-    "device": "SW-2",
-    "title": "Lab 16: Industry Standard Dot1q Trunk & Native VLAN",
-    "steps": [
-      {
-        "cmd": "enable",
-        "tip": "Privileged EXEC: enable"
-      },
-      {
-        "cmd": "configure terminal",
-        "tip": "Konfiguratsiyaga o'tish: configure terminal"
-      },
-      {
-        "cmd": "interface e0/0",
-        "tip": "E0/0 trunk interfeysini tanlash: interface e0/0"
-      },
-      {
-        "cmd": "switchport trunk encapsulation dot1q",
-        "tip": "Standart Dot1Q: switchport trunk encapsulation dot1q"
-      },
-      {
-        "cmd": "switchport mode trunk",
-        "tip": "Trunk rejimini belgilash: switchport mode trunk"
-      },
-      {
-        "cmd": "switchport trunk allowed vlan 10",
-        "tip": "Faqat VLAN 10 ga ruxsat: switchport trunk allowed vlan 10"
-      },
-      {
-        "cmd": "end",
-        "tip": "Chiqish: end"
-      },
-      {
-        "cmd": "show interfaces trunk",
-        "tip": "Trunk holatini tekshirish: show interfaces trunk"
-      },
-      {
-        "cmd": "copy running-config startup-config",
-        "tip": "Saqlash: copy running-config startup-config"
-      }
-    ]
-  },
-  {
-    "device": "R5",
-    "title": "Lab 17: Static Default Route & Host Route /32",
-    "steps": [
-      {
-        "cmd": "enable",
-        "tip": "Privileged EXEC: enable"
-      },
-      {
-        "cmd": "configure terminal",
-        "tip": "Konfiguratsiyaga o'tish: configure terminal"
-      },
-      {
-        "cmd": "ip route 10.200.220.6 255.255.255.255 10.100.110.1",
-        "tip": "Host route (/32): ip route 10.200.220.6 255.255.255.255 10.100.110.1"
-      },
-      {
-        "cmd": "ip route 0.0.0.0 0.0.0.0 10.133.13.3",
-        "tip": "Default marshrut: ip route 0.0.0.0 0.0.0.0 10.133.13.3"
-      },
-      {
-        "cmd": "end",
-        "tip": "Chiqish: end"
-      },
-      {
-        "cmd": "ping 10.200.220.6",
-        "tip": "Target hostni ping qilish: ping 10.200.220.6"
-      },
-      {
-        "cmd": "copy running-config startup-config",
-        "tip": "Saqlash: copy running-config startup-config"
-      }
-    ]
-  },
-  {
-    "device": "R2",
-    "title": "Lab 18: Default Routing to ISP & Next-Hop",
-    "steps": [
-      {
-        "cmd": "enable",
-        "tip": "Privileged EXEC: enable"
-      },
-      {
-        "cmd": "configure terminal",
-        "tip": "Konfiguratsiyaga o'tish: configure terminal"
-      },
-      {
-        "cmd": "ip route 0.0.0.0 0.0.0.0 209.165.200.225",
-        "tip": "ISP tomonga default route: ip route 0.0.0.0 0.0.0.0 209.165.200.225"
-      },
-      {
-        "cmd": "end",
-        "tip": "Chiqish: end"
-      },
-      {
-        "cmd": "show ip route static",
-        "tip": "Marshrutlarni tekshirish: show ip route static"
-      },
-      {
-        "cmd": "copy running-config startup-config",
-        "tip": "Saqlash: copy running-config startup-config"
-      }
-    ]
-  },
-  {
-    "device": "R2",
-    "title": "Lab 19: Cisco IOS PAT (Port Address Translation / NAT Overload)",
-    "steps": [
-      {
-        "cmd": "enable",
-        "tip": "Privileged EXEC: enable"
-      },
-      {
-        "cmd": "configure terminal",
-        "tip": "Konfiguratsiyaga o'tish: configure terminal"
-      },
-      {
-        "cmd": "interface e0/0",
-        "tip": "Tashqi interfeysga kirish: interface e0/0"
-      },
-      {
-        "cmd": "ip nat outside",
-        "tip": "Tashqi NAT belgilash: ip nat outside"
-      },
-      {
-        "cmd": "interface e0/1",
-        "tip": "Ichki interfeysga kirish: interface e0/1"
-      },
-      {
-        "cmd": "ip nat inside",
-        "tip": "Ichki NAT belgilash: ip nat inside"
-      },
-      {
-        "cmd": "exit",
-        "tip": "Chiqish: exit"
-      },
-      {
-        "cmd": "access-list 1 permit 10.0.12.1 0.0.0.0",
-        "tip": "NAT ACL yaratish: access-list 1 permit 10.0.12.1 0.0.0.0"
-      },
-      {
-        "cmd": "ip nat inside source list 1 interface e0/0 overload",
-        "tip": "PAT Overload yoqish: ip nat inside source list 1 interface e0/0 overload"
-      },
-      {
-        "cmd": "end",
-        "tip": "Chiqish: end"
-      },
-      {
-        "cmd": "show ip nat translations",
-        "tip": "NAT tarjimalarini ko'rish: show ip nat translations"
-      },
-      {
-        "cmd": "copy running-config startup-config",
-        "tip": "Saqlash: copy running-config startup-config"
-      }
-    ]
-  },
-  {
-    "device": "HQ1",
-    "title": "Lab 20: OSPF Multi-Router & Router ID (HQ1)",
-    "steps": [
-      {
-        "cmd": "enable",
-        "tip": "Privileged EXEC: enable"
-      },
-      {
-        "cmd": "configure terminal",
-        "tip": "Konfiguratsiyaga o'tish: configure terminal"
-      },
-      {
-        "cmd": "router ospf 111",
-        "tip": "OSPF 111 ga kirish: router ospf 111"
-      },
-      {
-        "cmd": "router-id 10.110.110.110",
-        "tip": "Lo0 manzilini Router ID qilish: router-id 10.110.110.110"
-      },
-      {
-        "cmd": "network 10.110.110.110 0.0.0.0 area 0",
-        "tip": "Lo0 ni e'lon qilish: network 10.110.110.110 0.0.0.0 area 0"
-      },
-      {
-        "cmd": "network 10.0.112.0 0.0.0.3 area 0",
-        "tip": "E0/0 ni e'lon qilish: network 10.0.112.0 0.0.0.3 area 0"
-      },
-      {
-        "cmd": "network 10.0.113.0 0.0.0.3 area 0",
-        "tip": "E0/1 ni e'lon qilish: network 10.0.113.0 0.0.0.3 area 0"
-      },
-      {
-        "cmd": "end",
-        "tip": "Chiqish: end"
-      },
-      {
-        "cmd": "show ip ospf neighbor",
-        "tip": "Qo'shnilarni tekshirish: show ip ospf neighbor"
-      },
-      {
-        "cmd": "copy running-config startup-config",
-        "tip": "Saqlash: copy running-config startup-config"
-      }
-    ]
-  },
-  {
-    "device": "R1",
-    "title": "Lab 21: Extended Named ACL (WWW_ACL) Sozlash",
-    "steps": [
-      {
-        "cmd": "enable",
-        "tip": "Privileged EXEC: enable"
-      },
-      {
-        "cmd": "configure terminal",
-        "tip": "Konfiguratsiyaga o'tish: configure terminal"
-      },
-      {
-        "cmd": "ip access-list extended WWW_ACL",
-        "tip": "Extended ACL yaratish: ip access-list extended WWW_ACL"
-      },
-      {
-        "cmd": "permit tcp 10.101.1.0 0.0.0.255 any eq www",
-        "tip": "VLAN 202 uchun HTTP ga ruxsat: permit tcp 10.101.1.0 0.0.0.255 any eq www"
-      },
-      {
-        "cmd": "deny tcp any any eq www",
-        "tip": "Boshqa barcha HTTP ni bloklash: deny tcp any any eq www"
-      },
-      {
-        "cmd": "deny tcp host 10.101.0.2 any eq telnet",
-        "tip": "PC1 uchun telnetni bloklash: deny tcp host 10.101.0.2 any eq telnet"
-      },
-      {
-        "cmd": "permit ip any any",
-        "tip": "Qolgan barcha trafikka ruxsat: permit ip any any"
-      },
-      {
-        "cmd": "exit",
-        "tip": "Chiqish: exit"
-      },
-      {
-        "cmd": "interface e0/0",
-        "tip": "E0/0 portiga kirish: interface e0/0"
-      },
-      {
-        "cmd": "ip access-group WWW_ACL in",
-        "tip": "ACL ni interfeysga bog'lash: ip access-group WWW_ACL in"
-      },
-      {
-        "cmd": "end",
-        "tip": "Chiqish: end"
-      },
-      {
-        "cmd": "show ip access-lists",
-        "tip": "ACL qoidalarini tekshirish: show ip access-lists"
-      },
-      {
-        "cmd": "copy running-config startup-config",
-        "tip": "Saqlash: copy running-config startup-config"
-      }
-    ]
-  },
-  {
-    "device": "R1",
-    "title": "Lab 22: NAT/PAT Overload & NTP Master Sozlash",
-    "steps": [
-      {
-        "cmd": "enable",
-        "tip": "Privileged EXEC: enable"
-      },
-      {
-        "cmd": "configure terminal",
-        "tip": "Konfiguratsiyaga o'tish: configure terminal"
-      },
-      {
-        "cmd": "ip nat inside source list 192 interface e0/0 overload",
-        "tip": "PAT Overload yoqish: ip nat inside source list 192 interface e0/0 overload"
-      },
-      {
-        "cmd": "ntp master",
-        "tip": "NTP Master xizmatini yoqish: ntp master"
-      },
-      {
-        "cmd": "ntp source-interface Loopback0",
-        "tip": "NTP source interfeysini sozlash: ntp source-interface Loopback0"
-      },
-      {
-        "cmd": "end",
-        "tip": "Chiqish: end"
-      },
-      {
-        "cmd": "show ntp status",
-        "tip": "NTP holatini tekshirish: show ntp status"
-      },
-      {
-        "cmd": "copy running-config startup-config",
-        "tip": "Saqlash: copy running-config startup-config"
-      }
-    ]
-  }
-]
-
+    taskCollapsed: false,
+    hintVisible: false,
+    deviceStates: {},
+    scenarios: []
   }
 
 };
@@ -11078,26 +10095,33 @@ function selectLab(index) {
 
 }
 
+function getCliScenarios() {
+  return (Array.isArray(window.CLI_LABS_DATA) && window.CLI_LABS_DATA.length)
+    ? window.CLI_LABS_DATA
+    : (state.cli.scenarios || []);
+}
+
+function getCliActiveLab() {
+  const list = getCliScenarios();
+  return list[state.cli.scenarioIndex] || list[0] || null;
+}
+
+function getCliDeviceSteps(lab, deviceId) {
+  if (!lab || !lab.deviceSteps || !deviceId) return [];
+  return lab.deviceSteps[deviceId] || [];
+}
+
 function openLabInSimulator(labIndex) {
-
   const targetIdx = (typeof labIndex !== 'undefined' && labIndex !== null) ? labIndex : (state.selectedLabIndex || 0);
-
   const cliTab = document.querySelector('.nav-tab[data-tab="cli"]');
-
   if (cliTab) cliTab.click();
 
-  
-
+  const scenarios = getCliScenarios();
   const select = document.getElementById('cliScenarioSelect');
-
-  if (select && targetIdx >= 0 && targetIdx < state.cli.scenarios.length) {
-
+  if (select && targetIdx >= 0 && targetIdx < scenarios.length) {
     select.value = targetIdx;
-
     switchCliScenario();
-
   }
-
 }
 
 function copyLabCode() {
@@ -11180,491 +10204,1022 @@ function generatePtTopologyGuide(lab) {
 
 }
 
-// CLI SIMULATOR
+// CLI SIMULATOR (PACKET TRACER STYLE MULTI-DEVICE ENGINE)
+
+function escCliHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function buildCliWelcomeHtml(node, lab) {
+  const isPc = node && (node.type === 'pc' || node.cliType === 'pc');
+  if (isPc) {
+    return `
+      <div class="terminal-line info">Cisco Packet Tracer PC Command Prompt 1.0 (${escCliHtml(node.label)})</div>
+      <div class="terminal-line info">IP: ${escCliHtml(node.ip || 'DHCP')} | Mask: ${escCliHtml(node.mask || '255.255.255.0')} | Gateway: ${escCliHtml(node.gw || '—')}</div>
+      <div class="terminal-line output">Tekshirish buyruqlari: ping &lt;ip&gt;, ipconfig, traceroute &lt;ip&gt;, clear</div>
+    `;
+  }
+  const osLine = (node && node.type === 'router')
+    ? `Cisco IOS Software, C2900/ISR Software (${escCliHtml(node.label)}).`
+    : `Cisco IOS Software, Catalyst L2/L3 Switch Software (${escCliHtml(node ? node.label : 'Switch')}).`;
+  return `
+    <div class="terminal-line info">${osLine}</div>
+    <div class="terminal-line info">Mavzu: ${escCliHtml(lab ? lab.title : '')}</div>
+    <div class="terminal-line output">Ushbu qurilma uchun buyruqlarni kiriting (boshlash: enable). Yordam: '?' | Avto-to'ldirish: Tab</div>
+  `;
+}
 
 function initCliSimulator() {
-
   const input = document.getElementById('cliInput');
-
   if (!input) return;
 
-  input.addEventListener('keydown', (e) => {
-
-    if (e.key === 'Enter') {
-
-      const val = input.value.trim();
-
-      input.value = '';
-
-      executeCliCommand(val);
-
-    } else if (e.key === 'Tab') {
-
-      e.preventDefault();
-
-      handleCliTabCompletion(input);
-
-    }
-
-  });
+  if (!input.dataset.cliWired) {
+    input.dataset.cliWired = '1';
+    input.addEventListener('keydown', (e) => {
+      const ds = state.cli.deviceStates[state.cli.device];
+      if (e.key === 'Enter') {
+        const val = input.value.trim();
+        input.value = '';
+        executeCliCommand(val);
+      } else if (e.key === 'Tab') {
+        e.preventDefault();
+        handleCliTabCompletion(input);
+      } else if (e.key === 'ArrowUp') {
+        if (ds && ds.cmdHistory && ds.cmdHistory.length) {
+          e.preventDefault();
+          if (ds.cmdHistPos < 0) ds.cmdHistPos = ds.cmdHistory.length - 1;
+          else if (ds.cmdHistPos > 0) ds.cmdHistPos--;
+          input.value = ds.cmdHistory[ds.cmdHistPos] || '';
+        }
+      } else if (e.key === 'ArrowDown') {
+        if (ds && ds.cmdHistory && ds.cmdHistory.length) {
+          e.preventDefault();
+          if (ds.cmdHistPos >= 0 && ds.cmdHistPos < ds.cmdHistory.length - 1) {
+            ds.cmdHistPos++;
+            input.value = ds.cmdHistory[ds.cmdHistPos] || '';
+          } else {
+            ds.cmdHistPos = -1;
+            input.value = '';
+          }
+        }
+      }
+    });
+  }
 
   populateCliScenarioSelect();
-
   switchCliScenario();
-
 }
 
 function populateCliScenarioSelect() {
-
   const select = document.getElementById('cliScenarioSelect');
-
   if (!select) return;
-
+  const scenarios = getCliScenarios();
+  const prev = select.value;
   select.innerHTML = '';
-
-  state.cli.scenarios.forEach((sc, idx) => {
-
+  scenarios.forEach((sc, idx) => {
     const opt = document.createElement('option');
-
     opt.value = idx;
-
     opt.textContent = sc.title;
-
     select.appendChild(opt);
-
   });
-
+  if (prev && parseInt(prev, 10) < scenarios.length) {
+    select.value = prev;
+  }
 }
 
 function switchCliScenario() {
-
   const select = document.getElementById('cliScenarioSelect');
-
+  const scenarios = getCliScenarios();
   const index = select ? parseInt(select.value, 10) : 0;
+  const safeIndex = (index >= 0 && index < scenarios.length) ? index : 0;
+  const lab = scenarios[safeIndex];
+  if (!lab) return;
 
-  state.cli.scenarioIndex = index;
+  state.cli.scenarioIndex = safeIndex;
+  state.cli.hintVisible = false;
+  state.cli.deviceStates = {};
 
-  state.cli.currentLabStep = 0;
+  (lab.nodes || []).forEach(node => {
+    if (node.accessible === false) return;
+    const isPc = (node.type === 'pc' || node.cliType === 'pc');
+    state.cli.deviceStates[node.id] = {
+      mode: isPc ? 'pc' : 'user',
+      stepIndex: 0,
+      cmdHistory: [],
+      cmdHistPos: -1,
+      runningConfig: [],
+      waitingOspfConfirm: false,
+      historyHtml: buildCliWelcomeHtml(node, lab)
+    };
+  });
 
-  state.cli.mode = 'user';
-
-  const scenario = state.cli.scenarios[index] || state.cli.scenarios[0];
-
-  state.cli.device = scenario.device;
-
-  updateCliPrompt();
-
-  renderCliGoal();
-
-  const hist = document.getElementById('cliHistory');
-
-  if (hist) {
-
-    hist.innerHTML = `
-
-      <div class="terminal-line info">Cisco IOS Software (${scenario.device}).</div>
-
-      <div class="terminal-line info">Mavzu: ${scenario.title}</div>
-
-      <div class="terminal-line info">Mashg'ulotni boshlash uchun yuqoridagi vazifa bo'yicha buyruq kiriting.</div>
-
-    `;
-
+  const notice = document.getElementById('cliTopoNotice');
+  if (notice) {
+    notice.classList.add('hidden');
+    notice.textContent = '';
   }
 
+  renderCliTasks();
+  renderCliTopology();
+  renderCliDeviceTabs();
+
+  const defaultDev = lab.defaultDevice || Object.keys(lab.deviceSteps || {})[0] || (lab.nodes && lab.nodes[0] && lab.nodes[0].id);
+  if (defaultDev) {
+    selectCliDevice(defaultDev, { initial: true });
+  }
+}
+
+function getCliOverallStats(lab) {
+  if (!lab) return { devDone: 0, devTotal: 0, stepDone: 0, stepTotal: 0 };
+  const keys = Object.keys(lab.deviceSteps || {});
+  let devDone = 0;
+  let stepDone = 0;
+  let stepTotal = 0;
+  keys.forEach(devId => {
+    const steps = lab.deviceSteps[devId] || [];
+    const ds = state.cli.deviceStates[devId];
+    const idx = ds ? Math.min(ds.stepIndex, steps.length) : 0;
+    stepTotal += steps.length;
+    stepDone += idx;
+    if (steps.length > 0 && idx >= steps.length) devDone++;
+  });
+  return { devDone, devTotal: keys.length, stepDone, stepTotal };
+}
+
+function renderCliTasks() {
+  const card = document.getElementById('cliTaskCard');
+  const lab = getCliActiveLab();
+  if (!card || !lab) return;
+
+  const st = getCliOverallStats(lab);
+  const allDone = st.stepTotal > 0 && st.stepDone >= st.stepTotal;
+  const collapsed = !!state.cli.taskCollapsed;
+
+  const tasksHtml = (lab.tasks || []).map(t => `
+    <div class="cli-task-item">
+      <div class="cli-task-en">${escCliHtml(t.en)}</div>
+      ${t.uz ? `<div class="cli-task-uz">➔ ${escCliHtml(t.uz)}</div>` : ''}
+    </div>
+  `).join('');
+
+  card.innerHTML = `
+    <div class="cli-task-head">
+      <div class="cli-task-title-wrap">
+        <div class="cli-task-title">📋 ${escCliHtml(lab.title)}</div>
+        ${lab.topics ? `<div class="cli-task-topics">${escCliHtml(lab.topics)}</div>` : ''}
+      </div>
+      <div class="cli-task-controls">
+        <span class="cli-task-progress ${allDone ? 'is-complete' : ''}">
+          ${allDone ? '✅ Barcha qurilmalar tayyor!' : `${st.devDone}/${st.devTotal} qurilma • ${st.stepDone}/${st.stepTotal} buyruq`}
+        </span>
+        <button type="button" class="cli-task-toggle" onclick="toggleCliTasks()">
+          ${collapsed ? 'Savolni ochish ▼' : 'Yig\'ish ▲'}
+        </button>
+      </div>
+    </div>
+    <div class="cli-task-body ${collapsed ? 'hidden' : ''}">
+      ${lab.intro ? `<div class="cli-task-intro">${escCliHtml(lab.intro)}</div>` : ''}
+      <div class="cli-task-list">${tasksHtml}</div>
+    </div>
+  `;
+}
+
+function toggleCliTasks() {
+  state.cli.taskCollapsed = !state.cli.taskCollapsed;
+  renderCliTasks();
+}
+
+function openCliOriginalTopology() {
+  const lab = getCliActiveLab();
+  if (!lab || !lab.image) return;
+  if (typeof openImageModal === 'function') {
+    openImageModal(lab.image);
+  }
+}
+
+function selectCliDevice(deviceId, opts = {}) {
+  const lab = getCliActiveLab();
+  if (!lab) return;
+  const node = (lab.nodes || []).find(n => n.id === deviceId);
+  if (!node) return;
+
+  const notice = document.getElementById('cliTopoNotice');
+  if (node.accessible === false) {
+    if (notice) {
+      notice.textContent = `🔒 ${node.label}: ${node.note || "Bu qurilma oldindan sozlangan va imtihonda kirish yopiq."}`;
+      notice.classList.remove('hidden');
+    }
+    if (typeof SoundEffects !== 'undefined') SoundEffects.playClick();
+    return;
+  }
+
+  if (notice) notice.classList.add('hidden');
+
+  // Save outgoing device terminal log & mode before switching
+  const histEl = document.getElementById('cliHistory');
+  const prevId = state.cli.device;
+  if (!opts.initial && prevId && state.cli.deviceStates[prevId] && histEl) {
+    state.cli.deviceStates[prevId].historyHtml = histEl.innerHTML;
+    state.cli.deviceStates[prevId].mode = state.cli.mode;
+  }
+
+  let ds = state.cli.deviceStates[deviceId];
+  if (!ds) {
+    const isPc = (node.type === 'pc' || node.cliType === 'pc');
+    ds = {
+      mode: isPc ? 'pc' : 'user',
+      stepIndex: 0,
+      cmdHistory: [],
+      cmdHistPos: -1,
+      runningConfig: [],
+      waitingOspfConfirm: false,
+      historyHtml: buildCliWelcomeHtml(node, lab)
+    };
+    state.cli.deviceStates[deviceId] = ds;
+  }
+
+  state.cli.device = deviceId;
+  state.cli.mode = ds.mode;
+  state.cli.currentLabStep = ds.stepIndex;
+  state.cli.hintVisible = false;
+
+  if (histEl) {
+    histEl.innerHTML = ds.historyHtml || buildCliWelcomeHtml(node, lab);
+  }
+
+  const titleEl = document.getElementById('cliTerminalTitle');
+  if (titleEl) {
+    const kindLabel = node.type === 'router'
+      ? 'Cisco IOS Router Terminal'
+      : node.type === 'l3switch'
+        ? 'Cisco L3 Switch Terminal'
+        : (node.type === 'pc' || node.cliType === 'pc')
+          ? 'PC Command Prompt'
+          : 'Cisco IOS Switch Terminal';
+    titleEl.textContent = `${kindLabel} — ${node.label}`;
+  }
+
+  const inputEl = document.getElementById('cliInput');
+  if (inputEl) {
+    inputEl.placeholder = (ds.mode === 'pc')
+      ? 'masalan: ping 10.0.10.1 yoki ipconfig...'
+      : 'buyruqni kiriting (masalan: enable)...';
+  }
+
+  updateCliPrompt();
+  renderCliTopology();
+  renderCliDeviceTabs();
+  renderCliGoal();
+
+  const bodyEl = document.getElementById('cliBody');
+  if (bodyEl) bodyEl.scrollTop = bodyEl.scrollHeight;
+
+  if (!opts.initial) {
+    if (typeof SoundEffects !== 'undefined') SoundEffects.playClick();
+    if (inputEl) inputEl.focus();
+    const termCard = document.querySelector('#cliSection .terminal-card');
+    if (termCard) {
+      const rect = termCard.getBoundingClientRect();
+      if (rect.top > window.innerHeight - 90 || rect.bottom < 0) {
+        termCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+  }
+}
+
+function getCliNodeBadgeSvg(node, statusText, statusColor) {
+  if (!statusText) return '';
+  const w = Math.max(24, statusText.length * 6.8 + 10);
+  const bx = node.x + 18;
+  const by = node.y - 31;
+  return `
+    <g pointer-events="none">
+      <rect x="${bx}" y="${by}" width="${w}" height="17" rx="8.5" fill="${statusColor}" stroke="#0b1220" stroke-width="1.5"/>
+      <text x="${bx + w / 2}" y="${by + 11.5}" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="800" font-family="Consolas, monospace">${escCliHtml(statusText)}</text>
+    </g>
+  `;
+}
+
+function getCliDeviceIconSvg(node) {
+  const { x, y, type } = node;
+  if (type === 'router') {
+    return `
+      <ellipse cx="${x}" cy="${y + 7}" rx="25" ry="17" fill="#0c4a6e" stroke="#38bdf8" stroke-width="1.5"/>
+      <ellipse cx="${x}" cy="${y - 3}" rx="25" ry="17" fill="url(#cliGradRouter)" stroke="#7dd3fc" stroke-width="1.6"/>
+      <path d="M${x - 13} ${y - 3} L${x - 4} ${y - 3} M${x - 7} ${y - 6} L${x - 4} ${y - 3} L${x - 7} ${y}" stroke="#ffffff" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M${x + 13} ${y - 3} L${x + 4} ${y - 3} M${x + 7} ${y - 6} L${x + 4} ${y - 3} L${x + 7} ${y}" stroke="#ffffff" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M${x} ${y - 14} L${x} ${y - 6} M${x - 3} ${y - 11} L${x} ${y - 14} L${x + 3} ${y - 11}" stroke="#ffffff" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M${x} ${y + 8} L${x} ${y} M${x - 3} ${y + 5} L${x} ${y + 8} L${x + 3} ${y + 5}" stroke="#ffffff" stroke-width="2" fill="none" stroke-linecap="round"/>
+    `;
+  }
+  if (type === 'l3switch') {
+    return `
+      <rect x="${x - 24}" y="${y - 20}" width="48" height="40" rx="7" fill="url(#cliGradL3)" stroke="#a5b4fc" stroke-width="1.6"/>
+      <circle cx="${x}" cy="${y}" r="8" fill="none" stroke="#ffffff" stroke-width="1.8"/>
+      <path d="M${x} ${y - 14} L${x} ${y - 8} M${x} ${y + 8} L${x} ${y + 14} M${x - 14} ${y} L${x - 8} ${y} M${x + 8} ${y} L${x + 14} ${y}" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+      <path d="M${x - 11} ${y - 11} L${x - 6} ${y - 6} M${x + 11} ${y - 11} L${x + 6} ${y - 6} M${x - 11} ${y + 11} L${x - 6} ${y + 6} M${x + 11} ${y + 11} L${x + 6} ${y + 6}" stroke="#e0e7ff" stroke-width="1.6" stroke-linecap="round"/>
+    `;
+  }
+  if (type === 'switch') {
+    return `
+      <rect x="${x - 27}" y="${y - 15}" width="54" height="30" rx="6" fill="url(#cliGradSwitch)" stroke="#67e8f9" stroke-width="1.6"/>
+      <path d="M${x - 18} ${y - 6} L${x - 3} ${y - 6} M${x - 7} ${y - 9} L${x - 3} ${y - 6} L${x - 7} ${y - 3}" stroke="#ffffff" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+      <path d="M${x + 18} ${y - 6} L${x + 3} ${y - 6} M${x + 7} ${y - 9} L${x + 3} ${y - 6} L${x + 7} ${y - 3}" stroke="#ffffff" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+      <path d="M${x - 3} ${y + 6} L${x - 18} ${y + 6} M${x - 14} ${y + 3} L${x - 18} ${y + 6} L${x - 14} ${y + 9}" stroke="#ffffff" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+      <path d="M${x + 3} ${y + 6} L${x + 18} ${y + 6} M${x + 14} ${y + 3} L${x + 18} ${y + 6} L${x + 14} ${y + 9}" stroke="#ffffff" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+    `;
+  }
+  if (type === 'phone') {
+    return `
+      <rect x="${x - 20}" y="${y - 16}" width="40" height="32" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+      <rect x="${x - 15}" y="${y - 11}" width="18" height="12" rx="2" fill="#0ea5e9" opacity="0.85"/>
+      <rect x="${x + 7}" y="${y - 12}" width="8" height="24" rx="3" fill="#94a3b8"/>
+      <circle cx="${x - 11}" cy="${y + 8}" r="1.6" fill="#cbd5e1"/>
+      <circle cx="${x - 5}" cy="${y + 8}" r="1.6" fill="#cbd5e1"/>
+      <circle cx="${x + 1}" cy="${y + 8}" r="1.6" fill="#cbd5e1"/>
+    `;
+  }
+  if (type === 'server') {
+    return `
+      <rect x="${x - 16}" y="${y - 22}" width="32" height="44" rx="4" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+      <line x1="${x - 10}" y1="${y - 12}" x2="${x + 10}" y2="${y - 12}" stroke="#cbd5e1" stroke-width="2"/>
+      <line x1="${x - 10}" y1="${y - 4}" x2="${x + 10}" y2="${y - 4}" stroke="#cbd5e1" stroke-width="2"/>
+      <circle cx="${x - 8}" cy="${y + 11}" r="2.5" fill="#10b981"/>
+      <circle cx="${x}" cy="${y + 11}" r="2.5" fill="#38bdf8"/>
+    `;
+  }
+  if (type === 'cloud') {
+    return `
+      <path d="M${x - 26} ${y + 10} C${x - 36} ${y + 10} ${x - 38} ${y - 6} ${x - 24} ${y - 9} C${x - 22} ${y - 24} ${x - 2} ${y - 26} ${x + 6} ${y - 15} C${x + 18} ${y - 22} ${x + 34} ${y - 12} ${x + 30} ${y + 1} C${x + 38} ${y + 5} ${x + 34} ${y + 14} ${x + 22} ${y + 14} L${x - 22} ${y + 14} Z" fill="#1e293b" stroke="#64748b" stroke-width="1.6"/>
+      <text x="${x}" y="${y + 4}" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="800" font-family="Segoe UI, sans-serif">ISP</text>
+    `;
+  }
+  // Default: PC monitor
+  return `
+    <rect x="${x - 21}" y="${y - 18}" width="42" height="27" rx="4" fill="#1e293b" stroke="#60a5fa" stroke-width="1.6"/>
+    <rect x="${x - 16}" y="${y - 13}" width="32" height="17" rx="2" fill="#0f172a"/>
+    <path d="M${x - 10} ${y - 6} L${x - 4} ${y - 3} L${x - 10} ${y} M${x - 2} ${y} L${x + 5} ${y}" stroke="#38bdf8" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <line x1="${x}" y1="${y + 9}" x2="${x}" y2="${y + 16}" stroke="#94a3b8" stroke-width="3"/>
+    <rect x="${x - 12}" y="${y + 16}" width="24" height="4" rx="2" fill="#64748b"/>
+  `;
+}
+
+function renderCliTopology() {
+  const svg = document.getElementById('cliTopologySvg');
+  const lab = getCliActiveLab();
+  if (!svg || !lab) return;
+
+  const nodeMap = {};
+  (lab.nodes || []).forEach(n => { nodeMap[n.id] = n; });
+
+  const defs = `
+    <defs>
+      <linearGradient id="cliGradRouter" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#0284c7"/>
+        <stop offset="100%" stop-color="#0369a1"/>
+      </linearGradient>
+      <linearGradient id="cliGradSwitch" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#0891b2"/>
+        <stop offset="100%" stop-color="#0e7490"/>
+      </linearGradient>
+      <linearGradient id="cliGradL3" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#4f46e5"/>
+        <stop offset="100%" stop-color="#3730a3"/>
+      </linearGradient>
+    </defs>
+  `;
+
+  const linksSvg = (lab.links || []).map(lk => {
+    const a = nodeMap[lk.from];
+    const b = nodeMap[lk.to];
+    if (!a || !b) return '';
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len;
+    const ny = dx / len;
+
+    let linesHtml = '';
+    if (lk.bundle) {
+      const off = 4.2;
+      linesHtml += `<line x1="${a.x + nx * off}" y1="${a.y + ny * off}" x2="${b.x + nx * off}" y2="${b.y + ny * off}" stroke="#38bdf8" stroke-width="2.2" opacity="0.88"/>`;
+      linesHtml += `<line x1="${a.x - nx * off}" y1="${a.y - ny * off}" x2="${b.x - nx * off}" y2="${b.y - ny * off}" stroke="#38bdf8" stroke-width="2.2" opacity="0.88"/>`;
+      const mx = (a.x + b.x) / 2;
+      const my = (a.y + b.y) / 2;
+      const deg = Math.atan2(dy, dx) * 180 / Math.PI;
+      linesHtml += `<ellipse cx="${mx}" cy="${my}" rx="9" ry="11" transform="rotate(${deg.toFixed(1)} ${mx} ${my})" fill="none" stroke="#f59e0b" stroke-width="2"/>`;
+    } else {
+      linesHtml += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#64748b" stroke-width="2.4" stroke-linecap="round"/>`;
+    }
+
+    const drawPort = (px, py, txt) => {
+      if (!txt) return '';
+      const pw = Math.max(28, txt.length * 6.2 + 8);
+      return `
+        <g pointer-events="none">
+          <rect x="${px - pw / 2}" y="${py - 8}" width="${pw}" height="15" rx="4" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+          <text x="${px}" y="${py + 3}" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-family="Consolas, monospace" font-weight="700">${escCliHtml(txt)}</text>
+        </g>
+      `;
+    };
+
+    const p1x = a.x + dx * 0.28 + nx * 10;
+    const p1y = a.y + dy * 0.28 + ny * 10;
+    const p2x = b.x - dx * 0.28 + nx * 10;
+    const p2y = b.y - dy * 0.28 + ny * 10;
+
+    let labelHtml = '';
+    if (lk.label) {
+      const mx = (a.x + b.x) / 2;
+      const my = (a.y + b.y) / 2 + (lk.bundle ? -19 : -13);
+      const lw = Math.max(46, lk.label.length * 6.2 + 12);
+      labelHtml = `
+        <g pointer-events="none">
+          <rect x="${mx - lw / 2}" y="${my - 8}" width="${lw}" height="16" rx="8" fill="#172554" stroke="#3b82f6" stroke-width="1" opacity="0.95"/>
+          <text x="${mx}" y="${my + 3}" text-anchor="middle" fill="#93c5fd" font-size="9.5" font-weight="700" font-family="Segoe UI, sans-serif">${escCliHtml(lk.label)}</text>
+        </g>
+      `;
+    }
+
+    return linesHtml + drawPort(p1x, p1y, lk.fromPort) + drawPort(p2x, p2y, lk.toPort) + labelHtml;
+  }).join('');
+
+  const nodesSvg = (lab.nodes || []).map(node => {
+    const isActive = state.cli.device === node.id;
+    const isLocked = node.accessible === false;
+    const devSteps = getCliDeviceSteps(lab, node.id);
+    const ds = state.cli.deviceStates[node.id];
+    const stepDone = ds ? Math.min(ds.stepIndex, devSteps.length) : 0;
+    const isDone = devSteps.length > 0 && stepDone >= devSteps.length;
+
+    let cls = 'cli-topo-node';
+    if (isActive) cls += ' is-active';
+    if (isLocked) cls += ' is-locked';
+    if (isDone) cls += ' is-done';
+
+    let badgeText = '';
+    let badgeColor = '#0284c7';
+    if (isLocked) {
+      badgeText = '🔒';
+      badgeColor = '#475569';
+    } else if (isDone) {
+      badgeText = '✓';
+      badgeColor = '#10b981';
+    } else if (devSteps.length > 0) {
+      badgeText = `${stepDone}/${devSteps.length}`;
+      badgeColor = isActive ? '#0ea5e9' : '#334155';
+    }
+
+    const halo = isActive
+      ? `<circle class="cli-topo-halo" cx="${node.x}" cy="${node.y}" r="33"/>`
+      : '';
+
+    const labelBgW = Math.max(44, node.label.length * 7.6 + 14);
+    const lblY = node.y + 34;
+
+    return `
+      <g class="${cls}" tabindex="0" role="button" aria-label="${escCliHtml(node.label)}"
+         onclick="selectCliDevice('${escCliHtml(node.id)}')"
+         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectCliDevice('${escCliHtml(node.id)}');}">
+        ${halo}
+        ${getCliDeviceIconSvg(node)}
+        ${getCliNodeBadgeSvg(node, badgeText, badgeColor)}
+        <rect x="${node.x - labelBgW / 2}" y="${lblY - 11}" width="${labelBgW}" height="17" rx="5"
+              fill="${isActive ? '#0284c7' : '#0f172a'}" stroke="${isActive ? '#7dd3fc' : '#334155'}" stroke-width="1"/>
+        <text x="${node.x}" y="${lblY + 1}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800" font-family="Segoe UI, sans-serif">${escCliHtml(node.label)}</text>
+        ${node.subtitle ? `<text x="${node.x}" y="${lblY + 16}" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-weight="600" font-family="Segoe UI, sans-serif">${escCliHtml(node.subtitle)}</text>` : ''}
+      </g>
+    `;
+  }).join('');
+
+  svg.innerHTML = defs + linksSvg + nodesSvg;
+}
+
+function renderCliDeviceTabs() {
+  const wrap = document.getElementById('cliDeviceTabs');
+  const lab = getCliActiveLab();
+  if (!wrap || !lab) return;
+
+  wrap.innerHTML = (lab.nodes || []).map(node => {
+    const isActive = state.cli.device === node.id;
+    const isLocked = node.accessible === false;
+    const isPc = (node.type === 'pc' || node.cliType === 'pc');
+    const steps = getCliDeviceSteps(lab, node.id);
+    const ds = state.cli.deviceStates[node.id];
+    const doneCount = ds ? Math.min(ds.stepIndex, steps.length) : 0;
+    const isDone = steps.length > 0 && doneCount >= steps.length;
+
+    const icon = isLocked ? '🔒' : node.type === 'router' ? '🛜' : isPc ? '💻' : '🔀';
+    const countBadge = isLocked
+      ? `<span class="cli-tab-count">Yopiq</span>`
+      : steps.length > 0
+        ? `<span class="cli-tab-count">${isDone ? '✅' : `${doneCount}/${steps.length}`}</span>`
+        : `<span class="cli-tab-count">Ping</span>`;
+
+    return `
+      <button type="button"
+        class="cli-device-tab ${isActive ? 'is-active' : ''} ${isDone ? 'is-done' : ''} ${isLocked ? 'is-locked' : ''} ${isPc ? 'is-pc' : ''}"
+        onclick="selectCliDevice('${escCliHtml(node.id)}')">
+        <span>${icon}</span>
+        <span>${escCliHtml(node.label)}</span>
+        ${countBadge}
+      </button>
+    `;
+  }).join('');
 }
 
 function handleCliTabCompletion(inputEl) {
-
-  const current = inputEl.value.toLowerCase().trim();
-
+  const raw = inputEl.value;
+  const current = raw.toLowerCase().trim();
   if (!current) return;
 
+  const lab = getCliActiveLab();
+  const steps = getCliDeviceSteps(lab, state.cli.device);
+  const ds = state.cli.deviceStates[state.cli.device];
+  const activeStep = ds ? steps[ds.stepIndex] : null;
+  if (activeStep && activeStep.cmd.toLowerCase().startsWith(current)) {
+    inputEl.value = activeStep.cmd;
+    if (typeof SoundEffects !== 'undefined') SoundEffects.playClick();
+    return;
+  }
+
   const validCommands = [
-
-    'enable', 'disable', 'configure terminal', 'conf t', 'interface', 'int', 'interface range',
-
-    'switchport mode access', 'switchport access vlan', 'switchport voice vlan',
-
+    'enable', 'disable', 'configure terminal', 'interface range', 'interface ',
+    'switchport mode access', 'switchport access vlan ', 'switchport voice vlan ',
     'switchport trunk encapsulation dot1q', 'switchport mode trunk',
-
-    'switchport trunk allowed vlan', 'switchport trunk native vlan',
-
-    'vlan', 'name', 'exit', 'end', 'router ospf', 'router-id', 'network',
-
-    'ip route', 'ip address', 'ipv6 address', 'no shutdown', 'no shut',
-
-    'access-list', 'ip access-list extended', 'permit tcp', 'deny tcp', 'permit ip', 'ip access-group',
-
-    'ip nat inside', 'ip nat outside', 'ip nat inside source list',
-
-    'ntp master', 'ntp source-interface', 'ip ospf',
-
-    'show ip interface brief', 'show vlan brief', 'show ip route', 'show run', 'clear'
-
+    'switchport trunk allowed vlan ', 'switchport trunk native vlan ',
+    'no switchport trunk native vlan tag', 'vlan dot1q tag native',
+    'channel-group ', 'lldp run', 'lldp transmit', 'lldp receive',
+    'no lldp transmit', 'no lldp receive', 'cdp run', 'no cdp enable',
+    'vlan ', 'name ', 'exit', 'end', 'shutdown', 'no shutdown',
+    'router ospf ', 'router-id ', 'network ', 'ip ospf ', 'clear ip ospf process',
+    'ip route ', 'ip address ', 'ipv6 address ', 'ip helper-address ',
+    'ip access-list extended ', 'ip access-group ', 'access-list ',
+    'permit tcp ', 'deny tcp ', 'permit ip ',
+    'ip nat inside source list ', 'ip nat inside', 'ip nat outside',
+    'ip dhcp snooping vlan ', 'ip dhcp snooping verify mac-address', 'ip dhcp snooping',
+    'ip domain-name ', 'crypto key generate rsa modulus 2048', 'ip ssh version 2',
+    'username ', 'line vty 0 4', 'login local', 'transport input ', 'exec-timeout ',
+    'ntp master', 'ntp source-interface Loopback0', 'ntp server ',
+    'show ip interface brief', 'show vlan brief', 'show interfaces trunk',
+    'show etherchannel summary', 'show lldp neighbors', 'show cdp neighbors',
+    'show ip route', 'show ip ospf neighbor', 'show ip nat translations',
+    'show ntp status', 'show ip access-lists', 'show running-config',
+    'copy running-config startup-config', 'traceroute ', 'ping ', 'clear'
   ];
 
   const match = validCommands.find(c => c.startsWith(current));
-
   if (match) {
-
     inputEl.value = match;
-
-    SoundEffects.playClick();
-
+    if (typeof SoundEffects !== 'undefined') SoundEffects.playClick();
   }
-
 }
 
 function updateCliPrompt() {
-
   const promptEl = document.getElementById('cliPrompt');
-
   if (!promptEl) return;
 
-  const d = state.cli.device;
+  const d = state.cli.device || 'SW-1';
+  const ds = state.cli.deviceStates[d];
+  if (ds && ds.waitingOspfConfirm) {
+    promptEl.textContent = 'Reset ALL OSPF processes? [no]:';
+    return;
+  }
 
   let p = `${d}>`;
-
-  if (state.cli.mode === 'priv') p = `${d}#`;
-
+  if (state.cli.mode === 'pc') p = `${d}>`;
+  else if (state.cli.mode === 'priv') p = `${d}#`;
   else if (state.cli.mode === 'config') p = `${d}(config)#`;
-
   else if (state.cli.mode === 'config-if') p = `${d}(config-if)#`;
-
+  else if (state.cli.mode === 'config-if-range') p = `${d}(config-if-range)#`;
   else if (state.cli.mode === 'config-vlan') p = `${d}(config-vlan)#`;
-
   else if (state.cli.mode === 'config-router') p = `${d}(config-router)#`;
-
   else if (state.cli.mode === 'config-ext-nacl') p = `${d}(config-ext-nacl)#`;
-
+  else if (state.cli.mode === 'config-line') p = `${d}(config-line)#`;
   promptEl.textContent = p;
-
 }
 
 function renderCliGoal() {
-
   const goalCard = document.getElementById('cliGoalCard');
+  const lab = getCliActiveLab();
+  if (!goalCard || !lab) return;
 
-  if (!goalCard) return;
+  const devId = state.cli.device;
+  const ds = state.cli.deviceStates[devId];
+  const steps = getCliDeviceSteps(lab, devId);
+  const stepIdx = ds ? ds.stepIndex : 0;
+  const step = steps[stepIdx];
 
-  const scenario = state.cli.scenarios[state.cli.scenarioIndex];
-
-  const step = scenario.steps[state.cli.currentLabStep];
+  // PC Command Prompt bar
+  if (ds && ds.mode === 'pc') {
+    const nextUnfinished = Object.keys(lab.deviceSteps || {}).find(k => {
+      const sList = lab.deviceSteps[k] || [];
+      const kState = state.cli.deviceStates[k];
+      return sList.length > 0 && (!kState || kState.stepIndex < sList.length);
+    });
+    goalCard.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <span style="background:#334155; color:#fff; padding:3px 10px; border-radius:12px; font-size:0.8rem; font-weight:700;">💻 ${escCliHtml(devId)} (PC Prompt)</span>
+          <span style="margin-left:8px; font-size:0.9rem; font-weight:600;">Tekshirish uchun <code>ping</code>, <code>ipconfig</code> yoki <code>traceroute</code> yozishingiz mumkin.</span>
+        </div>
+        ${nextUnfinished ? `<button type="button" class="btn-primary" style="padding:5px 12px; font-size:0.82rem;" onclick="selectCliDevice('${escCliHtml(nextUnfinished)}')">Sozlashga qaytish (${escCliHtml(nextUnfinished)}) →</button>` : ''}
+      </div>
+    `;
+    return;
+  }
 
   if (!step) {
-
-    goalCard.innerHTML = `
-
-      <div style="color:var(--success); font-weight:700; font-size:1.15rem;">
-
-        🎉 Barakalla! Ushbu laboratoriya topshirig'i to'liq va muvaffaqiyatli bajarildi!
-
-      </div>
-
-      <button class="btn-primary" style="margin-top:10px;" onclick="resetCliSimulator()">Qayta boshlash 🔄</button>
-
-    `;
-
+    // Current device complete: check if another configurable device remains
+    const otherNext = Object.keys(lab.deviceSteps || {}).find(k => {
+      if (k === devId) return false;
+      const sList = lab.deviceSteps[k] || [];
+      const kState = state.cli.deviceStates[k];
+      return sList.length > 0 && (!kState || kState.stepIndex < sList.length);
+    });
+    const st = getCliOverallStats(lab);
+    if (otherNext) {
+      const rem = (lab.deviceSteps[otherNext] || []).length - (state.cli.deviceStates[otherNext]?.stepIndex || 0);
+      goalCard.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div style="color:var(--success); font-weight:700; font-size:0.98rem;">
+            ✅ <b>${escCliHtml(devId)}</b> qurilmasi to'liq sozlandi! Navbatdagi qurilma: <b>${escCliHtml(otherNext)}</b> (${rem} ta qadam).
+          </div>
+          <button type="button" class="btn-primary" style="padding:6px 14px; font-size:0.85rem;" onclick="selectCliDevice('${escCliHtml(otherNext)}')">
+            ${escCliHtml(otherNext)} CLI ga o'tish →
+          </button>
+        </div>
+      `;
+    } else {
+      goalCard.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div style="color:var(--success); font-weight:700; font-size:1.05rem;">
+            🎉 Barakalla! Ushbu laboratoriya barcha qurilmalar bo'yicha (${st.stepDone}/${st.stepTotal} buyruq) to'liq bajarildi!
+          </div>
+          <button type="button" class="btn-primary" style="padding:6px 14px; font-size:0.85rem;" onclick="resetCliSimulator()">Labni qayta boshlash 🔄</button>
+        </div>
+      `;
+    }
     return;
-
   }
 
   goalCard.innerHTML = `
-
-    <div style="font-size:0.95rem; margin-bottom:6px;"><b>Mavzu:</b> ${scenario.title}</div>
-
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-
-      <div>
-
-        <span style="background:var(--primary); color:white; padding:3px 10px; border-radius:12px; font-size:0.82rem; font-weight:700;">
-
-          Qadam ${state.cli.currentLabStep + 1} / ${scenario.steps.length}
-
+      <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
+        <span style="background:#0284c7; color:#fff; padding:3px 10px; border-radius:12px; font-size:0.8rem; font-weight:800;">
+          ${escCliHtml(devId)}
         </span>
-
-        <span style="margin-left:8px; font-weight:600;">${step.tip}</span>
-
+        <span style="background:var(--primary); color:#fff; padding:3px 10px; border-radius:12px; font-size:0.8rem; font-weight:700;">
+          Qadam ${stepIdx + 1} / ${steps.length}
+        </span>
+        <span style="font-weight:600; font-size:0.93rem;">${escCliHtml(step.tip)}</span>
       </div>
-
-      <button class="btn-secondary" style="padding:4px 10px; font-size:0.8rem;" onclick="showCliHint()">💡 Buyruqni ko'rsatish</button>
-
+      <button type="button" class="btn-secondary" style="padding:4px 10px; font-size:0.8rem;" onclick="showCliHint()">
+        💡 ${state.cli.hintVisible ? 'Yashirish' : "Buyruqni ko'rsatish"}
+      </button>
     </div>
-
+    ${state.cli.hintVisible ? `
+      <div class="cli-hint-inline">
+        <div>To'g'ri buyruq: <code>${escCliHtml(step.cmd)}</code></div>
+        <button type="button" class="cli-clear-btn" onclick="insertCliHint()">📋 Terminalga qo'yish</button>
+      </div>
+    ` : ''}
   `;
-
 }
 
 function showCliHint() {
+  state.cli.hintVisible = !state.cli.hintVisible;
+  renderCliGoal();
+}
 
-  const scenario = state.cli.scenarios[state.cli.scenarioIndex];
+function insertCliHint() {
+  const lab = getCliActiveLab();
+  const ds = state.cli.deviceStates[state.cli.device];
+  const steps = getCliDeviceSteps(lab, state.cli.device);
+  const step = ds ? steps[ds.stepIndex] : null;
+  const input = document.getElementById('cliInput');
+  if (step && input) {
+    input.value = step.cmd;
+    input.focus();
+    if (typeof SoundEffects !== 'undefined') SoundEffects.playClick();
+  }
+}
 
-  const step = scenario.steps[state.cli.currentLabStep];
+function clearCliTerminal() {
+  const hist = document.getElementById('cliHistory');
+  if (hist) hist.innerHTML = '';
+  const ds = state.cli.deviceStates[state.cli.device];
+  if (ds) ds.historyHtml = '';
+  focusCliInput();
+}
 
-  if (step) alert(`To'g'ri buyruq:
-
-${step.cmd}`);
-
+function focusCliInput() {
+  const input = document.getElementById('cliInput');
+  if (input) input.focus();
 }
 
 function resetCliSimulator() {
+  switchCliScenario();
+  focusCliInput();
+}
 
-  state.cli.currentLabStep = 0;
+function getCliShowOutput(cmd, node, ds) {
+  const lab = getCliActiveLab();
+  const devName = node ? node.label : state.cli.device;
 
-  state.cli.mode = 'user';
+  if (cmd.startsWith('copy run') || cmd.startsWith('copy running-config') || cmd === 'write' || cmd === 'wr' || cmd === 'write memory') {
+    return [
+      { text: "Destination filename [startup-config]?", type: 'output' },
+      { text: "Building configuration...", type: 'output' },
+      { text: "[OK]", type: 'success' }
+    ];
+  }
+  if (cmd.startsWith('sh run') || cmd.startsWith('show run')) {
+    const base = (node && node.showRunBase) ? node.showRunBase : `hostname ${devName}\n!`;
+    const added = (ds && ds.runningConfig && ds.runningConfig.length)
+      ? "\n! --- Kiritilgan sozlamalar ---\n" + ds.runningConfig.join('\n')
+      : "";
+    return [{ text: `Building configuration...\n\nCurrent configuration :\n!\n${base}${added}\n!\nend`, type: 'output' }];
+  }
+  if (cmd.startsWith('sh ip int') || cmd.startsWith('show ip int')) {
+    const out = (node && node.showIpIntBrief)
+      ? node.showIpIntBrief
+      : "Interface                  IP-Address      OK? Method Status                Protocol\nEthernet0/0                10.0.12.1       YES manual up                    up\nEthernet0/1                10.0.13.1       YES manual up                    up\nEthernet0/2                unassigned      YES unset  up                    up";
+    return [{ text: out, type: 'output' }];
+  }
+  if (cmd.startsWith('sh lldp nei') || cmd.startsWith('show lldp nei')) {
+    return [{ text: "Capability codes:\n    (R) Router, (B) Bridge, (T) Telephone, (W) WLAN AP\n\nDevice ID           Local Intf     Hold-time  Capability      Port ID\nSW-2                Et0/0          120        B               Et0/0\n\nTotal entries displayed: 1", type: 'output' }];
+  }
+  if (cmd.startsWith('sh cdp nei') || cmd.startsWith('show cdp nei')) {
+    return [{ text: "Device ID        Local Intrfce     Holdtme    Capability  Platform  Port ID\nR1               Et0/2             145          R S I     Linux     Et0/0", type: 'output' }];
+  }
+  if (cmd.startsWith('sh vlan') || cmd.startsWith('show vlan')) {
+    return [{ text: "VLAN Name                             Status    Ports\n---- -------------------------------- --------- -------------------------------\n1    default                          active    Et0/0, Et0/1, Et0/2, Et0/3\n10   Engineering                      active    Et0/1\n77   User_VLAN                        active    Et0/1, Et0/2, Et0/3\n88   HR_User_VLAN                     active    Et0/3\n99   FINANCIAL                        active    Et0/2\n177  Voice_VLAN                       active    Et0/1, Et0/2, Et0/3", type: 'output' }];
+  }
+  if (cmd.startsWith('sh ip ospf nei') || cmd.startsWith('show ip ospf nei')) {
+    return [{ text: "Neighbor ID     Pri   State           Dead Time   Address         Interface\n10.2.2.2          0   FULL/DROTHER    00:00:34    10.0.12.2       Ethernet0/0\n10.3.3.3          0   FULL/DROTHER    00:00:38    10.0.13.3       Ethernet0/1", type: 'output' }];
+  }
+  if (cmd.startsWith('sh ip nat') || cmd.startsWith('show ip nat')) {
+    return [{ text: "Pro Inside global        Inside local       Outside local        Outside global\ntcp 209.165.200.225:1024 10.0.12.1:1024     209.165.200.224:80   209.165.200.224:80", type: 'output' }];
+  }
+  if (cmd.startsWith('sh ntp') || cmd.startsWith('show ntp')) {
+    return [{ text: "Clock is synchronized, stratum 1, reference is 127.127.1.1\nnominal freq is 250.0000 Hz, actual freq is 249.9995 Hz, precision is 2**18", type: 'output' }];
+  }
+  if (cmd.startsWith('sh ip route') || cmd.startsWith('show ip route')) {
+    return [{ text: "Gateway of last resort is 10.0.13.3 to network 0.0.0.0\n\nS*    0.0.0.0/0 [1/0] via 10.0.13.3\nS     10.0.41.10/32 [1/0] via 10.0.12.2\n                    [254/0] via 10.0.13.3", type: 'output' }];
+  }
+  if (cmd.startsWith('sh int trunk') || cmd.startsWith('show int trunk') || cmd.startsWith('show interfaces trunk')) {
+    return [{ text: "Port        Mode             Encapsulation  Status        Native vlan\nEt0/0       on               802.1q         trunking      11\nEt0/1       on               802.1q         trunking      77\n\nPort        Vlans allowed on trunk\nEt0/0       5,6,10,15,45\nEt0/1       56,77", type: 'output' }];
+  }
+  if (cmd.startsWith('sh ether') || cmd.startsWith('show ether')) {
+    return [{ text: "Flags:  D - down        P - bundled in port-channel\nGroup  Port-channel  Protocol    Ports\n------+-------------+-----------+-----------------------------------------------\n15     Po15(SU)        LACP      Et0/0(P)    Et0/1(P)\n34     Po34(SU)        LACP      Et0/0(P)    Et0/1(P)", type: 'output' }];
+  }
+  if (cmd.startsWith('sh ip access') || cmd.startsWith('show ip access')) {
+    return [{ text: "Extended IP access list WWW_ACL\n    10 permit tcp 10.101.1.0 0.0.0.255 any eq www (45 matches)\n    20 deny tcp any any eq www (12 matches)\n    30 deny tcp host 10.101.0.2 any eq telnet (3 matches)\n    40 permit ip any any (120 matches)", type: 'output' }];
+  }
+  if (cmd.startsWith('ping ')) {
+    return [{ text: "Type escape sequence to abort.\nSending 5, 100-byte ICMP Echos, timeout is 2 seconds:\n!!!!!\nSuccess rate is 100 percent (5/5), round-trip min/avg/max = 1/2/4 ms", type: 'output' }];
+  }
+  if (cmd.startsWith('traceroute ') || cmd.startsWith('tracert ')) {
+    const target = cmd.split(' ')[1] || '10.200.220.6';
+    const r1Shut = lab && lab.num === 17 && state.cli.deviceStates['R1'] && state.cli.deviceStates['R1'].stepIndex >= 6;
+    const hop2 = r1Shut ? '10.122.12.2' : '10.133.13.3';
+    return [{ text: `Type escape sequence to abort.\nTracing the route to ${target}\n  1 10.100.110.1 2 msec 1 msec 1 msec\n  2 ${hop2} 3 msec 2 msec 2 msec\n  3 ${target} 4 msec *  3 msec`, type: 'output' }];
+  }
+  return [];
+}
 
-  updateCliPrompt();
-
-  renderCliGoal();
-
-  addCliHistory("Simulyator qayta yuklandi. 'enable' buyrug'i bilan boshlang.", 'info');
-
+function normalizeCliCmd(s) {
+  return String(s || '')
+    .toLowerCase()
+    .trim()
+    .replace(/\s*\/\/\s*.*$/, '')
+    .replace(/\s*!.*$/, '')
+    .replace(/\s+/g, ' ')
+    .replace(/^conf\s+t\b/, 'configure terminal')
+    .replace(/^en\b/, 'enable')
+    .replace(/^int\s+ra\s+/, 'interface range ')
+    .replace(/^int\s+range\s+/, 'interface range ')
+    .replace(/^int\s+/, 'interface ')
+    .replace(/interface\s+range\s+([a-z0-9\/]+)\s*-\s*([0-9]+)/g, 'interface range $1-$2')
+    .replace(/\bethernet\s*/g, 'e')
+    .replace(/\bloopback\s*/g, 'lo')
+    .replace(/\bvlan\s+([0-9]+)/g, 'vlan $1')
+    .replace(/\bvlan([0-9]+)/g, 'vlan $1')
+    .replace(/^sh\s+/, 'show ')
+    .replace(/\bshow run\b/, 'show running-config')
+    .replace(/\bshow int brief\b/, 'show ip interface brief')
+    .replace(/\bshow ip int brief\b/, 'show ip interface brief')
+    .replace(/\bno\s+shut\b/, 'no shutdown')
+    .replace(/\bshut\b/, 'shutdown')
+    .replace(/^sw\s+/, 'switchport ')
+    .replace(/switchport\s+mode\s+acc\b/, 'switchport mode access')
+    .replace(/switchport\s+acc\s+vlan\b/, 'switchport access vlan')
+    .replace(/switchport\s+tr\s+enc\s+dot1q\b/, 'switchport trunk encapsulation dot1q')
+    .replace(/switchport\s+tr\s+al\s+vlan\b/, 'switchport trunk allowed vlan')
+    .replace(/switchport\s+tr\s+nat\s+vlan\b/, 'switchport trunk native vlan')
+    .replace(/^copy\s+run\s+start\b/, 'copy running-config startup-config')
+    .replace(/^copy\s+running-config\s+startup-config\b/, 'copy running-config startup-config')
+    .replace(/^write\s+memory\b/, 'copy running-config startup-config')
+    .replace(/^write\b/, 'copy running-config startup-config')
+    .replace(/^wr\b/, 'copy running-config startup-config')
+    .replace(/^exit\b/, 'exit_or_end')
+    .replace(/^end\b/, 'exit_or_end');
 }
 
 function executeCliCommand(rawCmd) {
-
   if (!rawCmd) return;
+  const lab = getCliActiveLab();
+  const devId = state.cli.device;
+  const node = lab ? (lab.nodes || []).find(n => n.id === devId) : null;
+  let ds = state.cli.deviceStates[devId];
+  if (!ds) {
+    ds = { mode: 'user', stepIndex: 0, cmdHistory: [], cmdHistPos: -1, runningConfig: [], waitingOspfConfirm: false, historyHtml: '' };
+    state.cli.deviceStates[devId] = ds;
+  }
 
-  const promptText = document.getElementById('cliPrompt').textContent;
-
+  const promptEl = document.getElementById('cliPrompt');
+  const promptText = promptEl ? promptEl.textContent : `${devId}>`;
   addCliHistory(`${promptText} ${rawCmd}`, 'command');
 
-  // Strip // comments if entered by user
-  let cleanCmd = rawCmd.split('//')[0].trim();
+  ds.cmdHistory.push(rawCmd);
+  ds.cmdHistPos = -1;
 
+  let cleanCmd = rawCmd.split('//')[0].trim();
   const cmd = cleanCmd.toLowerCase().replace(/\s+/g, ' ');
 
-  // Mode transitions
-  if (cmd === 'enable' || cmd === 'en') {
-
-    state.cli.mode = 'priv';
-
-    updateCliPrompt();
-
-  } else if (cmd === 'disable') {
-
-    state.cli.mode = 'user';
-
-    updateCliPrompt();
-
-  } else if (cmd === 'configure terminal' || cmd === 'conf t') {
-
-    if (state.cli.mode === 'priv') {
-
-      state.cli.mode = 'config';
-
-      updateCliPrompt();
-
-      addCliHistory("Enter configuration commands, one per line. End with CNTL/Z.", 'output');
-
+  // Handle OSPF process reset confirmation prompt
+  if (ds.waitingOspfConfirm) {
+    ds.waitingOspfConfirm = false;
+    if (cmd === 'y' || cmd === 'yes') {
+      addCliHistory("%OSPF: All OSPF processes restarted. Neighbor adjacencies re-forming...", 'output');
     } else {
-
-      addCliHistory("% Type 'enable' first to enter privileged mode.", 'error');
-
+      addCliHistory("%OSPF reset cancelled.", 'info');
     }
-
-  } else if (cmd.startsWith('interface ') || cmd.startsWith('int ')) {
-
-    if (state.cli.mode.startsWith('config')) {
-
-      state.cli.mode = cmd.includes('range') ? 'config-if-range' : 'config-if';
-
-      updateCliPrompt();
-
-    }
-
-  } else if (cmd.startsWith('vlan ')) {
-
-    if (state.cli.mode.startsWith('config')) {
-
-      state.cli.mode = 'config-vlan';
-
-      updateCliPrompt();
-
-    }
-
-  } else if (cmd.startsWith('router ospf ') || cmd.startsWith('router ')) {
-
-    if (state.cli.mode.startsWith('config')) {
-
-      state.cli.mode = 'config-router';
-
-      updateCliPrompt();
-
-    }
-
-  } else if (cmd.startsWith('ip access-list ')) {
-
-    if (state.cli.mode.startsWith('config')) {
-
-      state.cli.mode = 'config-ext-nacl';
-
-      updateCliPrompt();
-
-    }
-
-  } else if (cmd === 'exit') {
-
-    if (state.cli.mode.startsWith('config-')) {
-
-      state.cli.mode = 'config';
-
-    } else if (state.cli.mode === 'config') {
-
-      state.cli.mode = 'priv';
-
-    } else if (state.cli.mode === 'priv') {
-
-      state.cli.mode = 'user';
-
-    }
-
     updateCliPrompt();
-
-  } else if (cmd === 'end') {
-
-    state.cli.mode = 'priv';
-
-    updateCliPrompt();
-
-  } else if (cmd === 'clear' || cmd === 'cls') {
-
-    document.getElementById('cliHistory').innerHTML = '';
-
-    return;
-
-  } else if (cmd === '?' || cmd === 'help') {
-
-    addCliHistory("Mavjud buyruqlar: enable, disable, configure terminal, interface, vlan, lldp, router ospf, ip route, switchport, show, ping, copy run start, exit, end, clear. [Tab: Avto-to'ldirish]", 'info');
-
-  }
-
-  // Realistic simulated command outputs
-  if (cmd.startsWith('copy run') || cmd.startsWith('copy running-config') || cmd === 'write' || cmd === 'wr' || cmd === 'write memory') {
-
-    addCliHistory("Destination filename [startup-config]?", 'output');
-    addCliHistory("Building configuration...", 'output');
-    addCliHistory("[OK]", 'success');
-
-  } else if (cmd.startsWith('sh lldp nei') || cmd.startsWith('show lldp nei')) {
-
-    addCliHistory("Capability codes:\n    (R) Router, (B) Bridge, (T) Telephone, (C) DOCSIS Cable Device\n    (W) WLAN Access Point, (P) Repeater, (S) Station, (O) Other\n\nDevice ID           Local Intf     Hold-time  Capability      Port ID\nSW-2                Et0/0          120        B               Et0/0\n\nTotal entries displayed: 1", 'output');
-
-  } else if (cmd.startsWith('sh vlan') || cmd.startsWith('show vlan')) {
-
-    addCliHistory("VLAN Name                             Status    Ports\n---- -------------------------------- --------- -------------------------------\n1    default                          active    Et0/0, Et0/1, Et0/2, Et0/3\n10   Engineering                      active    Et0/1\n77   User_VLAN                        active    Et0/1, Et0/2, Et0/3\n99   FINANCIAL                        active    Et0/2\n177  Voice_VLAN                       active    Et0/1, Et0/2, Et0/3", 'output');
-
-  } else if (cmd.startsWith('sh ip int') || cmd.startsWith('show ip int')) {
-
-    addCliHistory("Interface                  IP-Address      OK? Method Status                Protocol\nEthernet0/0                10.0.12.5       YES manual up                    up      \nEthernet0/1                192.168.180.17  YES manual up                    up      \nEthernet0/2                unassigned      YES unset  up                    up      \nLoopback0                  10.110.110.110  YES manual up                    up      ", 'output');
-
-  } else if (cmd.startsWith('sh ip ospf nei') || cmd.startsWith('show ip ospf nei')) {
-
-    addCliHistory("Neighbor ID     Pri   State           Dead Time   Address         Interface\n10.2.2.2          1   FULL/BDR        00:00:34    10.0.12.2       Ethernet0/0\n10.3.3.3          1   FULL/DROTHER    00:00:38    10.0.13.3       Ethernet0/1", 'output');
-
-  } else if (cmd.startsWith('sh ip nat') || cmd.startsWith('show ip nat')) {
-
-    addCliHistory("Pro Inside global      Inside local       Outside local      Outside global\ntcp 209.165.200.225:1024 10.0.12.1:1024  209.165.200.224:80 209.165.200.224:80", 'output');
-
-  } else if (cmd.startsWith('sh ntp') || cmd.startsWith('show ntp')) {
-
-    addCliHistory("Clock is synchronized, stratum 1, reference is 127.127.1.1\nnominal freq is 250.0000 Hz, actual freq is 249.9995 Hz, precision is 2**18", 'output');
-
-  } else if (cmd.startsWith('sh ip route static') || cmd.startsWith('show ip route static')) {
-
-    addCliHistory("Gateway of last resort is 10.0.13.3 to network 0.0.0.0\n\nS*    0.0.0.0/0 [1/0] via 10.0.13.3\nS     10.0.41.10/32 [1/0] via 10.0.12.2\n                    [254/0] via 10.0.13.3", 'output');
-
-  } else if (cmd.startsWith('sh int trunk') || cmd.startsWith('show int trunk') || cmd.startsWith('show interfaces trunk')) {
-
-    addCliHistory("Port        Mode             Encapsulation  Status        Native vlan\nEt0/0       on               802.1q         trunking      1\nEt0/1       on               802.1q         trunking      77\n\nPort        Vlans allowed on trunk\nEt0/0       5,6\nEt0/1       1-4094", 'output');
-
-  } else if (cmd.startsWith('sh ether') || cmd.startsWith('show ether')) {
-
-    addCliHistory("Flags:  D - down        P - bundled in port-channel\n        I - stand-alone s - suspended\nGroup  Port-channel  Protocol    Ports\n------+-------------+-----------+-----------------------------------------------\n1      Po1(SU)         LACP      Et0/0(P)    Et0/1(P)", 'output');
-
-  } else if (cmd.startsWith('sh ip access') || cmd.startsWith('show ip access')) {
-
-    addCliHistory("Extended IP access list WWW_ACL\n    10 permit tcp 10.101.1.0 0.0.0.255 any eq www (45 matches)\n    20 deny tcp any any eq www (12 matches)\n    30 deny tcp host 10.101.0.2 any eq telnet (3 matches)\n    40 permit ip any any (120 matches)", 'output');
-
-  } else if (cmd.startsWith('ping ')) {
-
-    addCliHistory("Type escape sequence to abort.\nSending 5, 100-byte ICMP Echos, timeout is 2 seconds:\n!!!!!\nSuccess rate is 100 percent (5/5), round-trip min/avg/max = 1/2/4 ms", 'output');
-
-  }
-
-  // Check goal step with smart normalization
-  const scenario = state.cli.scenarios[state.cli.scenarioIndex];
-
-  const currentStep = scenario.steps[state.cli.currentLabStep];
-
-  if (currentStep) {
-
-    const exp = currentStep.cmd.toLowerCase().trim().replace(/\s+/g, ' ');
-
-    const normalizeCmd = (s) => s.toLowerCase().trim()
-      .replace(/\s*\/\/\s*.*$/, '')
-      .replace(/\s+/g, ' ')
-      .replace(/^conf\s+t\b/, 'configure terminal')
-      .replace(/^interface\s+range\s+([a-z0-9\/]+)\s*-\s*([0-9]+)/, 'interface range $1-$2')
-      .replace(/^int\s+range\s+([a-z0-9\/]+)\s*-\s*([0-9]+)/, 'interface range $1-$2')
-      .replace(/^int\s+range\b/, 'interface range')
-      .replace(/^int\s+/, 'interface ')
-      .replace(/^sh\s+/, 'show ')
-      .replace(/\bno\s+shut\b/, 'no shutdown')
-      .replace(/^en\b/, 'enable')
-      .replace(/^sw\s+/, 'switchport ')
-      .replace(/switchport\s+mode\s+acc\b/, 'switchport mode access')
-      .replace(/switchport\s+acc\s+vlan\b/, 'switchport access vlan')
-      .replace(/switchport\s+voice\s+vlan\b/, 'switchport voice vlan')
-      .replace(/^copy\s+run\s+start\b/, 'copy running-config startup-config')
-      .replace(/^copy\s+running-config\s+startup-config\b/, 'copy running-config startup-config')
-      .replace(/^write\s+memory\b/, 'copy running-config startup-config')
-      .replace(/^write\b/, 'copy running-config startup-config')
-      .replace(/^wr\b/, 'copy running-config startup-config')
-      .replace(/interface\s+range\s+([a-z0-9\/]+)\s*-\s*([0-9]+)/, 'interface range $1-$2')
-      .replace(/^exit\b/, 'exit_or_end')
-      .replace(/^end\b/, 'exit_or_end');
-
-    const normInput = normalizeCmd(cmd);
-    const normExp = normalizeCmd(exp);
-
-    const isMatch = (cmd === exp) || (normInput === normExp);
-
-    if (isMatch) {
-
-      SoundEffects.playCorrect();
-
-      addCliHistory(`[Bajarildi ✅] ${currentStep.tip}`, 'success');
-
-      state.cli.currentLabStep++;
-
+    const steps = getCliDeviceSteps(lab, devId);
+    const curStep = steps[ds.stepIndex];
+    if (curStep && (cmd === 'y' || cmd === 'yes') && curStep.cmd.toLowerCase() === 'y') {
+      if (typeof SoundEffects !== 'undefined') SoundEffects.playCorrect();
+      addCliHistory(`[Bajarildi ✅] ${curStep.tip}`, 'success');
+      ds.stepIndex++;
+      state.cli.currentLabStep = ds.stepIndex;
+      state.cli.hintVisible = false;
+      renderCliTasks();
+      renderCliTopology();
+      renderCliDeviceTabs();
       renderCliGoal();
-
     }
-
+    const histEl = document.getElementById('cliHistory');
+    if (histEl) ds.historyHtml = histEl.innerHTML;
+    const body = document.getElementById('cliBody');
+    if (body) body.scrollTop = body.scrollHeight;
+    return;
   }
+
+  // Handle PC Command Prompt mode
+  if (ds.mode === 'pc') {
+    if (cmd === 'clear' || cmd === 'cls') {
+      clearCliTerminal();
+      return;
+    } else if (cmd === '?' || cmd === 'help') {
+      addCliHistory("PC buyruqlari: ipconfig, ping <IP>, traceroute <IP>, clear", 'info');
+    } else if (cmd === 'ipconfig' || cmd === 'ipconfig /all') {
+      addCliHistory(`Ethernet0 Connection:\n   IPv4 Address. . . . . . . : ${node ? (node.ip || 'DHCP') : '10.0.10.10'}\n   Subnet Mask . . . . . . . : ${node ? (node.mask || '255.255.255.0') : '255.255.255.0'}\n   Default Gateway . . . . . : ${node ? (node.gw || '10.0.10.1') : '10.0.10.1'}`, 'output');
+    } else if (cmd.startsWith('ping ') || cmd.startsWith('traceroute ') || cmd.startsWith('tracert ')) {
+      getCliShowOutput(cmd, node, ds).forEach(line => addCliHistory(line.text, line.type));
+    } else {
+      addCliHistory(`'${cleanCmd}' is not recognized. Yordam uchun 'help' yozing.`, 'error');
+    }
+    const histEl = document.getElementById('cliHistory');
+    if (histEl) ds.historyHtml = histEl.innerHTML;
+    const body = document.getElementById('cliBody');
+    if (body) body.scrollTop = body.scrollHeight;
+    return;
+  }
+
+  // Support "do <show|ping|write>" inside configuration modes
+  if (cmd.startsWith('do ') && state.cli.mode.startsWith('config')) {
+    const sub = cmd.slice(3).trim();
+    const out = getCliShowOutput(sub, node, ds);
+    if (out.length) {
+      out.forEach(line => addCliHistory(line.text, line.type));
+    } else {
+      addCliHistory(`% Executed: ${sub}`, 'output');
+    }
+  } else if (cmd === 'clear' || cmd === 'cls') {
+    clearCliTerminal();
+    return;
+  } else if (cmd === '?' || cmd === 'help') {
+    addCliHistory("Buyruqlar: enable, configure terminal, interface [range], vlan, lldp, router ospf, ip route, switchport, channel-group, line vty, show, ping, traceroute, copy run start, exit, end, clear. [Tab: Avto-to'ldirish]", 'info');
+  } else if (cmd === 'enable' || cmd === 'en') {
+    state.cli.mode = 'priv';
+    updateCliPrompt();
+  } else if (cmd === 'disable') {
+    state.cli.mode = 'user';
+    updateCliPrompt();
+  } else if (cmd === 'configure terminal' || cmd === 'conf t') {
+    if (state.cli.mode === 'priv' || state.cli.mode.startsWith('config')) {
+      state.cli.mode = 'config';
+      updateCliPrompt();
+      addCliHistory("Enter configuration commands, one per line.  End with CNTL/Z.", 'output');
+    } else {
+      addCliHistory("% Avval 'enable' buyrug'ini kiriting.", 'error');
+    }
+  } else if (cmd.startsWith('interface ') || cmd.startsWith('int ')) {
+    if (state.cli.mode.startsWith('config')) {
+      state.cli.mode = cmd.includes('range') ? 'config-if-range' : 'config-if';
+      updateCliPrompt();
+    } else {
+      addCliHistory("% Avval 'configure terminal' rejimiga kiring.", 'error');
+    }
+  } else if (cmd.startsWith('vlan ') && !cmd.startsWith('vlan dot1q')) {
+    if (state.cli.mode.startsWith('config')) {
+      state.cli.mode = 'config-vlan';
+      updateCliPrompt();
+    }
+  } else if (cmd.startsWith('router ')) {
+    if (state.cli.mode.startsWith('config')) {
+      state.cli.mode = 'config-router';
+      updateCliPrompt();
+    }
+  } else if (cmd.startsWith('ip access-list ')) {
+    if (state.cli.mode.startsWith('config')) {
+      state.cli.mode = 'config-ext-nacl';
+      updateCliPrompt();
+    }
+  } else if (cmd.startsWith('line ')) {
+    if (state.cli.mode.startsWith('config')) {
+      state.cli.mode = 'config-line';
+      updateCliPrompt();
+    }
+  } else if (cmd === 'exit') {
+    if (state.cli.mode.startsWith('config-')) state.cli.mode = 'config';
+    else if (state.cli.mode === 'config') state.cli.mode = 'priv';
+    else if (state.cli.mode === 'priv') state.cli.mode = 'user';
+    updateCliPrompt();
+  } else if (cmd === 'end') {
+    state.cli.mode = 'priv';
+    updateCliPrompt();
+  } else if (cmd === 'clear ip ospf process') {
+    const steps = getCliDeviceSteps(lab, devId);
+    const nextStepAfter = steps[ds.stepIndex + 1];
+    if (nextStepAfter && nextStepAfter.cmd.toLowerCase() === 'y') {
+      ds.waitingOspfConfirm = true;
+      updateCliPrompt();
+    } else {
+      addCliHistory("%OSPF: OSPF process restarted cleanly.", 'output');
+    }
+  } else {
+    const showOut = getCliShowOutput(cmd, node, ds);
+    if (showOut.length) {
+      showOut.forEach(line => addCliHistory(line.text, line.type));
+    } else if (state.cli.mode.startsWith('config')) {
+      ds.runningConfig.push(cleanCmd);
+    }
+  }
+
+  ds.mode = state.cli.mode;
+
+  // Step verification against active device's step list
+  const steps = getCliDeviceSteps(lab, devId);
+  const currentStep = steps[ds.stepIndex];
+  if (currentStep) {
+    const exp = currentStep.cmd.toLowerCase().trim().replace(/\s+/g, ' ');
+    const normInput = normalizeCliCmd(cmd);
+    const normExp = normalizeCliCmd(exp);
+
+    if (cmd === exp || normInput === normExp) {
+      if (typeof SoundEffects !== 'undefined') SoundEffects.playCorrect();
+      addCliHistory(`[Bajarildi ✅] ${currentStep.tip}`, 'success');
+      ds.stepIndex++;
+      state.cli.currentLabStep = ds.stepIndex;
+      state.cli.hintVisible = false;
+      renderCliTasks();
+      renderCliTopology();
+      renderCliDeviceTabs();
+      renderCliGoal();
+    }
+  }
+
+  const histEl = document.getElementById('cliHistory');
+  if (histEl) ds.historyHtml = histEl.innerHTML;
 
   const body = document.getElementById('cliBody');
-
   if (body) body.scrollTop = body.scrollHeight;
-
 }
 
 function addCliHistory(text, type) {
-
   const hist = document.getElementById('cliHistory');
-
   if (!hist) return;
-
   const line = document.createElement('div');
-
   line.className = `terminal-line ${type}`;
-
   line.textContent = text;
-
   hist.appendChild(line);
-
 }
 
 // BOOKMARKS VIEW
