@@ -4,13 +4,16 @@
   X-Content-Type-Options: nosniff
 
 /data.js
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  Cache-Control: public, max-age=3600, must-revalidate
 
 /app.js
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  Cache-Control: public, max-age=3600, must-revalidate
 
 /style.css
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  Cache-Control: public, max-age=3600, must-revalidate
 
 /images/*
+  Cache-Control: public, max-age=2592000, immutable
+
+/sim/images/*
   Cache-Control: public, max-age=2592000, immutable

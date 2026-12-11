@@ -19,7 +19,7 @@
 
   <title>CCNA Professional Quiz & Practical Labs</title>
 
-  <link rel="stylesheet" href="style.css?v=6.38">
+  <link rel="stylesheet" href="style.css?v=6.39">
 
   <script>
 
@@ -2512,81 +2512,10 @@
 
     </section>
 
-    <!-- SECTION 5: CLI SIMULATOR (Packet Tracer Interactive Multi-Device) -->
+    <!-- SECTION 5: CLI SIMULATOR (36 Labs Real Cisco IOS Exam Simulator) -->
     <section id="cliSection" class="tab-content">
-      <div class="cli-top-bar">
-        <div>
-          <h2>💻 Virtual Cisco IOS CLI Simulyatori</h2>
-          <p style="color:var(--text-muted); font-size:0.92rem;">
-            Tepada savol, pastida interaktiv topologiya: Router yoki Switch ustiga bosing va CLI buyruqlarini kiriting!
-          </p>
-        </div>
-        <div class="cli-select-wrap">
-          <label for="cliScenarioSelect" style="font-size:0.85rem; font-weight:600; color:var(--text-muted);">Laboratoriya:</label>
-          <select id="cliScenarioSelect" class="form-control" style="width:auto; max-width:100%; padding:6px 12px;" onchange="switchCliScenario()">
-            <option value="0">Lab 1: Voice VLAN, Access Port, LLDP & CDP</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- 1. TOP QUESTION / TASKS CARD -->
-      <div id="cliTaskCard" class="cli-task-card"></div>
-
-      <!-- 2. INTERACTIVE PACKET TRACER TOPOLOGY CARD -->
-      <div id="cliTopologyCard" class="cli-topo-card">
-        <div class="cli-topo-head">
-          <div class="cli-topo-title">
-            <span>🗺️ Interaktiv Topologiya</span>
-            <span class="cli-topo-sub">(Router / Switch ustiga bosib CLI ga kiring)</span>
-          </div>
-          <div class="cli-topo-actions">
-            <button type="button" class="btn-secondary cli-mini-btn" onclick="openCliOriginalTopology()" title="Asl 9tut rasmni kattalashtirib ko'rish">🖼️ Asl Rasmni Ko'rish</button>
-            <button type="button" class="btn-secondary cli-mini-btn" onclick="resetCliSimulator()" title="Labni boshidan boshlash">🔄 Qayta Boshlash</button>
-          </div>
-        </div>
-
-        <div id="cliTopologyCanvas" class="cli-topo-canvas">
-          <svg id="cliTopologySvg" class="cli-topo-svg" viewBox="0 0 860 310" role="img" aria-label="Interactive Lab Topology"></svg>
-        </div>
-
-        <div id="cliTopoNotice" class="cli-topo-notice hidden"></div>
-
-        <div class="cli-topo-legend">
-          <span class="cli-legend-item"><span class="cli-dot-legend active"></span> Faol CLI</span>
-          <span class="cli-legend-item"><span class="cli-dot-legend open"></span> Sozlanadigan qurilma</span>
-          <span class="cli-legend-item"><span class="cli-dot-legend done"></span> Bajarilgan</span>
-          <span class="cli-legend-item"><span class="cli-dot-legend locked"></span> Oldindan sozlangan (Kirish yopiq)</span>
-        </div>
-      </div>
-
-      <!-- 3. MULTI-DEVICE TABS + STEP PROGRESS + CISCO TERMINAL -->
-      <div id="cliDeviceTabs" class="cli-device-tabs"></div>
-
-      <div id="cliGoalCard" class="cli-goal-card"></div>
-
-      <div class="terminal-card">
-        <div class="terminal-header">
-          <div class="terminal-dots">
-            <div class="dot dot-red"></div>
-            <div class="dot dot-yellow"></div>
-            <div class="dot dot-green"></div>
-          </div>
-          <div id="cliTerminalTitle" class="terminal-title">Cisco IOS Terminal (SW-1)</div>
-          <div class="cli-terminal-tools">
-            <span class="cli-terminal-shortcuts">Tab: avto | ?: yordam | ↑↓: tarix</span>
-            <button type="button" class="cli-clear-btn" onclick="clearCliTerminal()">Tozalash</button>
-          </div>
-        </div>
-        <div id="cliBody" class="terminal-body" onclick="focusCliInput()">
-          <div id="cliHistory" class="terminal-history">
-            <div class="terminal-line info">Cisco IOS Software (SW-1).</div>
-            <div class="terminal-line info">Interactive Multi-Device CLI Simulator ishga tushirildi.</div>
-          </div>
-          <div class="terminal-input-row">
-            <span id="cliPrompt" class="terminal-prompt">SW-1&gt;</span>
-            <input type="text" id="cliInput" class="terminal-input" placeholder="buyruqni kiriting (masalan: enable)..." autocomplete="off" spellcheck="false">
-          </div>
-        </div>
+      <div id="cliSimWrap" class="cli-sim-wrap">
+        <iframe id="cliSimFrame" class="cli-sim-iframe" src="sim/index.html?v=6.39" title="CCNA 200-301 Real Cisco IOS Lab Simulator" allow="fullscreen"></iframe>
       </div>
     </section>
 
@@ -2778,11 +2707,9 @@
 
   <!-- Load Data and Main Script -->
 
-  <script src="data.js?v=6.38"></script>
+  <script src="data.js?v=6.39"></script>
 
-  <script src="cli-labs.js?v=6.38"></script>
-
-  <script src="app.js?v=6.38"></script>
+  <script src="app.js?v=6.39"></script>
 
 
   <!-- ========================================== -->

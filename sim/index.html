@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CCNA 200-301 Lab Exam Simulator — 36 Labs (v1.1 + Classic)</title>
+  <link rel="stylesheet" href="styles.css?v=6.39" />
+</head>
+<body>
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <button id="btnToggleSidebar" class="icon-btn sidebar-toggle-btn" title="Lablar ro'yxatini yig'ish / ochish">☰</button>
+      <div class="brand-badge">CCNA</div>
+      <div>
+        <div class="brand-title">CCNA 200-301 Lab Exam Simulator</div>
+        <div class="brand-sub">36 ta faol lab (22 ta v1.1 + 14 ta Klassik) · Real Cisco IOS CLI</div>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="mode-switch" role="group" aria-label="Mode">
+        <button id="btnModePractice" class="mode-btn active" title="Maslahatlar va Cheat-Sheet ochiq">O‘rganish (Practice)</button>
+        <button id="btnModeExam" class="mode-btn" title="Haqiqiy imtihon: maslahatsiz, taymer bilan">Imtihon (Exam)</button>
+      </div>
+
+      <div class="timer-box">
+        <span class="timer-icon">⏱</span>
+        <span id="timerDisplay">15:00</span>
+        <button id="btnTimerToggle" class="icon-btn" title="Taymerni boshlash / to‘xtatish">▶</button>
+      </div>
+
+      <div class="progress-pill">
+        <span id="progressText">0 / 36 Topshirildi</span>
+      </div>
+
+      <button id="btnToggleFullscreen" class="icon-btn fs-btn" title="To'liq ekran">⛶</button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="workspace">
+    <!-- SIDEBAR: 36 LABS -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <span>LABLAR RO‘YXATI (36)</span>
+        <button id="btnClearProgress" class="text-btn" title="Barcha natijalarni tozalash">Tozalash</button>
+      </div>
+      <div class="sidebar-filters">
+        <div class="filter-pills">
+          <button class="filter-pill active" data-filter="all">Barchasi (36)</button>
+          <button class="filter-pill" data-filter="v1.1">★ v1.1 (22)</button>
+          <button class="filter-pill" data-filter="classic">Klassik (14)</button>
+        </div>
+        <input id="labSearchInput" type="text" class="lab-search" placeholder="Lab qidirish (OSPF, LACP, NAT...)" />
+      </div>
+      <div id="labList" class="lab-list"></div>
+    </aside>
+
+    <!-- CENTER: TOPOLOGY + TASKS / CHEAT-SHEET -->
+    <section class="left-pane">
+      <div class="lab-header">
+        <div>
+          <span id="labCategory" class="badge-cat"></span>
+          <span id="labDifficulty" class="badge-diff"></span>
+          <h1 id="labTitle" class="lab-title"></h1>
+        </div>
+      </div>
+
+      <!-- TABS: TASKS vs CHEAT-SHEET (TOP) -->
+      <div class="pane-tabs">
+        <button class="pane-tab active" data-tab="tasks" id="tabBtnTasks">Topshiriqlar</button>
+        <button class="pane-tab" data-tab="cheatsheet" id="tabCheatSheet">Cheat-Sheet &amp; Yechim</button>
+      </div>
+
+      <div id="tabPanelTasks" class="tab-panel active">
+        <div class="scenario-box">
+          <div class="scenario-en" id="scenarioEn"></div>
+          <div class="scenario-uz" id="scenarioUz"></div>
+        </div>
+        <div id="gradeBanner" class="grade-banner hidden"></div>
+        <ul id="taskList" class="task-list"></ul>
+      </div>
+
+      <div id="tabPanelCheatsheet" class="tab-panel">
+        <div id="cheatLocked" class="cheat-locked hidden">
+          <div class="lock-icon">🔒</div>
+          <p><strong>Imtihon (Exam) rejimida</strong> Cheat-Sheet va tayyor yechim yopiq!</p>
+          <p>O‘rganish uchun yuqoridan <em>O‘rganish (Practice)</em> rejimiga o‘ting.</p>
+        </div>
+        <div id="cheatContent">
+          <div class="traps-box">
+            <h3>⚠️ Imtihon tuzoqlari (Yodda tuting!)</h3>
+            <ul id="trapsList"></ul>
+          </div>
+          <div class="solution-box">
+            <div class="solution-header">
+              <h3>📋 To‘liq Cisco IOS Yechimi</h3>
+              <button id="btnCopySolution" class="small-btn">Nusxalash</button>
+            </div>
+            <pre id="solutionCode" class="solution-code"></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- STACKED TOPOLOGY BELOW TASKS: 1) INTERACTIVE SVG TOPOLOGY, 2) 9TUT ORIGINAL IMAGE -->
+      <div class="dual-topo-grid">
+        <!-- 1. INTERACTIVE SVG TOPOLOGY -->
+        <div class="topology-card">
+          <div class="card-label">
+            <span>INTERAKTIV TOPOLOGIYA (CLI ochish uchun qurilmani bosing)</span>
+            <button id="btnZoomTopo" class="topo-mini-btn" title="Katta oynada ochish">🔍 Kattalashtirish</button>
+          </div>
+          <svg id="topologySvg" viewBox="0 0 680 320" class="topology-svg"></svg>
+        </div>
+
+        <!-- 2. 9TUT ORIGINAL IMAGE -->
+        <div class="topology-card ref-card" id="refDropZone">
+          <div class="card-label">
+            <span>📷 9TUT ASL RASMI</span>
+            <div class="topo-actions">
+              <label class="topo-mini-btn" title="Rasm faylini tanlash">
+                + Yuklash
+                <input id="inputLabImg" type="file" accept="image/*" hidden />
+              </label>
+              <button id="btnZoomRefImg" class="topo-mini-btn hidden" title="Rasmni katta ko‘rish">🔍 Kattalashtirish</button>
+              <button id="btnRemoveCustomImg" class="topo-mini-btn danger-mini hidden" title="Rasmni o‘chirish">✖</button>
+            </div>
+          </div>
+          <div id="refImgEmpty" class="ref-drop-empty">
+            <div class="drop-icon">📋</div>
+            <div>9tut rasmini <strong>Ctrl+V</strong> bilan joylang</div>
+            <div class="drop-sub">yoki <strong>+ Yuklash</strong> / rasmni shu yerga tashlang</div>
+          </div>
+          <div id="refImgFilled" class="ref-card-img-wrap hidden">
+            <img id="refImgElement" alt="9tut asl topologiya rasmi" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: CISCO IOS TERMINAL -->
+    <section class="right-pane">
+      <div class="console-header">
+        <div id="deviceTabs" class="device-tabs"></div>
+        <div class="console-meta">
+          <span class="kbd-tip"><kbd>Tab</kbd> to‘ldirish</span>
+          <span class="kbd-tip"><kbd>?</kbd> yordam</span>
+          <span class="kbd-tip"><kbd>Ctrl+Z</kbd> chiqish</span>
+        </div>
+      </div>
+
+      <div id="terminalOutput" class="terminal-output" tabindex="0"></div>
+
+      <div class="terminal-input-row">
+        <span id="cliPrompt" class="cli-prompt">SW1&gt;</span>
+        <input id="cliInput" type="text" class="cli-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Cisco IOS buyrug'ini kiriting..." />
+      </div>
+
+      <div id="quickCmdBar" class="quick-cmd-bar">
+        <span class="quick-label">Tezkor tekshirish:</span>
+        <button class="quick-btn" data-cmd="show running-config">show run</button>
+        <button class="quick-btn" data-cmd="show vlan brief">show vlan br</button>
+        <button class="quick-btn" data-cmd="show interfaces trunk">show int trunk</button>
+        <button class="quick-btn" data-cmd="show ip interface brief">show ip int br</button>
+        <button class="quick-btn" data-cmd="show ip route">show ip route</button>
+        <button class="quick-btn" data-cmd="show etherchannel summary">show eth sum</button>
+        <button class="quick-btn" data-cmd="copy running-config startup-config">copy run start</button>
+      </div>
+
+      <div class="action-bar">
+        <button id="btnGrade" class="btn-primary">✔ Tekshirish (Grade Lab)</button>
+        <button id="btnReset" class="btn-secondary">↺ Qayta boshlash</button>
+        <button id="btnNextLab" class="btn-secondary">Keyingi Lab →</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- FULL-SCREEN TOPOLOGY ZOOM MODAL -->
+  <div id="topoModal" class="topo-modal hidden" role="dialog" aria-modal="true">
+    <div class="topo-modal-card">
+      <div class="topo-modal-header">
+        <span id="topoModalTitle">Topologiya</span>
+        <button id="btnCloseTopoModal" class="small-btn">✖ Yopish (Esc)</button>
+      </div>
+      <div id="topoModalBody" class="topo-modal-body"></div>
+    </div>
+  </div>
+
+  <script src="ios-engine.js?v=6.39"></script>
+  <script src="labs-data.js?v=6.39"></script>
+  <script src="labs-v11-data.js?v=6.39"></script>
+  <script src="app.js?v=6.39"></script>
+</body>
+</html>
