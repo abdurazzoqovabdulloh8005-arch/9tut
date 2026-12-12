@@ -7235,13 +7235,13 @@
     "question": "Drag and drop the facts about wireless architectures from the left onto the types of access point on the right. Not all options are used.",
     "options": {},
     "answer": [
-      "acccessible for management via Tenet SSH, or a Web GUI",
+      "accessible for management via Telnet, SSH, or a Web GUI",
       "requires a management IP address",
       "configured and managed by a WLC",
       "supports different operational modes"
     ],
     "explanation": "An autonomous AP is a self-contained device with both wired and wireless hardware so that it can bridge to the wired VLAN infrastructure wireless clients that belong to SSIDs. Each autonomous AP must be configured with a management IP address so that it can be remotely accessed using Telnet, SSH, or a web interface. Each AP must be individually managed and maintained unless you use a management platform such as Cisco DNA Center.",
-    "explanation_uz": "<b>Javob: To'g'ri moslashtirish:</b><br>• <b>acccessible for management via Tenet SSH, or a Web GUI</b> ➔ Autonomous Access Point<br>• <b>requires a management IP address</b> ➔ Autonomous Access Point<br>• <b>configured and managed by a WLC</b> ➔ Lightweight Access Point<br>• <b>supports different operational modes</b> ➔ Lightweight Access Point<br><br>🔑 <b>Ilgak:</b> CCNA imtihonida ushbu tushunchalar o'rtasidagi asosiy bog'liqlikni eslab qoling.",
+    "explanation_uz": "<b>Javob: To'g'ri moslashtirish:</b><br>• <b>accessible for management via Telnet, SSH, or a Web GUI</b> ➔ Autonomous Access Point<br>• <b>requires a management IP address</b> ➔ Autonomous Access Point<br>• <b>configured and managed by a WLC</b> ➔ Lightweight Access Point<br>• <b>supports different operational modes</b> ➔ Lightweight Access Point<br><br>🔑 <b>Ilgak:</b> CCNA imtihonida ushbu tushunchalar o'rtasidagi asosiy bog'liqlikni eslab qoling.",
     "source": "Part 10.docx",
     "images": [
       "images/part_10_image9.jpeg"
@@ -7250,7 +7250,7 @@
     "isDragDrop": true,
     "pairs": [
       {
-        "term": "acccessible for management via Tenet SSH, or a Web GUI",
+        "term": "accessible for management via Telnet, SSH, or a Web GUI",
         "def": "Autonomous Access Point"
       },
       {
@@ -7267,14 +7267,13 @@
       }
     ],
     "shuffledTerms": [
-      "acccessible for management via Tenet SSH, or a Web GUI",
+      "accessible for management via Telnet, SSH, or a Web GUI",
       "configured and managed by a WLC",
       "requires a management IP address",
       "supports different operational modes"
     ],
     "id": 340,
     "distractors": [
-      "accessible for management via Telnet, SSH, or a Web GUI",
       "supports automatic deployment"
     ]
   },
@@ -14280,10 +14279,10 @@
       "It records the amount of time for which a user accesses the network on a remote server",
       "It uses TACACS+ to log the configuration commands entered by a network administrator",
       "It enables the device to allow user- or group-based access",
-      "It restricts the CLI commands that a user is able to perform"
+      "It restricts the CLI commands that a user can perform"
     ],
     "explanation": "To use RADIUS server to allow a reverse Telnet session we have to use such command “aaa authentication login reverse-access group radius”. Therefore the option “It leverages a RADIUS server to grant user access to a reverse Telnet session” should belong to Authentication, not Authorization.\nNote: Reverse telnet allows you to telnet to a device then from that device connect to the console of another device.",
-    "explanation_uz": "<b>Javob: To'g'ri moslashtirish:</b><br>• <b>It records the amount of time for which a user accesses the network on a remote server</b> ➔ Accounting<br>• <b>It uses TACACS+ to log the configuration commands entered by a network administrator</b> ➔ Accounting<br>• <b>It enables the device to allow user- or group-based access</b> ➔ Authorization<br>• <b>It restricts the CLI commands that a user is able to perform</b> ➔ Authorization<br><br>🔑 <b>Ilgak:</b> CCNA imtihonida ushbu tushunchalar o'rtasidagi asosiy bog'liqlikni eslab qoling.",
+    "explanation_uz": "<b>Javob: To'g'ri moslashtirish:</b><br>• <b>It records the amount of time for which a user accesses the network on a remote server</b> ➔ Accounting<br>• <b>It uses TACACS+ to log the configuration commands entered by a network administrator</b> ➔ Accounting<br>• <b>It enables the device to allow user- or group-based access</b> ➔ Authorization<br>• <b>It restricts the CLI commands that a user can perform</b> ➔ Authorization<br><br>🔑 <b>Ilgak:</b> CCNA imtihonida ushbu tushunchalar o'rtasidagi asosiy bog'liqlikni eslab qoling.",
     "source": "Part 13.docx",
     "images": [
       "images/part_13_image9.jpeg"
@@ -14304,12 +14303,12 @@
         "def": "Authorization"
       },
       {
-        "term": "It restricts the CLI commands that a user is able to perform",
+        "term": "It restricts the CLI commands that a user can perform",
         "def": "Authorization"
       }
     ],
     "shuffledTerms": [
-      "It restricts the CLI commands that a user is able to perform",
+      "It restricts the CLI commands that a user can perform",
       "It enables the device to allow user- or group-based access",
       "It uses TACACS+ to log the configuration commands entered by a network administrator",
       "It records the amount of time for which a user accesses the network on a remote server"
@@ -14317,7 +14316,6 @@
     "id": 643,
     "distractors": [
       "It leverages a RADIUS server to grant user access to a reverse Telnet session",
-      "It restricts the CLI commands that a user can perform",
       "It verifies the user before granting access to the device"
     ]
   },
