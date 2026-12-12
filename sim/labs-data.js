@@ -709,7 +709,7 @@
         },
         {
           id: 't3',
-          text: '3. Configure R1 as an NTP master clock (stratum 1) and R2 as an NTP client pointing to 10.1.2.1.',
+          text: '3. Configure R1 as an NTP server (stratum 1) and R2 as an NTP client pointing to 10.1.2.1.',
           hintUz: 'R1: ntp master 1; R2: ntp server 10.1.2.1',
           check: d => Boolean(d.R1.ntp.master) && d.R2.ntp.servers.includes('10.1.2.1')
         },
