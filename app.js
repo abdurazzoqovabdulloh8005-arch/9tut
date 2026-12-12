@@ -6231,11 +6231,7 @@ function renderCurrentQuestion() {
 
   listEl.innerHTML = '';
 
-  if (q.isDragDrop) {
-    renderInQuizDragDrop(q, idx, isChecked, isReview);
-  } else {
-
-  const isUserCorrect = arraysEqual(userAns.slice().sort(), q.answer.slice().sort());
+  const isUserCorrect = isQuestionCorrect(q, state.userAnswers[idx]);
 
   // Review Mode Banner updates
 
@@ -6247,10 +6243,6 @@ function renderCurrentQuestion() {
 
       reviewBanner.style.display = 'flex';
 
-      const uStr = userAns.length > 0 ? userAns.join(', ') : "Javob berilmagan";
-
-      const aStr = q.answer.join(', ');
-
       if (isUserCorrect) {
 
         reviewBanner.className = 'review-mode-banner is-correct';
@@ -6261,7 +6253,17 @@ function renderCurrentQuestion() {
 
         document.getElementById('reviewStatusTitle').style.color = '#10b981';
 
-        document.getElementById('reviewStatusSubtitle').textContent = `Sizning javobingiz: [${uStr}]`;
+        if (q.isDragDrop) {
+
+          document.getElementById('reviewStatusSubtitle').textContent = "Barcha juftliklar to'g'ri moslashtirilgan";
+
+        } else {
+
+          const uStr = Array.isArray(userAns) && userAns.length > 0 ? userAns.join(', ') : "Javob berilmagan";
+
+          document.getElementById('reviewStatusSubtitle').textContent = `Sizning javobingiz: [${uStr}]`;
+
+        }
 
       } else {
 
@@ -6273,7 +6275,19 @@ function renderCurrentQuestion() {
 
         document.getElementById('reviewStatusTitle').style.color = '#ef4444';
 
-        document.getElementById('reviewStatusSubtitle').textContent = `Sizning javobingiz: [${uStr}] | To'g'ri javob: [${aStr}]`;
+        if (q.isDragDrop) {
+
+          document.getElementById('reviewStatusSubtitle').textContent = "Ba'zi juftliklar xato yoki to'liq emas — pastda to'g'ri javoblar ko'rsatilgan";
+
+        } else {
+
+          const uStr = Array.isArray(userAns) && userAns.length > 0 ? userAns.join(', ') : "Javob berilmagan";
+
+          const aStr = Array.isArray(q.answer) ? q.answer.join(', ') : '';
+
+          document.getElementById('reviewStatusSubtitle').textContent = `Sizning javobingiz: [${uStr}] | To'g'ri javob: [${aStr}]`;
+
+        }
 
       }
 
@@ -6292,6 +6306,10 @@ function renderCurrentQuestion() {
     }
 
   }
+
+  if (q.isDragDrop) {
+    renderInQuizDragDrop(q, idx, isChecked, isReview);
+  } else {
 
   const optKeys = Object.keys(q.options).sort();
 
@@ -6391,7 +6409,9 @@ function renderCurrentQuestion() {
     const headerHtml = isReview 
       ? (isUserCorrect 
           ? `<div style="color:#10b981; font-weight:800; margin-bottom:8px;">✅ Javobingiz to'g'ri!</div>` 
-          : `<div style="color:#ef4444; font-weight:800; margin-bottom:8px;">❌ Javobingiz xato! (Siz tanlagan: [${uStr}])</div>`)
+          : (q.isDragDrop
+              ? `<div style="color:#ef4444; font-weight:800; margin-bottom:8px;">❌ Javobingiz xato!</div>`
+              : `<div style="color:#ef4444; font-weight:800; margin-bottom:8px;">❌ Javobingiz xato! (Siz tanlagan: [${uStr}])</div>`))
       : '';
 
     const gTranslateUrl = cleanExp ? ("https://translate.google.com/?sl=en&tl=uz&text=" + encodeURIComponent(cleanExp) + "&op=translate") : "";
@@ -6812,17 +6832,13 @@ function toggleReviewFilter() {
 
   if (state.reviewOnlyWrong) {
 
-    const uAns = state.userAnswers[state.currentIndex] || [];
-
-    const isCorrect = arraysEqual(uAns.slice().sort(), state.quizQuestions[state.currentIndex].answer.slice().sort());
+    const isCorrect = isQuestionCorrect(state.quizQuestions[state.currentIndex], state.userAnswers[state.currentIndex]);
 
     if (isCorrect) {
 
       const nextWrong = state.quizQuestions.findIndex((q, idx) => {
 
-        const a = state.userAnswers[idx] || [];
-
-        return !arraysEqual(a.slice().sort(), q.answer.slice().sort());
+        return !isQuestionCorrect(q, state.userAnswers[idx]);
 
       });
 
@@ -6844,9 +6860,7 @@ function retryWrongQuestionsOnly() {
 
   const wrongQuestions = state.quizQuestions.filter((q, idx) => {
 
-    const uAns = state.userAnswers[idx] || [];
-
-    return !arraysEqual(uAns.slice().sort(), q.answer.slice().sort());
+    return !isQuestionCorrect(q, state.userAnswers[idx]);
 
   });
 
@@ -6864,6 +6878,18 @@ function retryWrongQuestionsOnly() {
 
   }
 
+  clearInterval(state.timerInterval);
+
+  state.mode = 'practice';
+
+  const modeLabel = document.getElementById('activeModeLabel');
+
+  if (modeLabel) modeLabel.textContent = '📝 Mashq Rejimi';
+
+  const timerDisplay = document.getElementById('examTimer');
+
+  if (timerDisplay) timerDisplay.style.display = 'none';
+
   state.quizQuestions = prepareQuizQuestions(wrongQuestions);
 
   state.currentIndex = 0;
@@ -6875,6 +6901,8 @@ function retryWrongQuestionsOnly() {
   state.flaggedQuestions = {};
 
   state.masteryRecorded = {};
+
+  state.activeInQuizTerm = null;
 
   state.isQuizFinished = false;
 
@@ -6888,11 +6916,25 @@ function retryWrongQuestionsOnly() {
 
   document.getElementById('questionCard').style.display = 'block';
 
-  document.getElementById('activePartTitle').textContent = `🔄 Xatolar ustida ishlash (${wrongQuestions.length} ta savol)`;
+  state.activePartTitle = `🔄 Xatolar ustida ishlash (${wrongQuestions.length} ta savol)`;
+
+  const titleEl = document.getElementById('activePartTitle');
+
+  if (titleEl) titleEl.textContent = state.activePartTitle;
 
   renderPalette();
 
   renderCurrentQuestion();
+
+  scrollToQuestionTop();
+
+  try {
+
+    sessionStorage.setItem('ccna_is_inside_active_quiz', '1');
+
+    saveQuizProgress();
+
+  } catch (e) {}
 
   SoundEffects.playClick();
 
@@ -7189,13 +7231,15 @@ function submitFinalExam() {
   } catch(e) {}
   try { updateHeroDashboard(); } catch(e) {}
 
+  const reviewableWrongCount = wrongCount + unansCount;
+
   const wrongBadge = document.getElementById('wrongCountBadge');
 
-  if (wrongBadge) wrongBadge.textContent = wrongCount;
+  if (wrongBadge) wrongBadge.textContent = reviewableWrongCount;
 
   const retryBtn = document.getElementById('btnRetryWrong');
 
-  if (retryBtn) retryBtn.style.display = wrongCount > 0 ? 'inline-flex' : 'none';
+  if (retryBtn) retryBtn.style.display = reviewableWrongCount > 0 ? 'inline-flex' : 'none';
 
   renderPalette();
 
