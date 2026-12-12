@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CCNA 200-301 Lab Exam Simulator — 36 Labs (v1.1 + Classic)</title>
-  <link rel="stylesheet" href="styles.css?v=6.39" />
+  <link rel="stylesheet" href="styles.css?v=6.42" />
 </head>
 <body>
   <!-- TOP BAR -->
@@ -150,11 +150,12 @@
         </div>
       </div>
 
-      <div id="terminalOutput" class="terminal-output" tabindex="0"></div>
-
-      <div class="terminal-input-row">
-        <span id="cliPrompt" class="cli-prompt">SW1&gt;</span>
-        <input id="cliInput" type="text" class="cli-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Cisco IOS buyrug'ini kiriting..." />
+      <div id="terminalOutput" class="terminal-output" tabindex="0">
+        <div id="termLog" class="term-log"></div>
+        <div class="terminal-inline-row">
+          <span id="cliPrompt" class="cli-prompt">SW1&gt;</span>
+          <input id="cliInput" type="text" class="cli-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+        </div>
       </div>
 
       <div id="quickCmdBar" class="quick-cmd-bar">
@@ -187,9 +188,9 @@
     </div>
   </div>
 
-  <script src="ios-engine.js?v=6.39"></script>
-  <script src="labs-data.js?v=6.39"></script>
-  <script src="labs-v11-data.js?v=6.39"></script>
-  <script src="app.js?v=6.39"></script>
+  <script src="ios-engine.js?v=6.42"></script>
+  <script src="labs-data.js?v=6.42"></script>
+  <script src="labs-v11-data.js?v=6.42"></script>
+  <script src="app.js?v=6.42"></script>
 </body>
 </html>

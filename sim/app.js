@@ -58,6 +58,7 @@
   const elCheatContent = document.getElementById('cheatContent');
   const elDeviceTabs = document.getElementById('deviceTabs');
   const elTermOutput = document.getElementById('terminalOutput');
+  const elTermLog = document.getElementById('termLog');
   const elCliPrompt = document.getElementById('cliPrompt');
   const elCliInput = document.getElementById('cliInput');
   const elQuickBar = document.getElementById('quickCmdBar');
@@ -525,7 +526,7 @@
     const dev = devices[activeDevId];
     if (!dev) return;
     elCliPrompt.textContent = IOSEngine.getPrompt(dev);
-    elTermOutput.innerHTML = dev.outputLog.map(line => {
+    elTermLog.innerHTML = dev.outputLog.map(line => {
       if (line.startsWith('__CMD__')) return `<div class="term-line-cmd">${escapeHtml(line.slice(7))}</div>`;
       if (line.startsWith('%')) return `<div class="term-line-err">${escapeHtml(line)}</div>`;
       if (line.includes('[OK]')) return `<div class="term-line-ok">${escapeHtml(line)}</div>`;
@@ -594,7 +595,10 @@
     }
   });
 
-  elTermOutput.addEventListener('click', () => elCliInput.focus());
+  elTermOutput.addEventListener('click', () => {
+    const sel = window.getSelection ? window.getSelection().toString() : '';
+    if (!sel) elCliInput.focus();
+  });
 
   // Quick command buttons
   elQuickBar.querySelectorAll('.quick-btn').forEach(btn => {

@@ -1250,37 +1250,306 @@
     return `% Invalid input detected at '^' marker.`;
   }
 
-  // ---------------- TAB COMPLETION ----------------
-  const TAB_WORDS = {
-    user: ['enable', 'show', 'ping', 'exit'],
-    priv: ['configure terminal', 'show running-config', 'show vlan brief', 'show interfaces trunk', 'show ip interface brief', 'show ipv6 interface brief', 'show ip route', 'show ipv6 route', 'show etherchannel summary', 'show access-lists', 'show port-security', 'show ip dhcp snooping', 'show cdp neighbors', 'show lldp neighbors', 'copy running-config startup-config', 'write memory', 'ping'],
-    config: ['hostname', 'interface', 'interface range', 'vlan', 'router ospf', 'ip route', 'ipv6 unicast-routing', 'ipv6 route', 'ip access-list extended', 'ip access-list standard', 'ip dhcp snooping', 'ip dhcp snooping vlan', 'ip dhcp pool', 'ip dhcp excluded-address', 'ip nat inside source', 'ip nat pool', 'ntp server', 'ip domain-name', 'ip ssh version 2', 'username', 'crypto key generate rsa', 'cdp run', 'no cdp run', 'lldp run', 'no lldp run', 'line vty 0 4', 'end', 'exit'],
-    if: ['ip address', 'ipv6 address', 'no shutdown', 'shutdown', 'description', 'switchport mode access', 'switchport mode trunk', 'switchport access vlan', 'switchport voice vlan', 'switchport trunk encapsulation dot1q', 'switchport trunk encapsulation isl', 'switchport trunk native vlan', 'switchport trunk allowed vlan', 'channel-group', 'switchport port-security', 'switchport port-security maximum', 'switchport port-security mac-address sticky', 'switchport port-security violation restrict', 'ip dhcp snooping trust', 'ip access-group', 'ip nat inside', 'ip nat outside', 'ip ospf', 'ip helper-address', 'no cdp enable', 'cdp enable', 'no lldp transmit', 'no lldp receive', 'end', 'exit'],
-    'if-range': null,
-    vlan: ['name', 'exit', 'end'],
-    'router-ospf': ['router-id', 'network', 'passive-interface', 'default-information originate', 'exit', 'end'],
-    'ext-nacl': ['permit tcp', 'permit udp', 'permit ip any any', 'deny tcp', 'deny ip', 'exit', 'end'],
-    'std-nacl': ['permit', 'deny', 'exit', 'end'],
-    dhcp: ['network', 'default-router', 'dns-server', 'exit', 'end'],
-    line: ['login local', 'transport input ssh', 'exit', 'end']
+  // ---------------- TOKEN-BY-TOKEN TAB COMPLETION ----------------
+  const ARG = '__arg__';
+
+  function buildIfNameTree() {
+    return {
+      Ethernet: { _noSpace: true },
+      FastEthernet: { _noSpace: true },
+      GigabitEthernet: { _noSpace: true },
+      Serial: { _noSpace: true },
+      Loopback: { _noSpace: true },
+      'Port-channel': { _noSpace: true },
+      Vlan: { _noSpace: true },
+      [ARG]: null
+    };
+  }
+
+  function buildShowTree() {
+    return {
+      'running-config': null,
+      'startup-config': null,
+      vlan: { brief: null },
+      interfaces: {
+        trunk: null,
+        switchport: null,
+        status: null,
+        [ARG]: null
+      },
+      ip: {
+        interface: { brief: null },
+        route: { static: null, ospf: null, connected: null },
+        ospf: { neighbor: null, interface: null, database: null },
+        nat: { translations: null, statistics: null },
+        'access-lists': null,
+        dhcp: {
+          snooping: { binding: null },
+          binding: null,
+          pool: null
+        }
+      },
+      ipv6: {
+        interface: { brief: null },
+        route: null
+      },
+      etherchannel: { summary: null },
+      'access-lists': null,
+      'port-security': { interface: buildIfNameTree(), address: null },
+      cdp: { neighbors: { detail: null } },
+      lldp: { neighbors: { detail: null } },
+      ntp: { status: null, associations: null }
+    };
+  }
+
+  const CMD_TREES = {
+    user: {
+      enable: null,
+      show: buildShowTree(),
+      ping: { ipv6: null, [ARG]: null },
+      traceroute: { [ARG]: null },
+      exit: null
+    },
+    priv: {
+      configure: { terminal: null },
+      show: buildShowTree(),
+      copy: { 'running-config': { 'startup-config': null } },
+      write: { memory: null },
+      clear: { ip: { ospf: { process: null } } },
+      ping: { ipv6: null, [ARG]: null },
+      traceroute: { [ARG]: null },
+      disable: null,
+      exit: null
+    },
+    config: {
+      hostname: { [ARG]: null },
+      interface: Object.assign({ range: buildIfNameTree() }, buildIfNameTree()),
+      vlan: {
+        dot1q: { tag: { native: null } },
+        [ARG]: null
+      },
+      router: { ospf: { [ARG]: null } },
+      ip: {
+        route: { [ARG]: { [ARG]: { [ARG]: { [ARG]: null } } } },
+        'access-list': {
+          extended: { [ARG]: null },
+          standard: { [ARG]: null }
+        },
+        dhcp: {
+          snooping: {
+            vlan: { [ARG]: null },
+            verify: { 'mac-address': null },
+            information: { option: null }
+          },
+          pool: { [ARG]: null },
+          'excluded-address': { [ARG]: { [ARG]: null } }
+        },
+        nat: {
+          pool: { [ARG]: { [ARG]: { [ARG]: { netmask: { [ARG]: null } } } } },
+          inside: {
+            source: {
+              list: { [ARG]: { interface: Object.assign(buildIfNameTree(), { [ARG]: { overload: null } }), pool: { [ARG]: { overload: null } } } },
+              static: { [ARG]: { [ARG]: null } }
+            }
+          }
+        },
+        'domain-name': { [ARG]: null },
+        ssh: { version: { 2: null } }
+      },
+      ipv6: {
+        'unicast-routing': null,
+        route: { [ARG]: { [ARG]: { [ARG]: null } } }
+      },
+      ntp: {
+        server: { [ARG]: null },
+        master: { [ARG]: null },
+        'source-interface': buildIfNameTree()
+      },
+      username: {
+        [ARG]: {
+          privilege: { [ARG]: { 'algorithm-type': { scrypt: { secret: null } }, secret: null, password: null } },
+          'algorithm-type': { scrypt: { secret: null } },
+          secret: null,
+          password: null
+        }
+      },
+      crypto: { key: { generate: { rsa: { modulus: { 2048: null, [ARG]: null } } } } },
+      cdp: { run: null },
+      lldp: { run: null },
+      'access-list': { [ARG]: { permit: null, deny: null } },
+      line: { vty: { 0: { 4: null, [ARG]: null }, [ARG]: null } },
+      end: null,
+      exit: null
+    },
+    if: {
+      interface: Object.assign({ range: buildIfNameTree() }, buildIfNameTree()),
+      switchport: {
+        mode: { access: null, trunk: null, dynamic: { auto: null, desirable: null } },
+        access: { vlan: { [ARG]: null } },
+        voice: { vlan: { [ARG]: null } },
+        trunk: {
+          encapsulation: { dot1q: null, isl: null, negotiate: null },
+          native: { vlan: { tag: null, [ARG]: null } },
+          allowed: { vlan: { add: null, remove: null, all: null, except: null, none: null, [ARG]: null } }
+        },
+        'port-security': {
+          maximum: { [ARG]: null },
+          'mac-address': { sticky: null },
+          violation: { protect: null, restrict: null, shutdown: null }
+        },
+        nonegotiate: null
+      },
+      'channel-group': {
+        [ARG]: {
+          mode: { active: null, passive: null, on: null, desirable: null, auto: null }
+        }
+      },
+      ip: {
+        address: { [ARG]: { [ARG]: null }, dhcp: null },
+        ospf: {
+          [ARG]: { area: { [ARG]: null } },
+          priority: { [ARG]: null },
+          cost: { [ARG]: null },
+          network: { 'point-to-point': null, broadcast: null }
+        },
+        'helper-address': { [ARG]: null },
+        'access-group': { [ARG]: { in: null, out: null } },
+        nat: { inside: null, outside: null },
+        dhcp: { snooping: { trust: null, limit: { rate: { [ARG]: null } } } }
+      },
+      ipv6: { address: { [ARG]: null } },
+      lldp: { transmit: null, receive: null },
+      cdp: { enable: null },
+      shutdown: null,
+      description: { [ARG]: null },
+      end: null,
+      exit: null
+    },
+    vlan: {
+      name: { [ARG]: null },
+      vlan: { [ARG]: null },
+      interface: Object.assign({ range: buildIfNameTree() }, buildIfNameTree()),
+      end: null,
+      exit: null
+    },
+    'router-ospf': {
+      'router-id': { [ARG]: null },
+      network: { [ARG]: { [ARG]: { area: { [ARG]: null } } } },
+      'passive-interface': Object.assign({ default: null }, buildIfNameTree()),
+      'default-information': { originate: null },
+      'auto-cost': { 'reference-bandwidth': { [ARG]: null } },
+      end: null,
+      exit: null
+    },
+    'ext-nacl': {
+      permit: { tcp: { any: { any: { eq: null } }, host: null, [ARG]: null }, udp: null, ip: { any: { any: null } }, icmp: null },
+      deny: { tcp: { any: { any: { eq: null } }, host: null, [ARG]: null }, udp: null, ip: { any: { any: null } }, icmp: null },
+      remark: { [ARG]: null },
+      end: null,
+      exit: null
+    },
+    'std-nacl': {
+      permit: { any: null, host: null, [ARG]: null },
+      deny: { any: null, host: null, [ARG]: null },
+      remark: { [ARG]: null },
+      end: null,
+      exit: null
+    },
+    dhcp: {
+      network: { [ARG]: { [ARG]: null } },
+      'default-router': { [ARG]: null },
+      'dns-server': { [ARG]: null },
+      'domain-name': { [ARG]: null },
+      end: null,
+      exit: null
+    },
+    line: {
+      login: { local: null },
+      transport: { input: { ssh: null, telnet: null, all: null, none: null } },
+      'exec-timeout': { [ARG]: { [ARG]: null } },
+      password: { [ARG]: null },
+      end: null,
+      exit: null
+    }
   };
-  TAB_WORDS['if-range'] = TAB_WORDS.if;
+  CMD_TREES['if-range'] = CMD_TREES.if;
+
+  // Wire `do` (privileged commands) and `no` across all config submodes
+  ['config', 'if', 'vlan', 'router-ospf', 'ext-nacl', 'std-nacl', 'dhcp', 'line'].forEach(modeKey => {
+    const t = CMD_TREES[modeKey];
+    const noClone = {};
+    Object.keys(t).forEach(k => {
+      if (k !== 'end' && k !== 'exit' && k !== 'do' && k !== 'no') {
+        noClone[k] = t[k];
+      }
+    });
+    t.no = noClone;
+    t.do = CMD_TREES.priv;
+  });
+
+  function longestCommonPrefix(arr) {
+    if (!arr.length) return '';
+    let p = arr[0];
+    for (const s of arr.slice(1)) {
+      while (p && !s.toLowerCase().startsWith(p.toLowerCase())) {
+        p = p.slice(0, -1);
+      }
+    }
+    return p;
+  }
 
   function tabComplete(dev, currentInput) {
-    const val = currentInput.trimStart();
-    if (!val) return currentInput;
-    const list = TAB_WORDS[dev.mode] || [];
-    const matches = list.filter(w => w.toLowerCase().startsWith(val.toLowerCase()));
-    if (matches.length === 1) return matches[0] + ' ';
-    if (matches.length > 1) {
-      // Find longest common prefix
-      let prefix = matches[0];
-      for (const m of matches.slice(1)) {
-        while (!m.toLowerCase().startsWith(prefix.toLowerCase())) {
-          prefix = prefix.slice(0, -1);
-        }
+    if (!currentInput || !currentInput.trim()) return currentInput;
+    const root = CMD_TREES[dev.mode];
+    if (!root) return currentInput;
+
+    const leading = (currentInput.match(/^\s*/) || [''])[0];
+    const body = currentInput.slice(leading.length);
+    const hasTrailingSpace = /\s$/.test(body);
+    const tokens = body.trim().split(/\s+/);
+
+    const prevTokens = hasTrailingSpace ? tokens : tokens.slice(0, -1);
+    const cur = hasTrailingSpace ? '' : tokens[tokens.length - 1];
+
+    let node = root;
+    for (const tok of prevTokens) {
+      if (!node || typeof node !== 'object') return currentInput;
+      const keys = Object.keys(node).filter(k => k !== ARG && !k.startsWith('_'));
+      const low = tok.toLowerCase();
+      const exact = keys.find(k => k.toLowerCase() === low);
+      if (exact) {
+        node = node[exact];
+        continue;
       }
-      return prefix.length > val.length ? prefix : currentInput;
+      const matches = keys.filter(k => k.toLowerCase().startsWith(low));
+      if (matches.length === 1) {
+        node = node[matches[0]];
+      } else if (node[ARG] !== undefined) {
+        node = node[ARG];
+      } else {
+        return currentInput;
+      }
+    }
+
+    if (!node || typeof node !== 'object') return currentInput;
+    const candidates = Object.keys(node).filter(k => k !== ARG && !k.startsWith('_'));
+    if (!candidates.length) return currentInput;
+
+    const curLow = cur.toLowerCase();
+    const matches = cur ? candidates.filter(k => k.toLowerCase().startsWith(curLow)) : candidates;
+    if (!matches.length) return currentInput;
+
+    const prefixStr = leading + (prevTokens.length ? prevTokens.join(' ') + ' ' : '');
+    if (matches.length === 1) {
+      const chosen = matches[0];
+      const child = node[chosen];
+      const noSpace = child && typeof child === 'object' && child._noSpace;
+      return prefixStr + chosen + (noSpace ? '' : ' ');
+    }
+
+    const lcp = longestCommonPrefix(matches);
+    if (lcp.length > cur.length) {
+      return prefixStr + lcp;
     }
     return currentInput;
   }
