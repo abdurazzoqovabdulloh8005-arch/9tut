@@ -1166,6 +1166,15 @@ const state = {
 
   selectedLabIndex: 0,
 
+  labStudio: {
+    selectedId: localStorage.getItem('ccna_lab_studio_last_id') || null,
+    filter: 'all',
+    search: '',
+    deviceTab: 'all',
+    recallMode: false,
+    allHintsOpen: false
+  },
+
   // CLI Simulator (Embedded 36-lab Real Cisco IOS Simulator bridge)
   cli: {
     pendingLabId: null,
@@ -1228,7 +1237,7 @@ function updateDynamicQuestionCounts() {
     });
     const sub = document.getElementById('headerTrainerSubtitle');
     if (sub) {
-      const labCount = typeof CCNA_LABS !== 'undefined' ? CCNA_LABS.length : 21;
+      const labCount = (Array.isArray(window.CCNA_LABS) && window.CCNA_LABS.length) ? window.CCNA_LABS.length : 36;
       sub.textContent = `${CCNA_QUESTIONS.length} ta Savol + Pearson VUE Simulyatori + ${labCount} ta Amaliy Lab`;
     }
   }
@@ -1563,6 +1572,10 @@ function switchMainTab(target) {
   } else if (target === 'study') {
 
     renderStudyContent();
+
+  } else if (target === 'labs') {
+
+    refreshLabsStudio();
 
   } else if (target === 'bookmarks') {
 
@@ -10012,163 +10025,566 @@ async function saveNewPassword() {
 
 }
 
-// LABS SECTION
+// UNIFIED 36-LAB STUDY & ACTIVE RECALL STUDIO (Synced 1:1 with CLI Simulator)
 
-function initLabs() {
+function getUnifiedLabs() {
+  return Array.isArray(window.CCNA_LABS) ? window.CCNA_LABS : [];
+}
 
+function getLabSimProgress() {
+  try {
+    return JSON.parse(localStorage.getItem('ccna_sim_progress_v1') || '{}');
+  } catch (e) {
+    return {};
+  }
+}
+
+function getLabsStudiedMap() {
+  try {
+    return JSON.parse(localStorage.getItem('ccna_labs_studied_v1') || '{}');
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveLabsStudiedMap(map) {
+  try {
+    localStorage.setItem('ccna_labs_studied_v1', JSON.stringify(map || {}));
+  } catch (e) {}
+}
+
+function parseLabDeviceBlocks(commandsText) {
+  const raw = String(commandsText || '').trim();
+  if (!raw) return [];
+  const headerRe = /^!\s*===\s*(.+?)\s*===\s*$/gm;
+  const matches = [];
+  let m;
+  while ((m = headerRe.exec(raw)) !== null) {
+    matches.push({ name: m[1].trim(), headerStart: m.index, bodyStart: headerRe.lastIndex });
+  }
+  if (matches.length === 0) {
+    return [{ name: 'Konfiguratsiya', code: raw }];
+  }
+  return matches.map((cur, idx) => {
+    const nextStart = (idx + 1 < matches.length) ? matches[idx + 1].headerStart : raw.length;
+    return {
+      name: cur.name,
+      code: raw.slice(cur.bodyStart, nextStart).trim()
+    };
+  }).filter(b => b.code.length > 0);
+}
+
+function getLabVerifyCommands(lab) {
+  const cmds = String((lab && lab.cheatSheet && lab.cheatSheet.commands) || '').toLowerCase();
+  const title = String((lab && lab.title) || '').toLowerCase();
+  const text = cmds + ' ' + title;
+  const list = [];
+  const add = (cmd, desc) => {
+    if (!list.some(x => x.cmd === cmd)) list.push({ cmd, desc });
+  };
+
+  if (text.includes('vlan ') || text.includes('switchport access')) {
+    add('show vlan brief', 'VLANlar va access portlarni tekshirish');
+  }
+  if (text.includes('mode trunk') || text.includes('encapsulation dot1q') || text.includes('native vlan')) {
+    add('show interfaces trunk', 'Trunk portlar, ruxsat etilgan va Native VLAN');
+  }
+  if (text.includes('channel-group') || text.includes('port-channel') || text.includes('lacp')) {
+    add('show etherchannel summary', 'EtherChannel (LACP) holati va portlar (SU / P)');
+  }
+  if (text.includes('lldp ')) {
+    add('show lldp neighbors', 'LLDP qo‘shni qurilmalarni ko‘rish');
+  }
+  if (text.includes('cdp ')) {
+    add('show cdp neighbors', 'CDP qo‘shni qurilmalarni ko‘rish');
+  }
+  if (text.includes('router ospf') || text.includes('ip ospf')) {
+    add('show ip ospf neighbor', 'OSPF qo‘shnilar (FULL holati) va DR/BDR');
+    add('show ip ospf interface', 'OSPF network turi, priority va cost');
+  }
+  if (text.includes('ip route') || text.includes('router ospf') || text.includes('ip address ')) {
+    add('show ip route', 'IPv4 marshrutlash jadvali');
+    add('show ip interface brief', 'Interfeyslar IP manzili va up/up holati');
+  }
+  if (text.includes('ipv6 ') || text.includes('ipv6 route')) {
+    add('show ipv6 interface brief', 'IPv6 manzillar va interfeys holati');
+    add('show ipv6 route', 'IPv6 marshrutlash jadvali');
+  }
+  if (text.includes('ip nat')) {
+    add('show ip nat translations', 'NAT/PAT tarjima jadvalini tekshirish');
+  }
+  if (text.includes('ntp ')) {
+    add('show ntp associations', 'NTP server bilan bog‘lanish holati');
+    add('show ntp status', 'Soat sinxronizatsiyasi (Synchronized)');
+  }
+  if (text.includes('access-list') || text.includes('access-group')) {
+    add('show access-lists', 'ACL qoidalari va hit-counterlar');
+  }
+  if (text.includes('port-security')) {
+    add('show port-security', 'Port Security cheklovlari va violation');
+  }
+  if (text.includes('dhcp snooping')) {
+    add('show ip dhcp snooping', 'DHCP Snooping va trusted portlar');
+  }
+  if (text.includes('ip ssh') || text.includes('crypto key')) {
+    add('show ip ssh', 'SSH versiyasi va autentifikatsiya holati');
+  }
+  add('show running-config', 'Joriy to‘liq konfiguratsiyani tekshirish');
+  return list.slice(0, 6);
+}
+
+function getFilteredUnifiedLabs() {
+  const labs = getUnifiedLabs();
+  const simProgress = getLabSimProgress();
+  const studiedMap = getLabsStudiedMap();
+  const f = state.labStudio.filter || 'all';
+  const q = String(state.labStudio.search || '').trim().toLowerCase();
+
+  return labs.filter(lab => {
+    const isPassed = !!simProgress[lab.id]?.passed;
+    const isStudied = !!studiedMap[lab.id];
+    if (f === 'v1.1' && lab.edition !== 'v1.1') return false;
+    if (f === 'classic' && lab.edition !== 'classic') return false;
+    if (f === 'todo' && (isPassed || isStudied)) return false;
+
+    if (q) {
+      const haystack = [
+        String(lab.num || ''),
+        lab.title || '',
+        lab.category || '',
+        lab.scenario || '',
+        lab.scenarioUz || '',
+        (lab.cheatSheet && lab.cheatSheet.commands) || ''
+      ].join(' ').toLowerCase();
+      if (!haystack.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function updateLabStudioProgressBar() {
+  const labs = getUnifiedLabs();
+  const simProgress = getLabSimProgress();
+  const studiedMap = getLabsStudiedMap();
+  const total = labs.length || 36;
+  const simPassed = labs.filter(l => simProgress[l.id]?.passed).length;
+  const studiedCount = labs.filter(l => studiedMap[l.id]).length;
+  const doneCombined = labs.filter(l => simProgress[l.id]?.passed || studiedMap[l.id]).length;
+  const pct = total > 0 ? Math.round((doneCombined / total) * 100) : 0;
+
+  const summaryEl = document.getElementById('labsProgressSummary');
+  if (summaryEl) summaryEl.textContent = `✓ ${simPassed}/${total} Sim · ⭐ ${studiedCount}`;
+
+  const fillEl = document.getElementById('labsProgressFill');
+  if (fillEl) fillEl.style.width = `${pct}%`;
+
+  const filterRow = document.getElementById('labsFilterRow');
+  if (filterRow) {
+    filterRow.querySelectorAll('.labs-filter-pill').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.filter === state.labStudio.filter);
+    });
+  }
+}
+
+function renderLabsSidebar() {
   const listEl = document.getElementById('labsList');
-
   if (!listEl) return;
 
+  updateLabStudioProgressBar();
+
+  const filtered = getFilteredUnifiedLabs();
+  const simProgress = getLabSimProgress();
+  const studiedMap = getLabsStudiedMap();
   listEl.innerHTML = '';
 
-  CCNA_LABS.forEach((lab, index) => {
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<div style="padding:20px 12px; text-align:center; color:var(--text-muted); font-size:0.86rem;">Mos laboratoriya topilmadi.</div>`;
+    return;
+  }
 
+  let lastCat = null;
+  filtered.forEach(lab => {
+    if (lab.category && lab.category !== lastCat) {
+      lastCat = lab.category;
+      const catEl = document.createElement('div');
+      catEl.className = 'labs-cat-header';
+      catEl.textContent = lab.category;
+      listEl.appendChild(catEl);
+    }
+
+    const prog = simProgress[lab.id];
+    const isStudied = !!studiedMap[lab.id];
     const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'lab-item-btn' + (lab.id === state.labStudio.selectedId ? ' active' : '');
+    btn.dataset.labId = lab.id;
 
-    btn.className = 'lab-item-btn';
-
-    if (index === 0) btn.classList.add('active');
-
-    const title = lab.tasks && lab.tasks.length > 0 ? lab.tasks[0] : lab.tasks_text.slice(0, 40);
+    let badgesHtml = '';
+    if (prog?.passed) {
+      badgesHtml += `<span class="lab-mini-badge pass">✓ 100%</span>`;
+    } else if (prog?.bestPct > 0) {
+      badgesHtml += `<span class="lab-mini-badge pct">${prog.bestPct}%</span>`;
+    }
+    if (isStudied) {
+      badgesHtml += `<span class="lab-mini-badge star" title="Yodlangan deb belgilangan">⭐</span>`;
+    }
 
     btn.innerHTML = `
-
-      <div>
-
-        <div style="font-weight:700;">${lab.name}</div>
-
-        <div style="font-size:0.8rem; color:var(--text-muted);">${truncate(title, 35)}</div>
-
+      <div class="lab-item-main">
+        <div class="lab-item-title"><span class="lab-item-num">${lab.num}.</span> ${escapeHtml(lab.title)}</div>
+        <div class="lab-item-meta">${lab.edition === 'v1.1' ? '★ v1.1' : 'Klassik'} · ${escapeHtml(lab.difficulty || '')}</div>
       </div>
-
-      <span style="font-size:1.1rem;">➡️</span>
-
+      <div class="lab-item-badges">${badgesHtml || '<span>➡️</span>'}</div>
     `;
 
     btn.addEventListener('click', () => {
-
-      document.querySelectorAll('.lab-item-btn').forEach(b => b.classList.remove('active'));
-
-      btn.classList.add('active');
-
-      selectLab(index);
-
+      selectLabById(lab.id);
       SoundEffects.playClick();
-
     });
 
     listEl.appendChild(btn);
-
   });
+}
 
-  selectLab(0);
+function initLabs() {
+  const labs = getUnifiedLabs();
+  if (labs.length === 0) return;
 
+  const savedId = state.labStudio.selectedId;
+  const initialLab = labs.find(l => l.id === savedId) || labs[0];
+  state.labStudio.selectedId = initialLab.id;
+
+  renderLabsSidebar();
+  selectLabById(initialLab.id);
+}
+
+function refreshLabsStudio() {
+  const labs = getUnifiedLabs();
+  if (labs.length === 0) return;
+  if (!state.labStudio.selectedId || !labs.some(l => l.id === state.labStudio.selectedId)) {
+    state.labStudio.selectedId = labs[0].id;
+  }
+  renderLabsSidebar();
+  selectLabById(state.labStudio.selectedId, true);
+}
+
+function setLabFilter(filterVal) {
+  state.labStudio.filter = filterVal || 'all';
+  renderLabsSidebar();
+  SoundEffects.playClick();
+}
+
+function setLabSearch(val) {
+  state.labStudio.search = val || '';
+  renderLabsSidebar();
+}
+
+function toggleCurrentLabStudied() {
+  const labId = state.labStudio.selectedId;
+  if (!labId) return;
+  const studiedMap = getLabsStudiedMap();
+  studiedMap[labId] = !studiedMap[labId];
+  if (!studiedMap[labId]) delete studiedMap[labId];
+  saveLabsStudiedMap(studiedMap);
+  renderLabsSidebar();
+  updateCurrentLabStudiedButton();
+  SoundEffects.playClick();
+}
+
+function updateCurrentLabStudiedButton() {
+  const btn = document.getElementById('btnLabStudied');
+  if (!btn) return;
+  const isStudied = !!getLabsStudiedMap()[state.labStudio.selectedId];
+  btn.textContent = isStudied ? '⭐ Yodlangan' : '☆ Yodladim';
+  btn.classList.toggle('is-studied', isStudied);
+}
+
+function navigateLab(delta) {
+  const filtered = getFilteredUnifiedLabs();
+  const labs = filtered.length > 0 ? filtered : getUnifiedLabs();
+  if (labs.length === 0) return;
+  const curIdx = labs.findIndex(l => l.id === state.labStudio.selectedId);
+  const nextIdx = curIdx >= 0 ? Math.max(0, Math.min(labs.length - 1, curIdx + delta)) : 0;
+  if (labs[nextIdx]) {
+    selectLabById(labs[nextIdx].id);
+    SoundEffects.playClick();
+  }
 }
 
 function selectLab(index) {
-
-  state.selectedLabIndex = index;
-
-  const lab = CCNA_LABS[index];
-
-  if (!lab) return;
-
-  document.getElementById('labTitle').textContent = `${lab.name} — Batafsil Qo'llanma`;
-
-  const tasksBox = document.getElementById('labTasksBox');
-
-  tasksBox.innerHTML = '';
-
-  if (lab.tasks && lab.tasks.length > 0) {
-
-    lab.tasks.forEach((t, i) => {
-
-      const step = document.createElement('div');
-
-      step.className = 'task-step';
-
-      step.innerHTML = `
-
-        <div class="task-step-num">${i + 1}</div>
-
-        <div>${escapeHtml(t)}</div>
-
-      `;
-
-      tasksBox.appendChild(step);
-
-    });
-
-  } else {
-
-    tasksBox.innerHTML = `<p>${escapeHtml(lab.tasks_text)}</p>`;
-
-  }
-
-  const solutionBox = document.getElementById('labSolutionCode');
-
-  solutionBox.textContent = lab.solution_text || "Yechim mavjud emas.";
-
-  const ptTopology = document.getElementById('labPtTopology');
-
-  let topoImgHtml = '';
-
-  if (lab.topology_image) {
-
-    topoImgHtml = `
-
-      <div class="lab-topology-card">
-
-        <h4 style="margin-bottom:10px; color:var(--primary); display:flex; align-items:center; justify-content:center; gap:8px;">
-
-          🗺️ Laboratoriya Haqiqiy Topologiya Sxemasi:
-
-        </h4>
-
-        <img src="${lab.topology_image}" class="lab-topology-img" onclick="openImageModal(this.src)" alt="Lab Topology" title="Kattalashtirish uchun bosing">
-
-        <div class="diagram-hint">🔍 Kattalashtirish uchun rasm ustiga bosing</div>
-
-      </div>
-
-    `;
-
-  }
-
-  ptTopology.innerHTML = topoImgHtml + generatePtTopologyGuide(lab);
-
+  const labs = getUnifiedLabs();
+  if (labs[index]) selectLabById(labs[index].id);
 }
 
-const LAB_NUM_TO_SIM_ID = {
-  1: 'v11-voice-vlan-2',
-  2: 'v11-voice-vlan-lldp',
-  3: 'v11-allowed-native-lacp-1',
-  4: 'v11-static-4',
-  5: 'v11-ipv4-ipv6-conn',
-  6: 'v11-vlan-cdp-2',
-  7: 'v11-ipv4-ipv6-assign-1',
-  9: 'v11-ospf-dr',
-  10: 'v11-ospf-2',
-  11: 'v11-8021q-native-lacp',
-  12: 'v11-vlan-config',
-  13: 'v11-allowed-native-lacp-2',
-  14: 'v11-8021q-lacp',
-  15: 'v11-ipv4-ipv6-assign-2',
-  16: 'v11-trunking-lacp',
-  17: 'v11-static-5',
-  18: 'v11-static-6',
-  19: 'v11-pat-ntp-relay',
-  20: 'v11-ospf-3',
-  21: 'v11-nacl-dhcp-3',
-  22: 'v11-nat-dhcp-ssh'
-};
+function selectLabById(labId, keepDeviceTab = false) {
+  const labs = getUnifiedLabs();
+  const idx = labs.findIndex(l => l.id === labId);
+  if (idx < 0) return;
+  const lab = labs[idx];
 
-function openLabInSimulator(labIndex) {
-  const targetIdx = (typeof labIndex !== 'undefined' && labIndex !== null) ? labIndex : (state.selectedLabIndex || 0);
-  const labObj = (typeof CCNA_LABS !== 'undefined' && CCNA_LABS[targetIdx]) ? CCNA_LABS[targetIdx] : null;
-  const labNum = labObj ? labObj.id : null;
-  const simLabId = (labNum && LAB_NUM_TO_SIM_ID[labNum]) ? LAB_NUM_TO_SIM_ID[labNum] : null;
+  state.selectedLabIndex = idx;
+  state.labStudio.selectedId = lab.id;
+  if (!keepDeviceTab) {
+    state.labStudio.deviceTab = 'all';
+    state.labStudio.allHintsOpen = false;
+  }
+  try { localStorage.setItem('ccna_lab_studio_last_id', lab.id); } catch (e) {}
+
+  document.querySelectorAll('#labsList .lab-item-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.labId === lab.id);
+  });
+
+  const simProg = getLabSimProgress()[lab.id];
+  const badgesEl = document.getElementById('labMetaBadges');
+  if (badgesEl) {
+    const edBadge = lab.edition === 'v1.1'
+      ? `<span class="lab-meta-pill is-v11">★ CCNA v1.1</span>`
+      : `<span class="lab-meta-pill is-classic">Klassik</span>`;
+    const catBadge = lab.category ? `<span class="lab-meta-pill">${escapeHtml(lab.category)}</span>` : '';
+    const diffBadge = lab.difficulty ? `<span class="lab-meta-pill">${escapeHtml(lab.difficulty)}</span>` : '';
+    const simBadge = simProg?.passed
+      ? `<span class="lab-meta-pill is-pass">✓ Simulyatorda 100%</span>`
+      : (simProg?.bestPct > 0 ? `<span class="lab-meta-pill is-pct">CLI: ${simProg.bestPct}%</span>` : '');
+    badgesEl.innerHTML = edBadge + catBadge + diffBadge + simBadge;
+  }
+
+  const titleEl = document.getElementById('labTitle');
+  if (titleEl) titleEl.textContent = `#${lab.num}. ${lab.title}`;
+
+  const devNames = (lab.devices || []).map(d => d.hostname || d.id).join(', ');
+  const subEl = document.getElementById('labSubtitle');
+  if (subEl) subEl.textContent = `Qurilmalar: ${devNames || 'Switch / Router'} · Taxminiy vaqt: ${lab.timeMinutes || 15} daqiqa`;
+
+  updateCurrentLabStudiedButton();
+
+  const filtered = getFilteredUnifiedLabs();
+  const navList = filtered.length > 0 ? filtered : labs;
+  const navIdx = navList.findIndex(l => l.id === lab.id);
+  const prevBtn = document.getElementById('btnLabPrev');
+  const nextBtn = document.getElementById('btnLabNext');
+  if (prevBtn) prevBtn.disabled = navIdx <= 0;
+  if (nextBtn) nextBtn.disabled = navIdx < 0 || navIdx >= navList.length - 1;
+
+  const scenBox = document.getElementById('labScenarioBox');
+  if (scenBox) {
+    scenBox.innerHTML = `
+      <div class="lab-scenario-en">${escapeHtml(lab.scenario || '')}</div>
+      ${lab.scenarioUz ? `<div class="lab-scenario-uz">🇺🇿 <b>Qisqa ma'nosi:</b> ${escapeHtml(lab.scenarioUz)}</div>` : ''}
+    `;
+  }
+
+  const ptTopology = document.getElementById('labPtTopology');
+  if (ptTopology) {
+    const imgSrc = lab.referenceImage ? `sim/${lab.referenceImage}` : '';
+    const devChips = (lab.devices || []).map(d => {
+      const icon = d.type === 'router' ? '🌐' : '🔀';
+      return `<span class="lab-device-pill">${icon} <b>${escapeHtml(d.hostname || d.id)}</b> <small>(${d.type === 'router' ? 'Router' : 'Switch'})</small></span>`;
+    }).join('');
+    ptTopology.innerHTML = `
+      ${imgSrc ? `
+        <div class="lab-topology-card">
+          <h4 style="margin-bottom:10px; color:var(--primary); display:flex; align-items:center; justify-content:center; gap:8px;">
+            🗺️ Laboratoriya Haqiqiy Topologiya Sxemasi:
+          </h4>
+          <img src="${imgSrc}" class="lab-topology-img" onclick="openImageModal(this.src)" alt="${escapeHtml(lab.title)} Topology" title="Kattalashtirish uchun bosing">
+          <div class="diagram-hint">🔍 Kattalashtirish uchun rasm ustiga bosing</div>
+        </div>` : ''}
+      ${devChips ? `<div class="lab-devices-row">${devChips}</div>` : ''}
+    `;
+  }
+
+  const trapsBox = document.getElementById('labTrapsBox');
+  const traps = (lab.cheatSheet && Array.isArray(lab.cheatSheet.trapsUz)) ? lab.cheatSheet.trapsUz : [];
+  if (trapsBox) {
+    if (traps.length > 0) {
+      trapsBox.style.display = 'block';
+      trapsBox.className = 'lab-traps-box';
+      trapsBox.innerHTML = `
+        <div class="lab-traps-title">⚠️ Imtihondagi Nozik Nuqtalar va Tuzoqlar:</div>
+        <ul class="lab-traps-list">
+          ${traps.map(t => `<li>${escapeHtml(t)}</li>`).join('')}
+        </ul>
+      `;
+    } else {
+      trapsBox.style.display = 'none';
+      trapsBox.innerHTML = '';
+    }
+  }
+
+  renderLabTasksSection(lab);
+  renderLabSolutionSection(lab);
+
+  const verifyBox = document.getElementById('labVerifyBox');
+  if (verifyBox) {
+    const vList = getLabVerifyCommands(lab);
+    if (vList.length > 0) {
+      verifyBox.style.display = 'block';
+      verifyBox.innerHTML = `
+        <div class="lab-section-title" style="margin:0 0 10px;">🔍 Tekshirish Buyruqlari (Verification — bosib nusxalang):</div>
+        <div class="lab-verify-grid">
+          ${vList.map(v => `
+            <button type="button" class="lab-verify-chip" onclick="copyLabCode('${escapeHtml(v.cmd)}', this)" title="Nusxalash uchun bosing">
+              <code>${escapeHtml(v.cmd)}</code>
+              <span>${escapeHtml(v.desc)}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+    } else {
+      verifyBox.style.display = 'none';
+    }
+  }
+}
+
+function renderLabTasksSection(lab) {
+  const tasksBox = document.getElementById('labTasksBox');
+  if (!tasksBox) return;
+  const tasks = Array.isArray(lab.tasks) ? lab.tasks : [];
+  tasksBox.innerHTML = '';
+
+  const allHintsBtn = document.getElementById('btnToggleAllLabHints');
+  if (allHintsBtn) {
+    allHintsBtn.textContent = state.labStudio.allHintsOpen ? '🙈 Maslahatlarni yopish' : '💡 Barcha maslahatlarni ochish';
+  }
+
+  tasks.forEach((t, i) => {
+    const step = document.createElement('div');
+    step.className = 'task-step lab-task-row';
+    const rawText = String(t.text || '').replace(/^\d+\.\s*/, '');
+    const hintText = t.hintUz || '';
+    const isOpen = !!state.labStudio.allHintsOpen;
+
+    step.innerHTML = `
+      <div class="task-step-num">${i + 1}</div>
+      <div class="lab-task-content">
+        <div class="lab-task-en">${escapeHtml(rawText)}</div>
+        ${hintText ? `
+          <div class="lab-task-hint-wrap">
+            <button type="button" class="lab-task-hint-btn" onclick="toggleLabTaskHint(this)">
+              ${isOpen ? '🔽 Formulani yopish' : '💡 Qisqa formula'}
+            </button>
+            <div class="lab-task-hint-body" style="display:${isOpen ? 'block' : 'none'};">
+              <code>${escapeHtml(hintText)}</code>
+            </div>
+          </div>` : ''}
+      </div>
+    `;
+    tasksBox.appendChild(step);
+  });
+}
+
+function toggleLabTaskHint(btnEl) {
+  const wrap = btnEl ? btnEl.parentElement : null;
+  const body = wrap ? wrap.querySelector('.lab-task-hint-body') : null;
+  if (!body) return;
+  const show = body.style.display === 'none';
+  body.style.display = show ? 'block' : 'none';
+  btnEl.textContent = show ? '🔽 Formulani yopish' : '💡 Qisqa formula';
+  SoundEffects.playClick();
+}
+
+function toggleAllLabHints() {
+  state.labStudio.allHintsOpen = !state.labStudio.allHintsOpen;
+  const lab = getUnifiedLabs().find(l => l.id === state.labStudio.selectedId);
+  if (lab) renderLabTasksSection(lab);
+  SoundEffects.playClick();
+}
+
+function renderLabSolutionSection(lab) {
+  const tabsEl = document.getElementById('labDeviceTabs');
+  const container = document.getElementById('labSolutionContainer');
+  const recallBtn = document.getElementById('btnLabRecallMode');
+  const recallHint = document.getElementById('labRecallHintBar');
+  if (!container) return;
+
+  const fullCode = (lab.cheatSheet && lab.cheatSheet.commands) ? lab.cheatSheet.commands : '';
+  const blocks = parseLabDeviceBlocks(fullCode);
+
+  if (state.labStudio.deviceTab !== 'all' && !blocks.some(b => b.name === state.labStudio.deviceTab)) {
+    state.labStudio.deviceTab = 'all';
+  }
+
+  if (tabsEl) {
+    if (blocks.length > 1) {
+      let html = `<button type="button" class="lab-device-tab ${state.labStudio.deviceTab === 'all' ? 'active' : ''}" onclick="selectLabDeviceTab('all')">Hammasi</button>`;
+      blocks.forEach(b => {
+        const active = state.labStudio.deviceTab === b.name ? 'active' : '';
+        html += `<button type="button" class="lab-device-tab ${active}" onclick="selectLabDeviceTab('${escapeHtml(b.name).replace(/'/g, "\\'")}')">${escapeHtml(b.name)}</button>`;
+      });
+      tabsEl.innerHTML = html;
+    } else {
+      tabsEl.innerHTML = blocks.length === 1 ? `<span class="lab-device-tab active">${escapeHtml(blocks[0].name)}</span>` : '';
+    }
+  }
+
+  if (recallBtn) {
+    recallBtn.classList.toggle('active', !!state.labStudio.recallMode);
+    recallBtn.textContent = state.labStudio.recallMode ? '👁️ Hammasini Ko‘rsatish' : '🧠 Yodlash Rejimi (Yashirish)';
+  }
+  if (recallHint) {
+    recallHint.style.display = state.labStudio.recallMode ? 'block' : 'none';
+  }
+
+  let displayText = fullCode;
+  if (state.labStudio.deviceTab !== 'all') {
+    const chosen = blocks.find(b => b.name === state.labStudio.deviceTab);
+    if (chosen) displayText = `! === ${chosen.name} ===\n` + chosen.code;
+  }
+
+  if (!displayText.trim()) {
+    container.innerHTML = `<div style="padding:16px; color:var(--text-muted);">Yechim buyruqlari mavjud emas.</div>`;
+    return;
+  }
+
+  const lines = displayText.split(/\r?\n/);
+  const linesHtml = lines.map(line => {
+    const trimmed = line.trim();
+    if (!trimmed) return `<div class="lab-code-spacer"></div>`;
+    if (/^!\s*===/.test(trimmed)) {
+      return `<div class="lab-code-line is-header">${escapeHtml(line)}</div>`;
+    }
+    if (trimmed.startsWith('!')) {
+      return `<div class="lab-code-line is-comment">${escapeHtml(line)}</div>`;
+    }
+    const maskedClass = state.labStudio.recallMode ? ' recall-masked' : '';
+    const clickAttr = state.labStudio.recallMode ? ` onclick="revealLabRecallLine(this)" title="Ko'rish uchun bosing"` : '';
+    return `<div class="lab-code-line${maskedClass}"${clickAttr}>${escapeHtml(line)}</div>`;
+  }).join('');
+
+  container.innerHTML = `<div class="lab-code-lines">${linesHtml}</div>`;
+}
+
+function selectLabDeviceTab(tabName) {
+  state.labStudio.deviceTab = tabName || 'all';
+  const lab = getUnifiedLabs().find(l => l.id === state.labStudio.selectedId);
+  if (lab) renderLabSolutionSection(lab);
+  SoundEffects.playClick();
+}
+
+function toggleLabRecallMode() {
+  state.labStudio.recallMode = !state.labStudio.recallMode;
+  const lab = getUnifiedLabs().find(l => l.id === state.labStudio.selectedId);
+  if (lab) renderLabSolutionSection(lab);
+  SoundEffects.playClick();
+}
+
+function revealLabRecallLine(el) {
+  if (!el) return;
+  el.classList.toggle('recall-masked');
+  el.classList.toggle('recall-revealed', !el.classList.contains('recall-masked'));
+  SoundEffects.playClick();
+}
+
+function openLabInSimulator(labIdOverride) {
+  const labs = getUnifiedLabs();
+  let simLabId = null;
+  if (typeof labIdOverride === 'string' && labIdOverride) {
+    simLabId = labIdOverride;
+  } else if (typeof labIdOverride === 'number' && labs[labIdOverride]) {
+    simLabId = labs[labIdOverride].id;
+  } else {
+    simLabId = state.labStudio.selectedId || (labs[state.selectedLabIndex] && labs[state.selectedLabIndex].id) || null;
+  }
 
   switchMainTab('cli');
 
@@ -10182,84 +10598,51 @@ function openLabInSimulator(labIndex) {
   }
 }
 
-function copyLabCode() {
-
-  const code = document.getElementById('labSolutionCode').textContent;
-
-  navigator.clipboard.writeText(code).then(() => {
-
-    SoundEffects.playCorrect();
-
-    alert("Buyruqlar nusxalandi! Cisco Packet Tracer yoki CLI terminalga qo'yishingiz mumkin.");
-
-  }).catch(() => {
-
-    const ta = document.createElement('textarea');
-
-    ta.value = code;
-
-    document.body.appendChild(ta);
-
-    ta.select();
-
-    document.execCommand('copy');
-
-    document.body.removeChild(ta);
-
-    SoundEffects.playCorrect();
-
-    alert("Buyruqlar nusxalandi!");
-
-  });
-
-}
-
-function generatePtTopologyGuide(lab) {
-
-  const text = (lab.tasks_text + ' ' + lab.solution_text).toLowerCase();
-
-  let devices = [];
-
-  let cables = "Copper Straight-Through yoki Cross-Over kabel";
-
-  if (text.includes('sw-1') && text.includes('sw-2') && text.includes('r1')) {
-
-    devices = ["2x Cisco Catalyst 2960 Switch (SW-1, SW-2)", "1x Cisco 2811 / 1941 Router (R1)", "PC yoki IP Phone"];
-
-  } else if (text.includes('r1') && text.includes('r2')) {
-
-    devices = ["2x Cisco 2811/1941 Router (R1, R2)", "2x Kompyuter (PC1, PC2)"];
-
-  } else {
-
-    devices = ["2x Cisco 2960 Switch", "2x Kompyuter (PC)"];
-
+function copyLabCode(customText, triggerEl) {
+  let code = customText;
+  if (!code) {
+    const lab = getUnifiedLabs().find(l => l.id === state.labStudio.selectedId);
+    const fullCode = (lab && lab.cheatSheet && lab.cheatSheet.commands) ? lab.cheatSheet.commands : '';
+    if (state.labStudio.deviceTab !== 'all') {
+      const chosen = parseLabDeviceBlocks(fullCode).find(b => b.name === state.labStudio.deviceTab);
+      code = chosen ? chosen.code : fullCode;
+    } else {
+      code = fullCode;
+    }
   }
+  if (!code) return;
 
-  return `
+  const onCopied = () => {
+    SoundEffects.playCorrect();
+    const btn = triggerEl || document.getElementById('btnCopyLabCode');
+    if (btn && !customText) {
+      const orig = btn.textContent;
+      btn.textContent = '✅ Nusxalandi!';
+      setTimeout(() => { btn.textContent = orig; }, 1600);
+    } else if (typeof showAppNotification === 'function') {
+      showAppNotification({ icon: '📋', title: 'Nusxalandi', body: code.length > 65 ? code.slice(0, 62) + '...' : code, duration: 2500 });
+    }
+  };
 
-    <div style="background:var(--bg-main); padding:16px; border-radius:8px; border:1px solid var(--border); margin-bottom:16px;">
-
-      <h4 style="margin-bottom:8px; color:var(--primary);">🎯 Packet Tracer'da ushbu laboratoriyani yig'ish:</h4>
-
-      <ul style="padding-left:20px; font-size:0.92rem; margin-bottom:10px;">
-
-        ${devices.map(d => `<li><b>Qurilmalar:</b> ${d}</li>`).join('')}
-
-        <li><b>Ulash turi:</b> ${cables}</li>
-
-      </ul>
-
-      <p style="font-size:0.88rem; color:var(--text-muted);">
-
-        <b>Qadamlar:</b> Packet Tracer'ni oching ➔ Qurilmalarni joylashtiring ➔ CLI ga o'tib quyidagi yechim buyruqlarini kiriting ➔ <code>show</code> buyruqlari bilan tekshiring.
-
-      </p>
-
-    </div>
-
-  `;
-
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(code).then(onCopied).catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      onCopied();
+    });
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = code;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    onCopied();
+  }
 }
 
 // CLI SIMULATOR (36-LAB REAL STATEFUL CISCO IOS IFRAME BRIDGE)

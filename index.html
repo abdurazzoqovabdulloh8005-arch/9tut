@@ -19,7 +19,7 @@
 
   <title>CCNA Professional Quiz & Practical Labs</title>
 
-  <link rel="stylesheet" href="style.css?v=6.39">
+  <link rel="stylesheet" href="style.css?v=6.47">
 
   <script>
 
@@ -323,7 +323,7 @@
 
           <h1>Professional Online Trainer</h1>
 
-          <span id="headerTrainerSubtitle">1343 ta Savol + Pearson VUE Simulyatori + 21 ta Amaliy Lab</span>
+          <span id="headerTrainerSubtitle">1343 ta Savol + Pearson VUE Simulyatori + 36 ta Amaliy Lab</span>
 
         </div>
 
@@ -335,7 +335,7 @@
 
         <button class="nav-tab" data-tab="study">📖 O'qish & Yodlash Zali</button>
 
-        <button class="nav-tab" data-tab="labs">🛠️ Amaliy Lablar (21)</button>
+        <button class="nav-tab" data-tab="labs">🛠️ Amaliy Lablar (36)</button>
 
         <button class="nav-tab" data-tab="cli">💻 Cisco CLI Simulyator</button>
 
@@ -398,7 +398,7 @@
             <div class="hero-greeting">
               <div class="hero-badge">CCNA 200-301 PLATFORMA</div>
               <h2 class="hero-title">Xush kelibsiz, <span id="heroStudentName">Talaba</span>! 🎯</h2>
-              <p class="hero-desc">1343 ta rasmiy savol, 21 ta amaliy laboratoriya va Pearson VUE simulyatori. Qulay rejimni tanlang va bilimingizni mustahkamlang.</p>
+              <p class="hero-desc">1343 ta rasmiy savol, 36 ta amaliy laboratoriya va Pearson VUE simulyatori. Qulay rejimni tanlang va bilimingizni mustahkamlang.</p>
             </div>
             <div id="heroResumeBox" class="hero-resume-box" style="display:none;">
               <div style="font-size:0.78rem; color:var(--text-muted); text-transform:uppercase; font-weight:700; letter-spacing:0.5px;">Yarim qolgan test:</div>
@@ -2454,7 +2454,7 @@
 
     </div>
 
-    <!-- SECTION 4: LABS -->
+    <!-- SECTION 4: LABS (UNIFIED 36-LAB STUDY & ACTIVE RECALL STUDIO) -->
 
     <section id="labsSection" class="tab-content">
 
@@ -2462,7 +2462,25 @@
 
         <div class="labs-sidebar">
 
-          <h3 style="margin-bottom:12px; font-size:1rem; color:var(--text-muted); text-transform:uppercase;">Amaliy Laboratoriyalar</h3>
+          <div class="labs-sidebar-top">
+            <h3 style="margin:0; font-size:0.98rem; color:var(--text-main); font-weight:800; letter-spacing:0.3px;">🛠️ Amaliy Lablar (36)</h3>
+            <div id="labsProgressSummary" class="labs-progress-summary">0/36 Sim · ⭐ 0</div>
+          </div>
+
+          <div class="labs-progress-track">
+            <div id="labsProgressFill" class="labs-progress-fill" style="width:0%;"></div>
+          </div>
+
+          <div class="labs-filter-row" id="labsFilterRow">
+            <button type="button" class="labs-filter-pill active" data-filter="all" onclick="setLabFilter('all')">Barchasi (36)</button>
+            <button type="button" class="labs-filter-pill" data-filter="v1.1" onclick="setLabFilter('v1.1')">★ v1.1 (22)</button>
+            <button type="button" class="labs-filter-pill" data-filter="classic" onclick="setLabFilter('classic')">Klassik (14)</button>
+            <button type="button" class="labs-filter-pill" data-filter="todo" onclick="setLabFilter('todo')">🎯 Qolgan</button>
+          </div>
+
+          <div class="labs-search-wrap">
+            <input type="text" id="labsSearchInput" class="labs-search-input" placeholder="🔍 Lab qidirish (OSPF, LACP, VLAN, NAT...)" oninput="setLabSearch(this.value)">
+          </div>
 
           <div id="labsList" class="labs-list"></div>
 
@@ -2472,39 +2490,63 @@
 
           <div class="lab-title-area">
 
-            <div>
+            <div style="min-width:0; flex:1;">
 
-              <h2 id="labTitle" style="color:var(--text-main); font-size:1.4rem;">Lab 1</h2>
+              <div id="labMetaBadges" class="lab-meta-badges"></div>
 
-              <span style="font-size:0.85rem; color:var(--text-muted);">Cisco Packet Tracer uchun to'liq amaliy konfiguratsiya</span>
+              <h2 id="labTitle" style="color:var(--text-main); font-size:1.38rem; margin:4px 0 4px;">#1. Voice VLAN Configuration Sim 2</h2>
+
+              <div id="labSubtitle" style="font-size:0.85rem; color:var(--text-muted);">CLI Simulyator bilan 100% mos qo'llanma va yodlash studiyasi</div>
 
             </div>
 
-            <div style="display:flex; gap:8px;">
+            <div class="lab-header-actions">
 
-              <button class="btn-primary" onclick="copyLabCode()">📋 Nusxalash</button>
+              <button type="button" id="btnLabStudied" class="btn-secondary lab-studied-btn" onclick="toggleCurrentLabStudied()">☆ Yodladim</button>
 
-              <button class="btn-secondary" onclick="openLabInSimulator()">💻 CLI Simulyatorda Mashq Qilish</button>
+              <div class="lab-nav-arrows">
+                <button type="button" id="btnLabPrev" class="btn-secondary lab-arrow-btn" onclick="navigateLab(-1)" title="Oldingi laboratoriya">⬅️</button>
+                <button type="button" id="btnLabNext" class="btn-secondary lab-arrow-btn" onclick="navigateLab(1)" title="Keyingi laboratoriya">➡️</button>
+              </div>
+
+              <button type="button" class="btn-primary" onclick="openLabInSimulator()">💻 CLI Simulyatorda Boshlash</button>
 
             </div>
 
           </div>
+
+          <div id="labScenarioBox" class="lab-scenario-box"></div>
 
           <div id="labPtTopology"></div>
 
-          <div class="lab-section-title">📌 Bajarilishi kerak bo'lgan vazifalar (Tasks):</div>
+          <div id="labTrapsBox" style="display:none;"></div>
+
+          <div class="lab-section-header-row">
+            <div class="lab-section-title" style="margin:0;">📌 Vazifalar va Qisqa Formulalar (Tasks):</div>
+            <button type="button" id="btnToggleAllLabHints" class="btn-secondary lab-mini-btn" onclick="toggleAllLabHints()">💡 Barcha maslahatlarni ochish</button>
+          </div>
 
           <div id="labTasksBox" class="tasks-box"></div>
 
-          <div class="lab-section-title">💻 Cisco IOS Konfiguratsiyasi (Solution):</div>
-
-          <div class="code-block-wrapper">
-
-            <button class="btn-copy-code" onclick="copyLabCode()">Nusxalash</button>
-
-            <pre id="labSolutionCode" class="code-block"></pre>
-
+          <div class="lab-section-header-row">
+            <div class="lab-section-title" style="margin:0;">💻 Cisco IOS Konfiguratsiyasi &amp; Faol Yodlash:</div>
           </div>
+
+          <div class="lab-code-toolbar">
+            <div id="labDeviceTabs" class="lab-device-tabs"></div>
+            <div class="lab-code-actions">
+              <button type="button" id="btnLabRecallMode" class="btn-secondary lab-recall-btn" onclick="toggleLabRecallMode()">🧠 Yodlash Rejimi (Yashirish)</button>
+              <button type="button" id="btnCopyLabCode" class="btn-primary lab-mini-btn" onclick="copyLabCode()">📋 Nusxalash</button>
+            </div>
+          </div>
+
+          <div id="labRecallHintBar" class="lab-recall-hint-bar" style="display:none;">
+            🧠 <b>Faol yodlash yoqilgan:</b> Buyruqlarni yoddan eslab ko'ring, so'ng tekshirish uchun xiralashtirilgan qator ustiga bosing.
+          </div>
+
+          <div id="labSolutionContainer" class="lab-solution-container"></div>
+
+          <div id="labVerifyBox" class="lab-verify-box" style="display:none;"></div>
 
         </div>
 
@@ -2529,7 +2571,7 @@
 
         <p style="margin-bottom:20px; font-size:1.02rem; line-height:1.7;">
 
-          Sizning kompyuteringizda <b>Cisco Packet Tracer</b> o'rnatilgan. Ushbu dastur orqali 21 ta laboratoriyani qanday mustaqil bajarish bo'yicha bosqichlar:
+          Sizning kompyuteringizda <b>Cisco Packet Tracer</b> o'rnatilgan. Ushbu dastur orqali 36 ta laboratoriyani qanday mustaqil bajarish bo'yicha bosqichlar:
 
         </p>
 
@@ -2709,7 +2751,11 @@
 
   <script src="data.js?v=6.41"></script>
 
-  <script src="app.js?v=6.46"></script>
+  <script src="sim/labs-data.js?v=6.47"></script>
+
+  <script src="sim/labs-v11-data.js?v=6.47"></script>
+
+  <script src="app.js?v=6.47"></script>
 
 
   <!-- ========================================== -->
