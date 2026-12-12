@@ -43,7 +43,7 @@
       difficulty: 'Oson',
       timeMinutes: 15,
       referenceImage: 'images/v11-voice-vlan-2.png',
-      scenario: 'R1 has been pre-configured with all the necessary commands. All physical cabling is in place and verified. Connectivity to the end devices must be configured on SW-1 and SW-2.',
+      scenario: 'R1 has been pre-configured with all the necessary commands. All physical cabling is in place and verified. Connectivity to the end devices must be configured.',
       scenarioUz: 'R1 oldindan sozlangan. SW-1 va SW-2 da: PC1 (VLAN 10 Engineering) + IP Phone (VLAN 11), PC2 (VLAN 30), SW-1↔SW-2 o‘rtasida LLDP, SW-1→R1 portida (E0/2) CDP ni o‘chirish kerak.',
       topology: {
         zones: [
@@ -87,7 +87,7 @@
       tasks: [
         {
           id: 't1',
-          text: '1. Configure SW-1 switch port E0/1 to carry traffic for the Cisco IP phone (VLAN 11) and PC1 (VLAN 10).',
+          text: '1. Configure SW-1 switch port E0/1 to carry traffic for the Cisco IP phone and PC.',
           hintUz: 'SW-1: int e0/1 -> switchport mode access -> switchport access vlan 10 -> switchport voice vlan 11',
           check: d => {
             const i = d['SW-1'].interfaces['Ethernet0/1'];
@@ -96,7 +96,7 @@
         },
         {
           id: 't2',
-          text: '2. Configure SW-2 E0/1 to carry traffic for PC2 (VLAN 30).',
+          text: '2. Configure SW-2 E0/1 to carry traffic for PC2.',
           hintUz: 'SW-2: int e0/1 -> switchport mode access -> switchport access vlan 30',
           check: d => {
             const i = d['SW-2'].interfaces['Ethernet0/1'];
@@ -111,7 +111,7 @@
         },
         {
           id: 't4',
-          text: '4. Configure the link between SW-1 and SW-2 (E0/0) to use the vendor neutral neighbor discovery protocol (LLDP).',
+          text: '4. Configure the link between SW-1 and SW-2 to use the vendor-neutral neighbor discovery protocol.',
           hintUz: 'SW-1 va SW-2 da: lldp run; int e0/0 -> lldp transmit -> lldp receive',
           check: d => ['SW-1', 'SW-2'].every(id => {
             const s = d[id];
@@ -121,13 +121,13 @@
         },
         {
           id: 't5',
-          text: '5. Configure the link on SW-1 to R1 (E0/2) so that it does not allow the Cisco neighbor discovery protocol (CDP) to pass.',
+          text: '5. Configure the link on SW-1 to R1 so that it does not allow the Cisco neighbor discovery protocol to pass.',
           hintUz: 'SW-1: int e0/2 -> no cdp enable',
           check: d => d['SW-1'].cdpRun === true && d['SW-1'].interfaces['Ethernet0/2']?.cdpEnable === false
         },
         {
           id: 't6',
-          text: '6. Save the configuration on both SW-1 and SW-2.',
+          text: '6. Save the configuration.',
           hintUz: 'SW-1 va SW-2 da: copy running-config startup-config',
           check: d => d['SW-1'].saved && d['SW-2'].saved && d['SW-1'].dirty && d['SW-2'].dirty
         }
@@ -183,7 +183,7 @@ copy running-config startup-config`
       difficulty: 'O‘rtacha',
       timeMinutes: 15,
       referenceImage: 'images/v11-voice-vlan-lldp.png',
-      scenario: 'All physical cabling is in place and verified. Connectivity for Sw1 and Sw2 on ports E0/1, E0/2, and E0/3 must be configured and available for voice (VLAN 177 Voice_VLAN) and data (VLAN 77 User_VLAN) capabilities, with LLDP enabled on E0/0.',
+      scenario: 'All physical cabling is in place and verified. Connectivity for the switches on ports E0/1, E0/2, and E0/3 must be configured and available for voice and data capabilities.',
       scenarioUz: 'Sw1 va Sw2 da VLAN 77 (User_VLAN) va VLAN 177 (Voice_VLAN) yarating, E0/1–3 portlariga Data 77 + Voice 177 bering, va E0/0 da LLDP (lldp run + transmit/receive) yoqing.',
       topology: {
         zones: [{ x: 40, y: 18, w: 520, h: 184, label: 'Data VLAN 77 (User_VLAN) · Voice VLAN 177 (Voice_VLAN) · E0/1–3', color: '#00bceb' }],
@@ -216,13 +216,13 @@ copy running-config startup-config`
       tasks: [
         {
           id: 't1',
-          text: '1. Configure Sw1 and Sw2 with both VLANs: VLAN 77 (name User_VLAN) and VLAN 177 (name Voice_VLAN).',
+          text: '1. Configure Sw1 and Sw2 with both VLANs, naming them according to the VLAN Name provided in the topology.',
           hintUz: 'Sw1 va Sw2 da: vlan 77 -> name User_VLAN; vlan 177 -> name Voice_VLAN -> exit',
           check: d => ['Sw1', 'Sw2'].every(id => hasVlan(d[id], 77, /^User_VLAN$/) && hasVlan(d[id], 177, /^Voice_VLAN$/))
         },
         {
           id: 't2',
-          text: '2. Configure E0/1, E0/2, and E0/3 on both switches for Data VLAN 77 and Voice VLAN 177.',
+          text: '2. Configure the E0/1, E0/2, and E0/3 ports on both switches for both VLANs and ensure that Cisco IP phones and PCs pass traffic.',
           hintUz: 'Sw1 va Sw2 da: int range e0/1 - 3 -> switchport mode access -> switchport access vlan 77 -> switchport voice vlan 177',
           check: d => ['Sw1', 'Sw2'].every(id => ['Ethernet0/1', 'Ethernet0/2', 'Ethernet0/3'].every(p => {
             const i = d[id].interfaces[p];
@@ -231,7 +231,7 @@ copy running-config startup-config`
         },
         {
           id: 't3',
-          text: '3. Configure Sw1 and Sw2 to allow neighbor discovery via the vendor-neutral protocol (LLDP) on E0/0.',
+          text: '3. Configure Sw1 and Sw2 to allow neighbor discovery via the vendor-neutral protocol on E0/0.',
           hintUz: 'Sw1 va Sw2 da: lldp run; int e0/0 -> lldp transmit -> lldp receive',
           check: d => ['Sw1', 'Sw2'].every(id => {
             const s = d[id];
@@ -241,7 +241,7 @@ copy running-config startup-config`
         },
         {
           id: 't4',
-          text: '4. Save the configuration on both Sw1 and Sw2.',
+          text: '4. Save the configuration on both switches.',
           hintUz: 'copy running-config startup-config',
           check: d => d.Sw1.saved && d.Sw2.saved && d.Sw1.dirty && d.Sw2.dirty
         }
@@ -283,7 +283,7 @@ copy running-config startup-config`
       difficulty: 'O‘rtacha',
       timeMinutes: 15,
       referenceImage: 'images/v11-vlan-cdp-2.png',
-      scenario: 'All physical cabling is in place and verified. Connectivity for PC1 (VLAN 99), PC2 (VLAN DEFAULT), and PC3 (VLAN 99) must be established to SW-1, SW-2, and SW-3. Each PC port must be configured as an access port, VLAN 99 must be named FINANCIAL, CDP must be re-enabled on SW-1, and PC1 must not discover SW-1.',
+      scenario: 'Each port connecting to PC1, PC2, and PC3 must be configured as an end-user port allowing only its designated VLAN.',
       scenarioUz: '3 ta switchda VLAN 99 (FINANCIAL) yarating, E0/2 portlarni access qilib PC1/PC3 ni VLAN 99 ga, PC2 ni VLAN 1 (DEFAULT) ga biriktiring. SW-1 da CDP ni global yoqing (cdp run) va faqat E0/2 da o‘chiring (no cdp enable).',
       topology: {
         zones: [{ x: 20, y: 8, w: 560, h: 204, label: 'VLAN 99 = FINANCIAL · SW-1/SW-2/SW-3 Triangle · CDP', color: '#22c55e' }],
@@ -345,13 +345,13 @@ copy running-config startup-config`
       tasks: [
         {
           id: 't1',
-          text: '1. Configure VLAN 99 on all three switches (SW-1, SW-2, SW-3) and label it exactly as FINANCIAL.',
+          text: '1. Configure VLAN 99 on all three switches and label it exactly as FINANCIAL.',
           hintUz: 'SW-1, SW-2, SW-3 da: vlan 99 -> name FINANCIAL -> exit',
           check: d => ['SW-1', 'SW-2', 'SW-3'].every(id => hasVlan(d[id], 99, /^FINANCIAL$/))
         },
         {
           id: 't2',
-          text: '2. Configure the switch ports connecting to PC1 (SW-1 E0/2 -> VLAN 99), PC2 (SW-2 E0/2 -> VLAN 1), and PC3 (SW-3 E0/2 -> VLAN 99) as access ports.',
+          text: '2. Configure the switch ports connecting to PC1, PC2, and PC3.',
           hintUz: 'SW-1 va SW-3 int e0/2: switchport mode access + switchport access vlan 99; SW-2 int e0/2: switchport mode access (+ vlan 1)',
           check: d => d['SW-1'].interfaces['Ethernet0/2']?.mode === 'access' && d['SW-1'].interfaces['Ethernet0/2']?.accessVlan === 99 &&
                       d['SW-2'].interfaces['Ethernet0/2']?.mode === 'access' && d['SW-2'].interfaces['Ethernet0/2']?.accessVlan === 1 &&
@@ -359,19 +359,19 @@ copy running-config startup-config`
         },
         {
           id: 't3',
-          text: '3. Re-enable Cisco’s neighbor discovery protocol (CDP) globally on SW-1.',
+          text: '3. Cisco’s neighbor discovery protocol has been disabled on SW-1 and must be re-enabled.',
           hintUz: 'SW-1(config)# cdp run',
           check: d => d['SW-1'].cdpRun === true
         },
         {
           id: 't4',
-          text: '4. Configure SW-1 E0/2 so that PC1 cannot discover SW-1 (disable CDP on E0/2 only).',
+          text: '4. PC1 must not be able to discover SW-1.',
           hintUz: 'SW-1: int e0/2 -> no cdp enable',
           check: d => d['SW-1'].interfaces['Ethernet0/2']?.cdpEnable === false
         },
         {
           id: 't5',
-          text: '5. Save configurations on SW-1, SW-2, and SW-3.',
+          text: '5. Save the configurations.',
           hintUz: 'Barcha 3 ta switchda: copy running-config startup-config',
           check: d => ['SW-1', 'SW-2', 'SW-3'].every(id => d[id].saved && d[id].dirty)
         }
@@ -432,7 +432,7 @@ copy running-config startup-config`
       difficulty: 'O‘rtacha',
       timeMinutes: 15,
       referenceImage: 'images/v11-vlan-cdp-lldp.jpg',
-      scenario: 'R1 and R2 are pre-configured. Configure SW-1 (VLAN 15 OPS, PC1 on E0/1) and SW-2 (VLAN 66 ENGINEERING, PC2 on E0/1). On BOTH switches, configure E0/2 for LLDP only (no CDP) and E0/0 for CDP only (no LLDP).',
+      scenario: 'All physical cabling is in place and verified. R1 and R2 have been pre-configured with all necessary commands. Connectivity for the switches must be configured according to the topology.',
       scenarioUz: 'SW-1 da VLAN 15 (OPS) + E0/1 PC1, SW-2 da VLAN 66 (ENGINEERING) + E0/1 PC2 sozlang. Ikkala switchda: E0/2 da faqat LLDP (no cdp enable), E0/0 da faqat CDP (no lldp transmit/receive).',
       topology: {
         zones: [
@@ -492,14 +492,14 @@ copy running-config startup-config`
         },
         {
           id: 't3',
-          text: '3. Configure SW-1 E0/1 (PC1) as access VLAN 15 and SW-2 E0/1 (PC2) as access VLAN 66.',
+          text: '3. Configure the switch ports connecting to PC1 and PC2.',
           hintUz: 'SW-1 int e0/1: switchport mode access + switchport access vlan 15; SW-2 int e0/1: vlan 66',
           check: d => d['SW-1'].interfaces['Ethernet0/1']?.mode === 'access' && d['SW-1'].interfaces['Ethernet0/1']?.accessVlan === 15 &&
                       d['SW-2'].interfaces['Ethernet0/1']?.mode === 'access' && d['SW-2'].interfaces['Ethernet0/1']?.accessVlan === 66
         },
         {
           id: 't4',
-          text: '4. On BOTH SW-1 and SW-2: enable LLDP & CDP globally; configure E0/2 for LLDP only (no cdp enable) and E0/0 for CDP only (no lldp transmit/receive).',
+          text: '4. On both SW-1 and SW-2, configure E0/2 to support only the vendor-neutral neighbor discovery protocol, and configure E0/0 to support only the Cisco neighbor discovery protocol.',
           hintUz: 'SW-1, SW-2: lldp run; cdp run; int e0/2 -> lldp transmit, lldp receive, no cdp enable; int e0/0 -> no lldp transmit, no lldp receive, cdp enable',
           check: d => ['SW-1', 'SW-2'].every(id => {
             const s = d[id];
@@ -512,7 +512,7 @@ copy running-config startup-config`
         },
         {
           id: 't5',
-          text: '5. Save configurations on both SW-1 and SW-2.',
+          text: '5. Save the configurations.',
           hintUz: 'copy running-config startup-config',
           check: d => d['SW-1'].saved && d['SW-2'].saved && d['SW-1'].dirty && d['SW-2'].dirty
         }
@@ -580,7 +580,7 @@ copy running-config startup-config`
       difficulty: 'O‘rtacha',
       timeMinutes: 15,
       referenceImage: 'images/v11-vlan-config.png',
-      scenario: 'Configure Sw1 and Sw2 with VLANs 77 (IT_User_VLAN), 88 (HR_User_VLAN), 177 (IT_Voice_VLAN), and 188 (HR_Voice_VLAN). Assign access & voice VLANs to E0/1–3 per the table, enable LLDP on E0/0, and disable CDP/LLDP on E0/1–3.',
+      scenario: 'All physical cabling is in place and verified. Connectivity on E0/1, E0/2, and E0/3 of Sw1 and Sw2 must be configured to support IT and HR voice and data VLANs as shown in the topology.',
       scenarioUz: 'Sw1 va Sw2 da 4 ta VLAN (77, 88, 177, 188) yarating, jadval bo‘yicha E0/1–3 portlarga Data/Voice bering, E0/0 da LLDP yoqing va E0/1–3 da CDP hamda LLDP ni o‘chiring.',
       topology: {
         zones: [{ x: 30, y: 18, w: 540, h: 184, label: '77 IT_User · 88 HR_User · 177 IT_Voice · 188 HR_Voice', color: '#38bdf8' }],
@@ -613,7 +613,7 @@ copy running-config startup-config`
       tasks: [
         {
           id: 't1',
-          text: '1. Configure Sw1 and Sw2 with VLANs 77 (IT_User_VLAN), 88 (HR_User_VLAN), 177 (IT_Voice_VLAN), and 188 (HR_Voice_VLAN).',
+          text: '1. Configure Sw1 and Sw2 with the VLAN naming as indicated in the topology.',
           hintUz: 'Sw1 & Sw2: vlan 77 name IT_User_VLAN; vlan 88 name HR_User_VLAN; vlan 177 name IT_Voice_VLAN; vlan 188 name HR_Voice_VLAN',
           check: d => ['Sw1', 'Sw2'].every(id =>
             hasVlan(d[id], 77, /^IT_User_VLAN$/) && hasVlan(d[id], 88, /^HR_User_VLAN$/) &&
@@ -622,7 +622,7 @@ copy running-config startup-config`
         },
         {
           id: 't2',
-          text: '2. Assign access & voice VLANs on Sw1 (E0/1: 77+177, E0/2: 77, E0/3: 88+188) and Sw2 (E0/1: 88+188, E0/2: voice 177, E0/3: 77).',
+          text: '2. Assign the VLANs to the appropriate interfaces and set a non-trunking, non-tagged, single-VLAN for each interface according to the topology.',
           hintUz: 'Jadval bo‘yicha switchport mode access, switchport access vlan ... va switchport voice vlan ... bering.',
           check: d => {
             const s1 = d.Sw1.interfaces, s2 = d.Sw2.interfaces;
@@ -636,13 +636,13 @@ copy running-config startup-config`
         },
         {
           id: 't3',
-          text: '3. Enable LLDP globally and on E0/0 (lldp transmit & receive) on both Sw1 and Sw2.',
+          text: '3. Configure both switches to use the L2 vendor-neutral discovery protocol across the E0/0 interfaces.',
           hintUz: 'Sw1 & Sw2: lldp run; int e0/0 -> lldp transmit -> lldp receive',
           check: d => ['Sw1', 'Sw2'].every(id => d[id].lldpRun && d[id].interfaces['Ethernet0/0']?.lldpTransmit && d[id].interfaces['Ethernet0/0']?.lldpReceive)
         },
         {
           id: 't4',
-          text: '4. Disable neighbor discovery (no cdp enable, no lldp transmit, no lldp receive) on E0/1, E0/2, and E0/3 on both switches.',
+          text: '4. Configure interfaces E0/1, E0/2, and E0/3 on both switches so they do not pass any neighbor discovery protocol.',
           hintUz: 'Sw1 & Sw2: int range e0/1 - 3 -> no cdp enable -> no lldp transmit -> no lldp receive',
           check: d => ['Sw1', 'Sw2'].every(id => ['Ethernet0/1', 'Ethernet0/2', 'Ethernet0/3'].every(p =>
             d[id].interfaces[p]?.cdpEnable === false && d[id].interfaces[p]?.lldpTransmit === false && d[id].interfaces[p]?.lldpReceive === false
@@ -650,7 +650,7 @@ copy running-config startup-config`
         },
         {
           id: 't5',
-          text: '5. Save configurations on both Sw1 and Sw2.',
+          text: '5. Save the configurations.',
           hintUz: 'copy running-config startup-config',
           check: d => d.Sw1.saved && d.Sw2.saved && d.Sw1.dirty && d.Sw2.dirty
         }
@@ -738,7 +738,7 @@ copy running-config startup-config`
       difficulty: 'O‘rtacha',
       timeMinutes: 15,
       referenceImage: 'images/v11-allowed-native-lacp-1.png',
-      scenario: 'All physical cabling is in place and verified. Router R1 is configured and passing traffic for VLANs 5 and 6. All relevant ports are pre-configured as 802.1q trunks. Configure allowed VLANs, Native VLAN 77, and LACP Port-channel 34 across SW-1, SW-2, SW-3, and SW-4.',
+      scenario: 'All physical cabling is in place and verified. Router R1 is configured and passing traffic for VLANs 5 and 6. All relevant ports are pre-configured as 802.1Q trunks.',
       scenarioUz: 'Barcha trunklar oldindan 802.1q qilib sozlangan. SW-1 E0/0 ga faqat VLAN 5,6; SW-1/SW-2 E0/1 ga Native VLAN 77; SW-2 E0/2 ga faqat VLAN 6; SW-3 (active) va SW-4 (passive) E0/0-1 da Po34 LACP sozlang.',
       topology: {
         zones: [{ x: 40, y: 8, w: 520, h: 204, label: '802.1Q Trunks Pre-Configured · Native VLAN 77 · Po34 (LACP)', color: '#00bceb' }],
@@ -804,7 +804,7 @@ copy running-config startup-config`
         },
         {
           id: 't2',
-          text: '2. Configure both SW-1 and SW-2 E0/1 ports to send and receive untagged traffic over VLAN 77.',
+          text: '2. Configure both SW-1 and SW-2’s E0/1 ports to send and receive untagged traffic over VLAN 77.',
           hintUz: 'SW-1 va SW-2 da: int e0/1 -> switchport trunk native vlan 77',
           check: d => d['SW-1'].interfaces['Ethernet0/1']?.nativeVlan === 77 && d['SW-2'].interfaces['Ethernet0/1']?.nativeVlan === 77
         },
@@ -819,7 +819,7 @@ copy running-config startup-config`
         },
         {
           id: 't4',
-          text: '4. Configure SW-3 (active) and SW-4 (passive) ports E0/0 and E0/1 for LACP using designated Port-channel 34.',
+          text: '4. Configure both SW-3 and SW-4 ports E0/0 and E0/1 for link aggregation using the industry-standard protocol: SW-3 ports must immediately negotiate; SW-4 ports must not initiate negotiation; use the designated Port-channel number.',
           hintUz: 'SW-3: int range e0/0 - 1 -> channel-group 34 mode active; SW-4: channel-group 34 mode passive',
           check: d => ['Ethernet0/0', 'Ethernet0/1'].every(p =>
             d['SW-3'].interfaces[p]?.channelGroup?.id === 34 && d['SW-3'].interfaces[p]?.channelGroup?.mode === 'active' &&
@@ -828,7 +828,7 @@ copy running-config startup-config`
         },
         {
           id: 't5',
-          text: '5. Save configurations on SW-1, SW-2, SW-3, and SW-4.',
+          text: '5. Save the configurations.',
           hintUz: 'Barcha 4 ta switchda: copy running-config startup-config',
           check: d => ['SW-1', 'SW-2', 'SW-3', 'SW-4'].every(id => d[id].saved && d[id].dirty)
         }
@@ -886,7 +886,7 @@ copy running-config startup-config`
       difficulty: 'O‘rtacha',
       timeMinutes: 15,
       referenceImage: 'images/v11-allowed-native-lacp-2.png',
-      scenario: 'All ports on SW-1, SW-2, SW-3, and SW-4 are pre-configured as 802.1q trunks. Permit only allowed VLANs 56,77 on SW-1/SW-2 (E0/1–2) and SW-3/SW-4 (E0/2), set Native VLAN 99 on SW-1/SW-2 E0/1, and bundle SW-3/SW-4 E0/0–1 into LACP Po34 (both active).',
+      scenario: 'All physical cabling is in place and verified. All relevant ports are pre-configured as 802.1Q trunks.',
       scenarioUz: 'Barcha portlar oldindan 802.1q trunk. SW-1/SW-2 (E0/1–2) va SW-3/SW-4 (E0/2) da allowed vlan 56,77; SW-1/SW-2 E0/1 da native vlan 99; SW-3/SW-4 E0/0–1 da Po34 (ikkala tomon active) sozlang.',
       topology: {
         zones: [{ x: 40, y: 8, w: 520, h: 204, label: 'Allowed: 56, 77 · Untagged (Native): 99 · Po34 (LACP Active/Active)', color: '#38bdf8' }],
@@ -912,7 +912,7 @@ copy running-config startup-config`
       tasks: [
         {
           id: 't1',
-          text: '1. Configure both SW-1 and SW-2 ports E0/1 and E0/2 to permit only VLANs 56 and 77.',
+          text: '1. Configure both SW-1 and SW-2 ports E0/1 and E0/2 to permit only the allowed VLANs.',
           hintUz: 'SW-1 va SW-2 da: int range e0/1 - 2 -> switchport trunk allowed vlan 56,77',
           check: d => ['SW-1', 'SW-2'].every(id => ['Ethernet0/1', 'Ethernet0/2'].every(p => {
             const a = d[id].interfaces[p]?.allowedVlans;
@@ -921,7 +921,7 @@ copy running-config startup-config`
         },
         {
           id: 't2',
-          text: '2. Configure both SW-3 and SW-4 ports E0/2 to permit only VLANs 56 and 77.',
+          text: '2. Configure both SW-3 and SW-4 ports E0/2 to permit only the allowed VLANs.',
           hintUz: 'SW-3 va SW-4 da: int e0/2 -> switchport trunk allowed vlan 56,77',
           check: d => ['SW-3', 'SW-4'].every(id => {
             const a = d[id].interfaces['Ethernet0/2']?.allowedVlans;
@@ -936,7 +936,7 @@ copy running-config startup-config`
         },
         {
           id: 't4',
-          text: '4. Configure both SW-3 and SW-4 ports E0/0 and E0/1 for LACP Port-channel 34 with ALL ports immediately negotiating (mode active).',
+          text: '4. Configure both SW-3 and SW-4 ports E0/0 and E0/1 for link aggregation using the industry-standard protocol. All ports must immediately negotiate the link aggregation.',
           hintUz: 'SW-3 va SW-4 da: int range e0/0 - 1 -> channel-group 34 mode active',
           check: d => ['SW-3', 'SW-4'].every(id => ['Ethernet0/0', 'Ethernet0/1'].every(p =>
             d[id].interfaces[p]?.channelGroup?.id === 34 && d[id].interfaces[p]?.channelGroup?.mode === 'active'
@@ -944,7 +944,7 @@ copy running-config startup-config`
         },
         {
           id: 't5',
-          text: '5. Save configurations on SW-1, SW-2, SW-3, and SW-4.',
+          text: '5. Save the configurations.',
           hintUz: 'Barcha 4 ta switchda: copy running-config startup-config',
           check: d => ['SW-1', 'SW-2', 'SW-3', 'SW-4'].every(id => d[id].saved && d[id].dirty)
         }
@@ -985,7 +985,7 @@ copy running-config startup-config`
       difficulty: 'O‘rtacha',
       timeMinutes: 15,
       referenceImage: 'images/v11-trunking-lacp.png',
-      scenario: 'Task 1: Configure 802.1Q trunks between Sw1 and Sw2 on E0/0 and E0/1 with Native VLAN 45 and allowed VLANs 15,45. Task 2: Bundle E0/0 and E0/1 into LACP Port-channel 15 with both sides actively negotiating.',
+      scenario: 'All physical cabling is in place and verified. Configure trunking and link aggregation between Sw1 and Sw2 on ports E0/0 and E0/1.',
       scenarioUz: 'Sw1 va Sw2 da E0/0-1 portlarini 802.1Q trunk (Native VLAN 45, Allowed VLAN 15,45) qiling va ikkala tomonda ham "channel-group 15 mode active" bilan Po15 yarating.',
       topology: {
         zones: [{ x: 35, y: 8, w: 530, h: 204, label: 'Po 15 (LACP Active/Active) · 802.1Q · Native 45 · Allowed 15,45', color: '#00bceb' }],
@@ -1008,7 +1008,7 @@ copy running-config startup-config`
       tasks: [
         {
           id: 't1',
-          text: '1. Configure 802.1Q trunks on E0/0 and E0/1 (or Po15) on BOTH Sw1 and Sw2: Native VLAN 45 and allowed VLANs 15 and 45 only.',
+          text: '1. Configure trunks between Sw1 and Sw2 on ports E0/0 and E0/1 using the IEEE standard frame tagging method. Add VLAN 45 as untagged; only extend VLAN 15 and the untagged VLAN across the trunk.',
           hintUz: 'Sw1 & Sw2: int range e0/0 - 1 -> switchport trunk encapsulation dot1q -> switchport mode trunk -> switchport trunk native vlan 45 -> switchport trunk allowed vlan 15,45',
           check: d => [d.Sw1, d.Sw2].every(s => {
             const checkIf = (i) => i && i.trunkEncap === 'dot1q' && i.mode === 'trunk' && i.nativeVlan === 45 && hasAllowedVlan(i.allowedVlans, 15) && hasAllowedVlan(i.allowedVlans, 45) && !hasAllowedVlan(i.allowedVlans, 1);
@@ -1017,13 +1017,13 @@ copy running-config startup-config`
         },
         {
           id: 't2',
-          text: '2. Combine E0/0 and E0/1 into IEEE 802.3ad (LACP) Port-channel 15 with BOTH Sw1 and Sw2 negotiating (mode active).',
+          text: '2. On Sw1 and Sw2, use IEEE 802.3ad link aggregation. Combine E0/0 and E0/1 into a single logical link while leaving trunk configs intact. Assign number 15; both links must negotiate aggregation.',
           hintUz: 'Sw1 & Sw2: int range e0/0 - 1 -> channel-group 15 mode active',
           check: d => [d.Sw1, d.Sw2].every(s => ['Ethernet0/0', 'Ethernet0/1'].every(p => s.interfaces[p]?.channelGroup?.id === 15 && s.interfaces[p]?.channelGroup?.mode === 'active'))
         },
         {
           id: 't3',
-          text: '3. Save configurations on both Sw1 and Sw2.',
+          text: '3. Save the configurations.',
           hintUz: 'copy running-config startup-config',
           check: d => d.Sw1.saved && d.Sw2.saved && d.Sw1.dirty && d.Sw2.dirty
         }
@@ -1057,7 +1057,7 @@ copy running-config startup-config`
       difficulty: 'O‘rtacha',
       timeMinutes: 15,
       referenceImage: 'images/v11-8021q-lacp.png',
-      scenario: 'Task 1: Configure 802.1Q trunks between SW1 and SW2 on E0/0 and E0/1 allowing only the PC VLANs (10 and 30). Task 2: Bundle E0/0 and E0/1 into IEEE 802.3ad (LACP) Port-channel 10 with both sides actively negotiating.',
+      scenario: 'All physical cabling is in place and verified. PCs are pre-configured with IP addresses and must remain unchanged.',
       scenarioUz: 'SW1 va SW2 da E0/0-1 portlarini 802.1Q trunk (faqat PC VLANlari: 10,30) qiling va ikkala switchda "channel-group 10 mode active" bilan PO 10 yarating.',
       topology: {
         zones: [{ x: 35, y: 8, w: 530, h: 204, label: 'PO 10 (LACP Active/Active) · 802.1Q Trunk · Allowed VLANs 10, 30', color: '#22c55e' }],
@@ -1084,7 +1084,7 @@ copy running-config startup-config`
       tasks: [
         {
           id: 't1',
-          text: '1. Configure 802.1Q trunks on E0/0 and E0/1 (or Po10) on BOTH SW1 and SW2, allowing ONLY VLANs 10 and 30.',
+          text: '1. Configure the trunks between SW1 and SW2 on ports E0/0 and E0/1 using the IEEE standard frame tagging method. Only the VLANs for the PCs should be permitted across the trunks.',
           hintUz: 'SW1 & SW2: int range e0/0 - 1 -> switchport trunk encapsulation dot1q -> switchport mode trunk -> switchport trunk allowed vlan 10,30',
           check: d => [d.SW1, d.SW2].every(s => {
             const ok = (i) => i && i.trunkEncap === 'dot1q' && i.mode === 'trunk' && hasAllowedVlan(i.allowedVlans, 10) && hasAllowedVlan(i.allowedVlans, 30) && !hasAllowedVlan(i.allowedVlans, 1);
@@ -1093,13 +1093,13 @@ copy running-config startup-config`
         },
         {
           id: 't2',
-          text: '2. Combine E0/0 and E0/1 into IEEE 802.3ad (LACP) Port-channel 10 with BOTH SW1 and SW2 negotiating (mode active).',
+          text: '2. On SW1 and SW2, use IEEE 802.3ad link aggregation. Assign number 10 to the link. Combine E0/0 and E0/1 into a single logical link. Both links must negotiate aggregation.',
           hintUz: 'SW1 & SW2: int range e0/0 - 1 -> channel-group 10 mode active',
           check: d => [d.SW1, d.SW2].every(s => ['Ethernet0/0', 'Ethernet0/1'].every(p => s.interfaces[p]?.channelGroup?.id === 10 && s.interfaces[p]?.channelGroup?.mode === 'active'))
         },
         {
           id: 't3',
-          text: '3. Save configurations on both SW1 and SW2.',
+          text: '3. Save the configurations.',
           hintUz: 'copy running-config startup-config',
           check: d => d.SW1.saved && d.SW2.saved && d.SW1.dirty && d.SW2.dirty
         }
@@ -1131,7 +1131,7 @@ copy running-config startup-config`
       difficulty: 'Qiyin',
       timeMinutes: 15,
       referenceImage: 'images/v11-8021q-native-lacp.png',
-      scenario: 'SW-1 is pre-configured and inaccessible. On SW-2 and SW-3: (1) Configure E0/0 as 802.1Q trunk allowing VLAN 10 with untagged Native VLAN 11, (2) Configure E0/2 and E0/3 as 802.1Q trunks tagging all VLANs, (3) Bundle E0/2–3 into LACP Po23 (SW-2 passive, SW-3 active).',
+      scenario: 'Switch SW-1 is pre-configured and inaccessible. Configure SW-2 and SW-3 according to the requirements below.',
       scenarioUz: 'SW-1 yopiq. SW-2 va SW-3 da: E0/0 ni 802.1Q trunk (allowed 10, native 11, untagged), E0/2–3 ni 802.1Q trunk (barcha VLANlar tagged: vlan dot1q tag native) va Po23 LACP (SW-2 passive, SW-3 active) qiling.',
       topology: {
         zones: [{ x: 40, y: 8, w: 520, h: 204, label: 'SW-1 (Locked) · E0/0: V10 + Native 11 · Po23: SW-2 Passive / SW-3 Active', color: '#a78bfa' }],
@@ -1153,7 +1153,7 @@ copy running-config startup-config`
       tasks: [
         {
           id: 't1',
-          text: '1. Configure SW-2 and SW-3 E0/0 as 802.1Q trunks allowing VLAN 10 (only tag VLAN 10).',
+          text: '1. Configure SW-2 and SW-3 ports E0/0 to use the industry-standard encapsulation method for trunking and only tag VLAN 10.',
           hintUz: 'SW-2 & SW-3: int e0/0 -> switchport trunk encapsulation dot1q -> switchport mode trunk -> switchport trunk allowed vlan 10',
           check: d => ['SW-2', 'SW-3'].every(id => {
             const i = d[id].interfaces['Ethernet0/0'];
@@ -1162,13 +1162,13 @@ copy running-config startup-config`
         },
         {
           id: 't2',
-          text: '2. Configure SW-2 and SW-3 E0/0 to send and receive untagged traffic over Native VLAN 11.',
+          text: '2. Configure SW-2 and SW-3 ports E0/0 to send and receive untagged traffic over VLAN 11.',
           hintUz: 'SW-2 & SW-3: int e0/0 -> switchport trunk native vlan 11 (va agar global vlan dot1q tag native yoqilgan bo‘lsa: no switchport trunk native vlan tag)',
           check: d => ['SW-2', 'SW-3'].every(id => d[id].interfaces['Ethernet0/0']?.nativeVlan === 11)
         },
         {
           id: 't3',
-          text: '3. Configure SW-2 and SW-3 E0/2 and E0/3 as 802.1Q trunks tagging all VLANs (vlan dot1q tag native + no switchport trunk native vlan tag on E0/0).',
+          text: '3. Configure SW-2 and SW-3 ports E0/2 and E0/3 to use the industry-standard encapsulation method for trunking and tag all VLANs.',
           hintUz: 'int range e0/2 - 3 -> sw t e dot1q -> sw m t; global: vlan dot1q tag native; int e0/0 -> no switchport trunk native vlan tag',
           check: d => ['SW-2', 'SW-3'].every(id => {
             const s = d[id];
@@ -1180,7 +1180,7 @@ copy running-config startup-config`
         },
         {
           id: 't4',
-          text: '4. Configure LACP Port-channel 23 on E0/2 and E0/3: SW-2 must NOT initiate (passive), SW-3 must immediately negotiate (active).',
+          text: '4. Configure SW-2 and SW-3 ports E0/2 and E0/3 for link aggregation using the industry-standard protocol: SW-2 ports must not initiate; SW-3 ports must immediately negotiate; use the designated Port-channel number.',
           hintUz: 'SW-2: int range e0/2 - 3 -> channel-group 23 mode passive; SW-3: channel-group 23 mode active',
           check: d => ['Ethernet0/2', 'Ethernet0/3'].every(p =>
             d['SW-2'].interfaces[p]?.channelGroup?.id === 23 && d['SW-2'].interfaces[p]?.channelGroup?.mode === 'passive' &&
@@ -1189,7 +1189,7 @@ copy running-config startup-config`
         },
         {
           id: 't5',
-          text: '5. Save configurations on both SW-2 and SW-3.',
+          text: '5. Save the configurations.',
           hintUz: 'copy running-config startup-config',
           check: d => d['SW-2'].saved && d['SW-3'].saved && d['SW-2'].dirty && d['SW-3'].dirty
         }
@@ -1244,7 +1244,7 @@ copy running-config startup-config`
       difficulty: 'O‘rtacha',
       timeMinutes: 15,
       referenceImage: 'images/v11-ipv4-ipv6-conn.png',
-      scenario: 'Configure IPv4 and IPv6 connectivity between R1 and R2 on Ethernet0/1. Use the next usable /28 from 192.168.180.0/24 (192.168.180.0/28 is unavailable): R1 gets the first usable host, R2 gets the last usable host. Configure IPv6 2001:db8:acca::1/64 on R1 and ::2/64 on R2, and verify ping.',
+      scenario: 'All physical cabling is in place and verified. IPv4 and IPv6 connectivity must be configured between R1 and R2 on Ethernet0/1.',
       scenarioUz: 'R1 va R2 E0/1 portlariga 192.168.180.0/28 dan KEYINGI /28 tarmoq (192.168.180.16/28) dan R1 ga 1-host (.17), R2 ga oxirgi host (.30) hamda IPv6 (2001:db8:acca::1/64 va ::2/64) bering va no shutdown qiling.',
       topology: {
         zones: [{ x: 35, y: 18, w: 530, h: 184, label: 'Next /28: 192.168.180.16/28 (.17 – .30) · IPv6: 2001:db8:acca::/64', color: '#38bdf8' }],
@@ -1261,26 +1261,26 @@ copy running-config startup-config`
       tasks: [
         {
           id: 't1',
-          text: '1. Configure R1 E0/1 with the first usable host of the next /28 subnet (192.168.180.17 255.255.255.240) and bring it up (no shutdown).',
+          text: '1. Using Ethernet0/1 on R1 and R2, configure the next usable /28 from the 192.168.180.0/24 range (192.168.180.0/28 is unavailable). Configure R1 with the first usable host address.',
           hintUz: '192.168.180.0/28 band -> keyingi subnet 192.168.180.16/28. 1-host = 192.168.180.17, mask 255.255.255.240.',
           check: d => { const i = d.R1.interfaces['Ethernet0/1']; return i && i.ip === '192.168.180.17' && i.mask === '255.255.255.240' && !i.shutdown; }
         },
         {
           id: 't2',
-          text: '2. Configure R2 E0/1 with the last usable host of the /28 subnet (192.168.180.30 255.255.255.240) and bring it up (no shutdown).',
+          text: '2. Configure R2 Ethernet0/1 with the last usable host address in the IPv4 /28 subnet.',
           hintUz: '192.168.180.16..31 oralig‘ida broadcast = .31, oxirgi usable host = 192.168.180.30.',
           check: d => { const i = d.R2.interfaces['Ethernet0/1']; return i && i.ip === '192.168.180.30' && i.mask === '255.255.255.240' && !i.shutdown; }
         },
         {
           id: 't3',
-          text: '3. Configure IPv6 2001:db8:acca::1/64 on R1 E0/1 and 2001:db8:acca::2/64 on R2 E0/1.',
+          text: '3. For the IPv6 /64 subnet, configure R1 and R2 Ethernet0/1 with the IPv6 addressing provided in the topology.',
           hintUz: 'R1 int e0/1: ipv6 address 2001:db8:acca::1/64; R2 int e0/1: ipv6 address 2001:db8:acca::2/64',
           check: d => d.R1.interfaces['Ethernet0/1']?.ipv6.some(a => /^2001:0?DB8:ACCA::1\/64$/i.test(a)) &&
                       d.R2.interfaces['Ethernet0/1']?.ipv6.some(a => /^2001:0?DB8:ACCA::2\/64$/i.test(a))
         },
         {
           id: 't4',
-          text: '4. Save configurations on both R1 and R2.',
+          text: '4. Verify connectivity and save the configurations.',
           hintUz: 'R1 va R2 da: copy running-config startup-config',
           check: d => d.R1.saved && d.R2.saved && d.R1.dirty && d.R2.dirty
         }
@@ -1322,7 +1322,7 @@ copy running-config startup-config`
       difficulty: 'O‘rtacha',
       timeMinutes: 15,
       referenceImage: 'images/v11-ipv4-ipv6-assign-1.png',
-      scenario: 'Configure IPv4 (10.0.12.4/30) and IPv6 (2001:db8:12::/126) on E0/0 between R1 and R2. R1 gets the first usable host address and R2 gets the last usable host address for both IPv4 and IPv6 (do NOT assign the IPv6 subnet-router anycast address ::0). Verify connectivity with ping.',
+      scenario: 'Configure IPv4 and IPv6 addressing on Ethernet0/0 between R1 and R2 using the subnets provided in the topology (IPv4: 10.0.12.4/30, IPv6: 2001:db8:12::/126).',
       scenarioUz: 'R1 va R2 E0/0 portlariga IPv4 (10.0.12.4/30 -> R1 .5, R2 .6) va IPv6 (2001:db8:12::/126 -> R1 ::1, R2 ::3, chunki IPv6 da broadcast yo‘q!) bering va no shutdown qiling.',
       topology: {
         zones: [{ x: 35, y: 18, w: 530, h: 184, label: 'IPv4: 10.0.12.4/30 (.5 – .6) · IPv6: 2001:db8:12::/126 (::1 – ::3)', color: '#38bdf8' }],
@@ -1339,21 +1339,21 @@ copy running-config startup-config`
       tasks: [
         {
           id: 't1',
-          text: '1. Configure IPv4 on E0/0: R1 with first usable host (10.0.12.5 255.255.255.252) and R2 with last usable host (10.0.12.6 255.255.255.252), both no shutdown.',
+          text: '1. Configure R1 with the first usable host IP address in the IPv4 network. Configure R2 with the last usable host IP address in the IPv4 network.',
           hintUz: '10.0.12.4/30 -> network .4, broadcast .7. R1 = 10.0.12.5, R2 = 10.0.12.6, mask 255.255.255.252 + no shut.',
           check: d => d.R1.interfaces['Ethernet0/0']?.ip === '10.0.12.5' && d.R1.interfaces['Ethernet0/0']?.mask === '255.255.255.252' && !d.R1.interfaces['Ethernet0/0']?.shutdown &&
                       d.R2.interfaces['Ethernet0/0']?.ip === '10.0.12.6' && d.R2.interfaces['Ethernet0/0']?.mask === '255.255.255.252' && !d.R2.interfaces['Ethernet0/0']?.shutdown
         },
         {
           id: 't2',
-          text: '2. Configure IPv6 on E0/0 (no anycast ::0): R1 with first usable host (2001:db8:12::1/126) and R2 with last usable host (2001:db8:12::3/126).',
+          text: '2. Do not assign the subnet router anycast address to either router. Configure R1 with the first usable host IP address and R2 with the last usable host IP address in the IPv6 network.',
           hintUz: '2001:db8:12::/126 da 4 ta manzil bor: ::0 (anycast), ::1, ::2, ::3. IPv6 da broadcast yo‘q -> oxirgisi ::3!',
           check: d => d.R1.interfaces['Ethernet0/0']?.ipv6.some(a => /^2001:0?DB8:12::1\/126$/i.test(a)) &&
                       d.R2.interfaces['Ethernet0/0']?.ipv6.some(a => /^2001:0?DB8:12::3\/126$/i.test(a))
         },
         {
           id: 't3',
-          text: '3. Save configurations on both R1 and R2.',
+          text: '3. Verify connectivity using ping and save the configurations.',
           hintUz: 'R1 va R2 da: copy running-config startup-config',
           check: d => d.R1.saved && d.R2.saved && d.R1.dirty && d.R2.dirty
         }
@@ -1395,7 +1395,7 @@ copy running-config startup-config`
       difficulty: 'O‘rtacha',
       timeMinutes: 15,
       referenceImage: 'images/v11-ipv4-ipv6-assign-2.png',
-      scenario: 'Configure IPv4 (192.168.168.192/28) and IPv6 (2001:db8:12::60/125) on E0/1 between R1 and R2. R1 gets the first usable host and R2 gets the last usable host for both IPv4 and IPv6 (do NOT assign subnet-router anycast ::60). Verify with ping.',
+      scenario: 'Configure IPv4 and IPv6 addressing on Ethernet0/1 between R1 and R2 using the subnets provided in the topology (IPv4: 192.168.168.192/28, IPv6: 2001:db8:12::60/125).',
       scenarioUz: 'R1 va R2 E0/1 portlariga IPv4 (192.168.168.192/28 -> R1 .193, R2 .206) va IPv6 (2001:db8:12::60/125 -> R1 ::61, R2 ::67) bering va no shutdown qiling.',
       topology: {
         zones: [{ x: 35, y: 18, w: 530, h: 184, label: 'IPv4: 192.168.168.192/28 (.193–.206) · IPv6: 2001:db8:12::60/125 (::61–::67)', color: '#a78bfa' }],
@@ -1412,21 +1412,21 @@ copy running-config startup-config`
       tasks: [
         {
           id: 't1',
-          text: '1. Configure IPv4 on E0/1: R1 = 192.168.168.193 255.255.255.240, R2 = 192.168.168.206 255.255.255.240, both no shutdown.',
+          text: '1. Configure R1 with the first usable host IP address in the IPv4 network. Configure R2 with the last usable host IP address in the IPv4 network.',
           hintUz: '192.168.168.192/28 -> 192..207 (.192 network, .207 broadcast). 1-host = .193, oxirgisi = .206, maska 255.255.255.240.',
           check: d => d.R1.interfaces['Ethernet0/1']?.ip === '192.168.168.193' && d.R1.interfaces['Ethernet0/1']?.mask === '255.255.255.240' && !d.R1.interfaces['Ethernet0/1']?.shutdown &&
                       d.R2.interfaces['Ethernet0/1']?.ip === '192.168.168.206' && d.R2.interfaces['Ethernet0/1']?.mask === '255.255.255.240' && !d.R2.interfaces['Ethernet0/1']?.shutdown
         },
         {
           id: 't2',
-          text: '2. Configure IPv6 on E0/1 (no anycast ::60): R1 = 2001:db8:12::61/125 and R2 = 2001:db8:12::67/125.',
+          text: '2. Do not assign the subnet router anycast address to either router. Configure R1 with the first usable host IP address and R2 with the last usable host IP address in the IPv6 network.',
           hintUz: '/125 da 2^3 = 8 ta manzil bor: ::60 (anycast) .. ::67. 1-host = ::61, oxirgisi = ::67!',
           check: d => d.R1.interfaces['Ethernet0/1']?.ipv6.some(a => /^2001:0?DB8:12::61\/125$/i.test(a)) &&
                       d.R2.interfaces['Ethernet0/1']?.ipv6.some(a => /^2001:0?DB8:12::67\/125$/i.test(a))
         },
         {
           id: 't3',
-          text: '3. Save configurations on both R1 and R2.',
+          text: '3. Verify connectivity using ping and save the configurations.',
           hintUz: 'copy running-config startup-config',
           check: d => d.R1.saved && d.R2.saved && d.R1.dirty && d.R2.dirty
         }
@@ -1467,7 +1467,7 @@ copy running-config startup-config`
       difficulty: 'O‘rtacha',
       timeMinutes: 15,
       referenceImage: 'images/v11-static-4.jpg',
-      scenario: 'All physical cabling is in place. Router R4 and PC1 (10.0.41.10) are fully configured and inaccessible. Configure host static routing (primary via R2, floating backup via R3) on R1 to reach ONLY PC1, and default routes on R1 and R3 to ISP (209.165.201.1) using the least number of hops.',
+      scenario: 'All physical cabling is in place. Router R4 and PC1 are fully configured and inaccessible.',
       scenarioUz: 'R4 va PC1 (10.0.41.10) yopiq. R1 da faqat PC1 (/32) uchun R2 orqali asosiy va R3 orqali zaxira (floating) marshrut, R1 va R3 da esa Internet (ISP 209.165.201.1) ga eng qisqa default marshrut yozing.',
       topology: {
         zones: [{ x: 25, y: 8, w: 550, h: 204, label: 'ISP: 209.165.201.1 · R3 E0/2: .3 · PC1: 10.0.41.10/32', color: '#38bdf8' }],
@@ -1515,26 +1515,26 @@ copy running-config startup-config`
       tasks: [
         {
           id: 't1',
-          text: '1. Configure static routing to ensure R1 prefers the path through R2 (10.0.12.2) to reach ONLY PC1 (10.0.41.10/32).',
+          text: '1. Configure static routing to ensure R1 prefers the path through R2 to reach only PC1 on R4’s LAN.',
           hintUz: 'R1: ip route 10.0.41.10 255.255.255.255 10.0.12.2 ("only PC1" = /32 maska!)',
           check: d => d.R1.ipRoutes.some(r => r.dest === '10.0.41.10' && r.mask === '255.255.255.255' && r.nextHop === '10.0.12.2' && (!r.ad || r.ad === 1))
         },
         {
           id: 't2',
-          text: '2. Configure a floating static backup route on R1 through R3 (10.0.13.3) to PC1 (AD > 1, e.g. 254).',
+          text: '2. Configure static routing that ensures traffic sourced from R1 will take an alternate path through R3 to PC1 in the event of an outage along the primary path.',
           hintUz: 'R1: ip route 10.0.41.10 255.255.255.255 10.0.13.3 254',
           check: d => d.R1.ipRoutes.some(r => r.dest === '10.0.41.10' && r.mask === '255.255.255.255' && r.nextHop === '10.0.13.3' && r.ad && r.ad > 1 && r.ad <= 254)
         },
         {
           id: 't3',
-          text: '3. Configure default routes on R1 (via 10.0.13.3) and R3 (via 209.165.201.1) to the Internet using the least number of hops.',
+          text: '3. Configure default routes on R1 and R3 to the Internet using the least number of hops.',
           hintUz: 'R1: ip route 0.0.0.0 0.0.0.0 10.0.13.3; R3: ip route 0.0.0.0 0.0.0.0 209.165.201.1',
           check: d => d.R1.ipRoutes.some(r => r.dest === '0.0.0.0' && r.mask === '0.0.0.0' && r.nextHop === '10.0.13.3') &&
                       d.R3.ipRoutes.some(r => r.dest === '0.0.0.0' && r.mask === '0.0.0.0' && r.nextHop === '209.165.201.1')
         },
         {
           id: 't4',
-          text: '4. Save configurations on R1 and R3.',
+          text: '4. Save the configurations.',
           hintUz: 'R1 va R3 da: copy running-config startup-config',
           check: d => d.R1.saved && d.R3.saved && d.R1.dirty && d.R3.dirty
         }
@@ -1572,7 +1572,7 @@ copy running-config startup-config`
       difficulty: 'Qiyin',
       timeMinutes: 15,
       referenceImage: 'images/v11-static-5.png',
-      scenario: 'Task 1: Configure a host route on R5 to 10.200.220.6/32 via R1 (10.100.110.1) and a primary default route on R1 via R3 (10.133.13.3). Task 2: Configure a floating default route on R1 via R2 (10.122.12.2) with AD 225, a return route on R2 to 10.100.110.0/25 via 10.122.12.1, and shut down R1 E0/1.',
+      scenario: 'Refer to the topology. R3 and R6 are pre-configured and inaccessible. Configure static routing and verify failover between R5, R1, and R2.',
       scenarioUz: 'R5 da 10.200.220.6/32 host route (10.100.110.1 orqali); R1 da R3 (10.133.13.3) orqali asosiy va R2 (10.122.12.2, AD 225) orqali zaxira default route; R2 da 10.100.110.0/25 qaytish marshruti; R1 E0/1 ni shutdown qiling.',
       topology: {
         zones: [{ x: 25, y: 8, w: 550, h: 204, label: 'R5 -> R1 -> (R3 Primary / R2 Backup AD 225) -> R4 -> R6 (10.200.220.6)', color: '#22c55e' }],
@@ -1619,31 +1619,31 @@ copy running-config startup-config`
       tasks: [
         {
           id: 't1',
-          text: '1. Configure a host route on R5 for destination 10.200.220.6/32 via 10.100.110.1.',
+          text: '1. Configure a host route on R5 for the destination of 10.200.220.6.',
           hintUz: 'R5: ip route 10.200.220.6 255.255.255.255 10.100.110.1',
           check: d => d.R5.ipRoutes.some(r => r.dest === '10.200.220.6' && r.mask === '255.255.255.255' && r.nextHop === '10.100.110.1')
         },
         {
           id: 't2',
-          text: '2. Configure a primary static default route on R1 preferring R3 (10.133.13.3).',
+          text: '2. Configure a static default route on R1 preferring the path through R3 towards R6.',
           hintUz: 'R1: ip route 0.0.0.0 0.0.0.0 10.133.13.3',
           check: d => d.R1.ipRoutes.some(r => r.dest === '0.0.0.0' && r.mask === '0.0.0.0' && r.nextHop === '10.133.13.3' && (!r.ad || r.ad === 1))
         },
         {
           id: 't3',
-          text: '3. Configure a floating static default route on R1 preferring R2 (10.122.12.2) with AD 225.',
+          text: '3. Configure a floating static default route on R1 preferring R2 towards R6 if the link to R3 fails (AD = 225).',
           hintUz: 'R1: ip route 0.0.0.0 0.0.0.0 10.122.12.2 225',
           check: d => d.R1.ipRoutes.some(r => r.dest === '0.0.0.0' && r.mask === '0.0.0.0' && r.nextHop === '10.122.12.2' && r.ad === 225)
         },
         {
           id: 't4',
-          text: '4. Configure a static return route on R2 towards 10.100.110.0/25 (255.255.255.128) via 10.122.12.1.',
+          text: '4. Configure a static route on R2 to forward return traffic towards 10.100.110.0/25.',
           hintUz: 'R2: ip route 10.100.110.0 255.255.255.128 10.122.12.1',
           check: d => d.R2.ipRoutes.some(r => r.dest === '10.100.110.0' && r.mask === '255.255.255.128' && r.nextHop === '10.122.12.1')
         },
         {
           id: 't5',
-          text: '5. Shut down R1 E0/1 and save configurations on R1, R2, and R5.',
+          text: '5. Shut down interface E0/1 on R1 to verify failover, and save the configurations.',
           hintUz: 'R1: int e0/1 -> shutdown; R1, R2, R5 da: copy running-config startup-config',
           check: d => d.R1.interfaces['Ethernet0/1']?.shutdown === true && d.R1.saved && d.R2.saved && d.R5.saved && d.R1.dirty && d.R2.dirty && d.R5.dirty
         }
@@ -1689,7 +1689,7 @@ copy running-config startup-config`
       difficulty: 'O‘rtacha',
       timeMinutes: 15,
       referenceImage: 'images/v11-static-6.jpg',
-      scenario: 'Routers R3 and R4 are fully configured and inaccessible. Configure: (1) default route on R2 to ISP (209.165.200.225), (2) default route on R1 to ISP via R2 (10.0.12.2), (3) host route on R2 to Server 10.0.41.10/32 via e0/1, (4) LAN route on R1 to 10.0.41.0/24 preferring R3 via e0/1.',
+      scenario: 'Routers R3 and R4 are fully configured and inaccessible.',
       scenarioUz: 'R3 va R4 yopiq. R2 va R1 da ISP ga default route, R2 da Server (10.0.41.10/32) ga e0/1 orqali host route, R1 da esa LAN (10.0.41.0/24) ga R3 (e0/1) orqali marshrut yozing.',
       topology: {
         zones: [{ x: 25, y: 8, w: 550, h: 204, label: 'ISP: 209.165.200.225 · R2 E0/2: .226 · Server: 10.0.41.10', color: '#a78bfa' }],
@@ -1731,31 +1731,31 @@ copy running-config startup-config`
       tasks: [
         {
           id: 't1',
-          text: '1. Configure a default route on R2 to the ISP (209.165.200.225).',
+          text: '1. Configure a default route on R2 to the ISP.',
           hintUz: 'R2: ip route 0.0.0.0 0.0.0.0 209.165.200.225',
           check: d => d.R2.ipRoutes.some(r => r.dest === '0.0.0.0' && r.mask === '0.0.0.0' && (r.nextHop === '209.165.200.225' || /^e(t|th|thernet)?0\/2$/i.test(r.nextHop)))
         },
         {
           id: 't2',
-          text: '2. Configure a default route on R1 to the ISP via R2 (10.0.12.2).',
+          text: '2. Configure a default route on R1 to the ISP.',
           hintUz: 'R1: ip route 0.0.0.0 0.0.0.0 10.0.12.2',
           check: d => d.R1.ipRoutes.some(r => r.dest === '0.0.0.0' && r.mask === '0.0.0.0' && (r.nextHop === '10.0.12.2' || /^e(t|th|thernet)?0\/0$/i.test(r.nextHop)))
         },
         {
           id: 't3',
-          text: '3. Configure R2 with a host route to the Server at 10.0.41.10/32 via exit interface e0/1.',
+          text: '3. Configure R2 with a route to the Server at 10.0.41.10.',
           hintUz: 'R4 yopiq bo‘lgani uchun chiqish interfeysi ishlatiladi: R2: ip route 10.0.41.10 255.255.255.255 e0/1',
           check: d => d.R2.ipRoutes.some(r => r.dest === '10.0.41.10' && r.mask === '255.255.255.255' && (/^e(t|th|thernet)?0\/1$/i.test(r.nextHop) || r.nextHop === '10.0.24.4'))
         },
         {
           id: 't4',
-          text: '4. Configure R1 with a route to the LAN (10.0.41.0/24) preferring R3 via exit interface e0/1.',
+          text: '4. Configure R1 with a route to the LAN that prefers R3 as the primary path to the LAN.',
           hintUz: 'R3 yopiq bo‘lgani uchun: R1: ip route 10.0.41.0 255.255.255.0 e0/1',
           check: d => d.R1.ipRoutes.some(r => r.dest === '10.0.41.0' && r.mask === '255.255.255.0' && (/^e(t|th|thernet)?0\/1$/i.test(r.nextHop) || r.nextHop === '10.0.13.3'))
         },
         {
           id: 't5',
-          text: '5. Save configurations on both R1 and R2.',
+          text: '5. Save the configurations.',
           hintUz: 'copy running-config startup-config',
           check: d => d.R1.saved && d.R2.saved && d.R1.dirty && d.R2.dirty
         }
@@ -1792,7 +1792,7 @@ copy running-config startup-config`
       difficulty: 'Qiyin',
       timeMinutes: 15,
       referenceImage: 'images/v11-ospf-2.png',
-      scenario: 'Task 1: Configure OSPF Area 0 with Process ID 110 on R1 (e0/2), R2 (e0/1), R3 (e0/0), and Sw101 (Vlan101) directly under their interfaces (do NOT use the network command). Task 2: Configure R1 to always be DR (priority 255), Sw101 always BDR (priority 1–254, e.g. 254), and R2 & R3 not to participate (priority 0).',
+      scenario: 'All physical cabling is in place and IP addressing is pre-configured on R1, R2, R3, and Sw101.',
       scenarioUz: 'Barcha 4 ta qurilmada (R1 e0/2, R2 e0/1, R3 e0/0, Sw101 vlan101) interfeys ichida "ip ospf 110 area 0" bering (network buyrug‘isiz!). R1 priority 255 (DR), Sw101 priority 254 (BDR), R2 va R3 priority 0.',
       topology: {
         zones: [{ x: 35, y: 8, w: 530, h: 204, label: 'OSPF Process 110 · Area 0 · VLAN 101 (10.101.101.0/24)', color: '#22c55e' }],
@@ -1819,7 +1819,7 @@ copy running-config startup-config`
       tasks: [
         {
           id: 't1',
-          text: '1. Configure OSPF Area 0 with Process ID 110 under interfaces: R1 e0/2, R2 e0/1, R3 e0/0, and Sw101 Vlan101 (do NOT use the network command).',
+          text: '1. Configure OSPF Area 0 with Process ID 110 on all devices under their respective interfaces connected to VLAN101. To accomplish this, do not use the network command under the OSPF process.',
           hintUz: 'Har bir qurilmaning tegishli interfeysida: ip ospf 110 area 0',
           check: d => d.R1.interfaces['Ethernet0/2']?.ospfProcess === 110 && d.R1.interfaces['Ethernet0/2']?.ospfArea === 0 &&
                       d.R2.interfaces['Ethernet0/1']?.ospfProcess === 110 && d.R2.interfaces['Ethernet0/1']?.ospfArea === 0 &&
@@ -1829,7 +1829,7 @@ copy running-config startup-config`
         },
         {
           id: 't2',
-          text: '2. Set OSPF priorities: R1 e0/2 = 255 (always DR), Sw101 Vlan101 = 1–254 (e.g. 254, always BDR), R2 e0/1 = 0, and R3 e0/0 = 0.',
+          text: '2. Configure R1 to always be the DR and Sw101 always to be the BDR. R2 and R3 should be configured not to participate in the DR/BDR election.',
           hintUz: 'R1: ip ospf priority 255; Sw101: ip ospf priority 254; R2 & R3: ip ospf priority 0',
           check: d => d.R1.interfaces['Ethernet0/2']?.ospfPriority === 255 &&
                       d.Sw101.interfaces['Vlan101']?.ospfPriority >= 1 && d.Sw101.interfaces['Vlan101']?.ospfPriority <= 254 &&
@@ -1838,7 +1838,7 @@ copy running-config startup-config`
         },
         {
           id: 't3',
-          text: '3. Save configurations on R1, R2, R3, and Sw101.',
+          text: '3. Save the configurations.',
           hintUz: 'Barcha 4 ta qurilmada: copy running-config startup-config',
           check: d => ['R1', 'R2', 'R3', 'Sw101'].every(id => d[id].saved && d[id].dirty)
         }
@@ -1896,7 +1896,7 @@ copy running-config startup-config`
       difficulty: 'Qiyin',
       timeMinutes: 15,
       referenceImage: 'images/v11-ospf-3.png',
-      scenario: 'Routers R2 and R3 are inaccessible. On R1, configure OSPF Process ID 33 using E0/1 IP as Router-ID (check via "show ip interface brief"), enable Area 0 on E0/0 and E0/1 WITHOUT network statements, and ensure R1 is ALWAYS elected DR (priority 255).',
+      scenario: 'Routers R2 and R3 are pre-configured and inaccessible. Ensure R1 forms OSPF neighbor adjacencies with R2 and R3.',
       scenarioUz: 'R2 va R3 yopiq. R1 da "show ip interface brief" bilan E0/1 IP sini (10.0.33.1) toping, OSPF 33 da router-id qilib bering, network buyrug‘isiz E0/0 va E0/1 da "ip ospf 33 area 0" + "ip ospf priority 255" sozlang.',
       topology: {
         zones: [{ x: 40, y: 8, w: 520, h: 204, label: 'OSPF Process 33 · Area 0 · R1 Always DR (Priority 255)', color: '#22c55e' }],
@@ -1923,13 +1923,13 @@ copy running-config startup-config`
       tasks: [
         {
           id: 't1',
-          text: '1. Configure OSPF on R1 with Process ID 33 and Router-ID set to E0/1 IP (10.0.33.1) — do NOT use network statements.',
+          text: '1. Configure OSPF on R1 with a process ID and router-ID only as follows: use process ID 33; use E0/1 IP as the router ID.',
           hintUz: 'R1: show ip int br -> E0/1 = 10.0.33.1. router ospf 33 -> router-id 10.0.33.1',
           check: d => d.R1.ospf[33]?.routerId === '10.0.33.1' && !(d.R1.ospf[33]?.networks?.length)
         },
         {
           id: 't2',
-          text: '2. Configure R1 E0/0 and E0/1 to join OSPF Area 0 (ip ospf 33 area 0) and always become DR (ip ospf priority 255).',
+          text: '2. Configure R1 to establish neighbor adjacencies with R2 and R3 without using the network statement. Configure R1 to always become the DR for Area 0.',
           hintUz: 'int range e0/0 - 1 -> ip ospf 33 area 0 -> ip ospf priority 255',
           check: d => ['Ethernet0/0', 'Ethernet0/1'].every(p =>
             d.R1.interfaces[p]?.ospfProcess === 33 &&
@@ -1939,7 +1939,7 @@ copy running-config startup-config`
         },
         {
           id: 't3',
-          text: '3. Save configuration on R1.',
+          text: '3. Save the configuration.',
           hintUz: 'copy running-config startup-config',
           check: d => d.R1.saved && d.R1.dirty
         }
@@ -1974,7 +1974,7 @@ copy running-config startup-config`
       difficulty: 'Qiyin',
       timeMinutes: 15,
       referenceImage: 'images/v11-ospf-dr.png',
-      scenario: 'Routers HQ2 and HQ3 are inaccessible. On HQ1, configure OSPF Process ID 111 using Lo0 IP (10.110.110.110) as Router-ID, advertise all connected networks in Area 0 with exact wildcard masks (inverted subnet masks), and ensure HQ1 ALWAYS becomes the DR on all links (priority 255).',
+      scenario: 'Routers HQ2 and HQ3 are pre-configured and inaccessible. All interfaces on HQ1 are already configured with IP addresses.',
       scenarioUz: 'HQ2 va HQ3 yopiq. HQ1 da "show run" bilan interfeys IP/maskalarini tekshiring, OSPF 111 da Lo0 (10.110.110.110) ni router-id qiling, 3 ta tarmoqni aniq wildcard mask bilan Area 0 da e’lon qiling va E0/0-1 da priority 255 bering.',
       topology: {
         zones: [{ x: 40, y: 8, w: 520, h: 204, label: 'OSPF Process 111 · Area 0 · HQ1 Always DR (Priority 255)', color: '#f59e0b' }],
@@ -2002,13 +2002,13 @@ copy running-config startup-config`
       tasks: [
         {
           id: 't1',
-          text: '1. Configure OSPF Process ID 111 on HQ1 with Router-ID set to Lo0 IP (10.110.110.110).',
+          text: '1. Configure OSPF on HQ1 using process ID 111 and use the Loopback0 IP as the router ID.',
           hintUz: 'HQ1: router ospf 111 -> router-id 10.110.110.110',
           check: d => d.HQ1.ospf[111]?.routerId === '10.110.110.110'
         },
         {
           id: 't2',
-          text: '2. Advertise connected networks in Area 0 with exact wildcard masks: 10.110.110.110 0.0.0.0, 10.0.112.0 0.0.0.3, and 10.0.113.0 0.0.0.7.',
+          text: '2. Advertise connected networks into Area 0 using an inverted subnet mask to match the exact prefixes used.',
           hintUz: 'network 10.110.110.110 0.0.0.0 area 0; network 10.0.112.0 0.0.0.3 area 0; network 10.0.113.0 0.0.0.7 area 0',
           check: d => {
             const nets = d.HQ1.ospf[111]?.networks || [];
@@ -2019,13 +2019,13 @@ copy running-config startup-config`
         },
         {
           id: 't3',
-          text: '3. Ensure HQ1 always becomes the DR for Area 0 on all links (set ip ospf priority 255 on E0/0 and E0/1).',
+          text: '3. Ensure HQ1 always becomes the DR for Area 0 on all links.',
           hintUz: 'int range e0/0 - 1 -> ip ospf priority 255',
           check: d => d.HQ1.interfaces['Ethernet0/0']?.ospfPriority === 255 && d.HQ1.interfaces['Ethernet0/1']?.ospfPriority === 255
         },
         {
           id: 't4',
-          text: '4. Save configuration on HQ1.',
+          text: '4. Save the configuration.',
           hintUz: 'copy running-config startup-config',
           check: d => d.HQ1.saved && d.HQ1.dirty
         }
@@ -2062,7 +2062,7 @@ copy running-config startup-config`
       difficulty: 'Qiyin',
       timeMinutes: 15,
       referenceImage: 'images/v11-nacl-dhcp-3.png',
-      scenario: 'Task 1: On R1, configure extended Named ACL WWW_ACL (allow HTTP only from VLAN 202 10.101.1.0/24, block telnet only for PC1 10.101.0.2, allow all other IP traffic) and apply inbound on E0/1. Task 2: On Sw2, create user AdminGroup (priv 15, algorithm-type scrypt, secret BumBL3d) with telnet-only on VTY 0-4. Task 3: On Sw3, enable DHCP Snooping for VLANs 102 and 202 and enable MAC address verification.',
+      scenario: 'Refer to the topology. All physical cabling is in place, and a routing protocol is pre-configured on all network devices.',
       scenarioUz: 'R1 da WWW_ACL (faqat VLAN 202 HTTP, PC1 10.101.0.2 telnet blok, qolgani permit) -> E0/1 IN; Sw2 da AdminGroup (priv 15, scrypt, secret BumBL3d) + VTY 0-4 faqat telnet; Sw3 da DHCP Snooping (VLAN 102,202 + verify mac-address).',
       topology: {
         zones: [{ x: 20, y: 8, w: 560, h: 204, label: 'R1 (WWW_ACL E0/1 IN) · Sw2 (Telnet+Scrypt) · Sw3 (DHCP Snoop 102,202)', color: '#ef4444' }],
@@ -2122,7 +2122,7 @@ copy running-config startup-config`
       tasks: [
         {
           id: 't1',
-          text: '1. On R1, configure extended ACL WWW_ACL (permit HTTP from 10.101.1.0/24, deny HTTP from any, deny telnet from PC1 10.101.0.2, permit ip any any) and apply inbound on E0/1.',
+          text: '1. Using the minimum number of ACEs, configure an extended named ACL (WWW_ACL) and place it within the topology to conserve as many resources as possible: allow HTTP traffic only from VLAN 202; block telnet only for PC1; allow all other traffic.',
           hintUz: 'R1: ip access-list extended WWW_ACL -> permit tcp 10.101.1.0 0.0.0.255 any eq www -> deny tcp any any eq www -> deny tcp host 10.101.0.2 any eq telnet -> permit ip any any; int e0/1 -> ip access-group WWW_ACL in',
           check: d => hasAclRule(d.R1, 'WWW_ACL', /^permit tcp 10\.101\.1\.0 0\.0\.0\.255 any eq (www|80)$/) &&
                       hasAclRule(d.R1, 'WWW_ACL', /^deny tcp any any eq (www|80)$/) &&
@@ -2132,7 +2132,7 @@ copy running-config startup-config`
         },
         {
           id: 't2',
-          text: '2. On Sw2, configure local user AdminGroup (privilege 15, algorithm-type scrypt, secret BumBL3d) and VTY 0–4 telnet-only + login local.',
+          text: '2. Configure a local account on Sw2 with telnet access only on virtual ports 0–4: Username = AdminGroup, Password = BumBL3d, Algorithm type = Scrypt, Privilege level = Exec mode.',
           hintUz: 'Sw2: username AdminGroup privilege 15 algorithm-type scrypt secret BumBL3d; line vty 0 4 -> transport input telnet -> login local',
           check: d => d.Sw2.ssh.users.some(u => u.name === 'AdminGroup' && u.privilege === 15 && u.algo === 'scrypt' && u.secret && u.pass === 'BumBL3d') &&
                       d.Sw2.lines.vty.loginLocal &&
@@ -2140,13 +2140,13 @@ copy running-config startup-config`
         },
         {
           id: 't3',
-          text: '3. On Sw3, enable DHCP Snooping globally for VLANs 102 and 202 and enable DHCP Snooping MAC address verification.',
+          text: '3. On Sw3, enable DHCP Snooping for VLANs 102 and 202 and enable DHCP Snooping MAC address verification.',
           hintUz: 'Sw3: ip dhcp snooping; ip dhcp snooping vlan 102,202; ip dhcp snooping verify mac-address',
           check: d => d.Sw3.dhcpSnooping.enabled && d.Sw3.dhcpSnooping.vlans.includes(102) && d.Sw3.dhcpSnooping.vlans.includes(202) && d.Sw3.dhcpSnooping.verifyMac === true
         },
         {
           id: 't4',
-          text: '4. Save configurations on R1, Sw2, and Sw3.',
+          text: '4. Save the configurations.',
           hintUz: 'copy running-config startup-config',
           check: d => d.R1.saved && d.Sw2.saved && d.Sw3.saved && d.R1.dirty && d.Sw2.dirty && d.Sw3.dirty
         }
@@ -2201,7 +2201,7 @@ copy running-config startup-config`
       difficulty: 'Qiyin',
       timeMinutes: 15,
       referenceImage: 'images/v11-pat-ntp-relay.png',
-      scenario: 'Task 1: On R2, configure PAT for 10.0.12.1 using E0/0 as the public IP (E0/0 outside, E0/1 inside). Task 2: Configure Sw1 NTP client pointing to R2 Loopback0 (10.2.2.2). Task 3: Configure DHCP Relay on Sw1 Vlan101 (10.0.12.2) and bring up R3 E0/0. Task 4: Configure SSHv2 on Sw1 (2048-bit RSA, VTY 0-4 ssh-only, exec-timeout 5 0 = 300s).',
+      scenario: 'Refer to the topology. R2 Initial Config includes Loopback0 (10.2.2.2) and E0/1 (10.0.12.2).',
       scenarioUz: 'R2 da 10.0.12.1 uchun PAT (E0/0 outside, E0/1 inside); Sw1 da NTP client (10.2.2.2), Vlan101 da DHCP Relay (10.0.12.2) va R3 E0/0 no shutdown; Sw1 da SSHv2 (2048-bit RSA, VTY exec-timeout 5 0).',
       topology: {
         zones: [{ x: 25, y: 8, w: 550, h: 204, label: 'R2 Lo0: 10.2.2.2 · R1 Lo0: 209.165.200.224 · Sw1 Vlan101: 10.101.20.1', color: '#38bdf8' }],
@@ -2252,7 +2252,7 @@ copy running-config startup-config`
       tasks: [
         {
           id: 't1',
-          text: '1. On R2, configure PAT for 10.0.12.1 using E0/0 (outside) and E0/1 (inside) with ACL + overload.',
+          text: '1. R2 is partially configured for PAT for IP 10.0.12.1. Configure PAT so that 10.0.12.1 uses the IP address of E0/0 as the public routable IP.',
           hintUz: 'R2: int e0/0 ip nat outside; int e0/1 ip nat inside; access-list 1 permit 10.0.12.1 0.0.0.0; ip nat inside source list 1 interface e0/0 overload',
           check: d => d.R2.interfaces['Ethernet0/0']?.natDirection === 'outside' &&
                       d.R2.interfaces['Ethernet0/1']?.natDirection === 'inside' &&
@@ -2261,19 +2261,19 @@ copy running-config startup-config`
         },
         {
           id: 't2',
-          text: '2. Configure NTP client on Sw1 using R2 Loopback0 address (10.2.2.2).',
+          text: '2. Configure an NTP client on Sw1 using the NTP server configured on R2 Loopback0. Do not use ntp broadcast client or ntp broadcast.',
           hintUz: 'Sw1: ntp server 10.2.2.2',
           check: d => d.Sw1.ntp.servers.includes('10.2.2.2')
         },
         {
           id: 't3',
-          text: '3. Configure DHCP Relay Agent on Sw1 Vlan101 (ip helper-address 10.0.12.2) and enable R3 E0/0 (no shutdown).',
+          text: '3. Configure a DHCP Relay Agent on Sw1 and ensure R3 E0/0 is enabled.',
           hintUz: 'Sw1: int vlan 101 -> ip helper-address 10.0.12.2; R3: int e0/0 -> no shutdown',
           check: d => d.Sw1.interfaces['Vlan101']?.helperAddress === '10.0.12.2' && !d.R3.interfaces['Ethernet0/0']?.shutdown
         },
         {
           id: 't4',
-          text: '4. Configure SSHv2 on Sw1 VTY 0–4: 2048-bit RSA keys, SSH version 2, local user, transport input ssh, and exec-timeout 5 0 (300 seconds).',
+          text: '4. Configure SSH server on Sw1 VTY lines 0 to 4. Use 2048-bit RSA keys and SSH version 2. Virtual terminal Exec sessions should timeout after 300 seconds of inactivity.',
           hintUz: 'Sw1: ip domain-name ...; username admin secret ...; crypto key generate rsa modulus 2048; ip ssh version 2; line vty 0 4 -> login local, transport input ssh, exec-timeout 5 0',
           check: d => Boolean(d.Sw1.ssh.domainName) && d.Sw1.ssh.rsaBits >= 2048 && d.Sw1.ssh.version === 2 &&
                       d.Sw1.ssh.users.length > 0 && d.Sw1.lines.vty.loginLocal &&
@@ -2281,7 +2281,7 @@ copy running-config startup-config`
         },
         {
           id: 't5',
-          text: '5. Save configurations on Sw1, R2, and R3.',
+          text: '5. Save the configurations.',
           hintUz: 'copy running-config startup-config',
           check: d => d.Sw1.saved && d.R2.saved && d.R3.saved && d.Sw1.dirty && d.R2.dirty && d.R3.dirty
         }
@@ -2342,7 +2342,7 @@ copy running-config startup-config`
       difficulty: 'Qiyin',
       timeMinutes: 15,
       referenceImage: 'images/v11-nat-dhcp-ssh.png',
-      scenario: 'Task 1: Complete PAT on R1 using predefined ACL 192 and E0/0 (outside) / E0/1 (inside). Task 2: Configure NTP server on R1 sourced from Loopback0 (209.165.202.134) and NTP client on Sw1. Task 3: Configure DHCP Relay Agent on Sw1 E0/1 pointing to R1 (172.16.0.9). Task 4: Complete SSHv2 on Sw1 (2048-bit RSA key, SSH version 2).',
+      scenario: 'R1 is predefined with e0/0 outside, e0/1 inside, access-list 192, and DHCP pool SALES. Sw1 is preconfigured with a local user account and domain name.',
       scenarioUz: 'R1 da PAT (ACL 192 -> E0/0 overload) va NTP server (ntp master + ntp source Loopback0); Sw1 da NTP client (209.165.202.134), E0/1 da DHCP Relay (172.16.0.9), va SSHv2 (2048-bit RSA + ip ssh version 2).',
       topology: {
         zones: [{ x: 25, y: 8, w: 550, h: 204, label: 'R1 Lo0: 209.165.202.134 · R1 E0/1: 172.16.0.9 · Sales: 192.168.1.0/24', color: '#22c55e' }],
@@ -2386,31 +2386,31 @@ copy running-config startup-config`
       tasks: [
         {
           id: 't1',
-          text: '1. Complete NAT/PAT on R1 using predefined ACL 192 and Ethernet0/0 (overload).',
+          text: '1. Complete the configuration of NAT/PAT on the R1 router using the predefined configuration.',
           hintUz: 'R1: ip nat inside source list 192 interface e0/0 overload',
           check: d => d.R1.nat.rules.some(r => /inside source list 192 interface e(t|th|thernet)?0\/0 overload/i.test(r))
         },
         {
           id: 't2',
-          text: '2. Configure NTP server on R1 (ntp master + ntp source Loopback0) and NTP client on Sw1 (209.165.202.134).',
+          text: '2. Configure NTP on R1 and Sw1: NTP server = R1; Source = Loopback 0; Client = Sw1.',
           hintUz: 'R1: ntp master; ntp source-interface Loopback0 (yoki ntp source Loopback0); Sw1: ntp server 209.165.202.134',
           check: d => Boolean(d.R1.ntp.master) && d.R1.ntp.source === 'Loopback0' && d.Sw1.ntp.servers.includes('209.165.202.134')
         },
         {
           id: 't3',
-          text: '3. Configure a DHCP Relay Agent on Sw1 E0/1 pointing to R1 (172.16.0.9).',
+          text: '3. R1 is preconfigured with a DHCP pool and associated information. PC1 is configured to obtain an IP address automatically. Configure a relay agent on Sw1.',
           hintUz: 'Sw1: int e0/1 -> ip helper-address 172.16.0.9',
           check: d => d.Sw1.interfaces['Ethernet0/1']?.helperAddress === '172.16.0.9'
         },
         {
           id: 't4',
-          text: '4. Complete SSH configuration on Sw1: 2048-bit RSA keys and SSH version 2.',
+          text: '4. Complete the SSH configuration on Sw1: RSA Key = 2048 bits; SSH Version = 2.',
           hintUz: 'Sw1: crypto key generate rsa modulus 2048; ip ssh version 2',
           check: d => d.Sw1.ssh.rsaBits >= 2048 && d.Sw1.ssh.version === 2
         },
         {
           id: 't5',
-          text: '5. Save configurations on both R1 and Sw1.',
+          text: '5. Save the configurations.',
           hintUz: 'copy running-config startup-config',
           check: d => d.R1.saved && d.Sw1.saved && d.R1.dirty && d.Sw1.dirty
         }

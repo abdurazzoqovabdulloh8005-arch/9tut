@@ -50,6 +50,7 @@
   const elBtnZoomRefImg = document.getElementById('btnZoomRefImg');
   const elScenarioEn = document.getElementById('scenarioEn');
   const elScenarioUz = document.getElementById('scenarioUz');
+  const elBtnToggleUz = document.getElementById('btnToggleUz');
   const elTaskList = document.getElementById('taskList');
   const elGradeBanner = document.getElementById('gradeBanner');
   const elTrapsList = document.getElementById('trapsList');
@@ -416,6 +417,7 @@
     elLabTitle.textContent = `${lab.num}. ${lab.title}`;
     elScenarioEn.textContent = lab.scenario;
     elScenarioUz.textContent = `🇺🇿 ${lab.scenarioUz}`;
+    elScenarioUz.classList.add('hidden');
     elGradeBanner.classList.add('hidden');
 
     // Cheat sheet
@@ -659,9 +661,17 @@
     elCheatLocked.classList.toggle('hidden', mode !== 'exam');
     elCheatContent.classList.toggle('hidden', mode === 'exam');
     elQuickBar.classList.toggle('hidden', mode === 'exam');
+    if (elBtnToggleUz) elBtnToggleUz.classList.toggle('hidden', mode === 'exam');
+    if (mode === 'exam') elScenarioUz.classList.add('hidden');
     renderTasks();
     if (mode === 'exam') startTimer();
     else stopTimer();
+  }
+
+  if (elBtnToggleUz) {
+    elBtnToggleUz.addEventListener('click', () => {
+      elScenarioUz.classList.toggle('hidden');
+    });
   }
 
   document.getElementById('btnModePractice').addEventListener('click', () => setMode('practice'));
