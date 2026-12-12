@@ -570,7 +570,14 @@
     } else if (e.key === '?') {
       e.preventDefault();
       const cur = elCliInput.value;
-      runCliCommand(cur ? cur + ' ?' : '?');
+      const prompt = IOSEngine.getPrompt(dev);
+      dev.outputLog.push(`__CMD__${prompt} ${cur}?`);
+      const out = IOSEngine.getContextHelp(dev, cur + '?');
+      if (out) {
+        out.split('\n').forEach(l => dev.outputLog.push(l));
+      }
+      if (dev.outputLog.length > 500) dev.outputLog = dev.outputLog.slice(-400);
+      renderTerminal();
       elCliInput.value = cur;
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();

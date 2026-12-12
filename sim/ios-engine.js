@@ -585,30 +585,7 @@
 
   // ---------------- HELP (?) ----------------
   function getHelp(dev) {
-    switch (dev.mode) {
-      case 'user':
-        return 'Exec commands:\n  enable          Turn on privileged commands\n  show            Show running system information\n  ping            Send echo messages\n  exit            Exit from the EXEC';
-      case 'priv':
-        return 'Privileged EXEC commands:\n  configure terminal    Configure from the terminal\n  show running-config   Current operating configuration\n  show vlan brief       VTP VLAN status\n  show interfaces trunk Trunking status\n  show ip interface brief / show ipv6 interface brief\n  show ip route / show ipv6 route\n  show etherchannel summary / show access-lists\n  show port-security / show ip dhcp snooping\n  show cdp neighbors / show lldp neighbors\n  copy running-config startup-config (or wr)\n  ping <ip>';
-      case 'config':
-        return 'Global config commands:\n  hostname <name>       interface <id>        interface range <range>\n  vlan <id>             ip route ...          ipv6 unicast-routing\n  ipv6 route ...        router ospf <pid>     ip access-list extended|standard <name>\n  ip dhcp snooping      ip dhcp snooping vlan <list>\n  ip dhcp pool <name>   ip dhcp excluded-address <start> [end]\n  ip nat inside source ... / ip nat pool ...\n  ntp server <ip>       ip domain-name <name> ip ssh version 2\n  username <u ...>      crypto key generate rsa\n  cdp run / no cdp run  lldp run / no lldp run\n  line vty 0 4          end / exit';
-      case 'if':
-      case 'if-range':
-        return 'Interface config commands:\n  ip address <ip> <mask>          ipv6 address <prefix/len>\n  no shutdown / shutdown          description <text>\n  switchport mode access|trunk    switchport access vlan <id>\n  switchport voice vlan <id>      switchport trunk encapsulation dot1q|isl\n  switchport trunk native vlan <id>  switchport trunk allowed vlan <list>\n  channel-group <id> mode active|passive|on\n  switchport port-security [maximum <n> | mac-address sticky | violation restrict|shutdown|protect]\n  ip dhcp snooping trust          ip access-group <name> in|out\n  ip nat inside|outside           ip ospf <pid> area <area>\n  ip helper-address <ip>          cdp enable / no cdp enable\n  lldp transmit / lldp receive    exit / end';
-      case 'vlan':
-        return 'VLAN config commands:\n  name <vlan-name>\n  exit / end';
-      case 'router-ospf':
-        return 'Router OSPF commands:\n  router-id <a.b.c.d>\n  network <ip> <wildcard> area <area-id>\n  passive-interface <interface|default>\n  default-information originate\n  exit / end';
-      case 'ext-nacl':
-      case 'std-nacl':
-        return 'ACL config commands:\n  permit <protocol> <src> [dst] [eq port]\n  deny <protocol> <src> [dst] [eq port]\n  no <entry>\n  exit / end';
-      case 'dhcp':
-        return 'DHCP Pool commands:\n  network <net> <mask>\n  default-router <ip>\n  dns-server <ip>\n  exit / end';
-      case 'line':
-        return 'Line config commands:\n  login local\n  transport input ssh|telnet|all\n  exit / end';
-      default:
-        return 'Type exit or end.';
-    }
+    return getContextHelp(dev, '?');
   }
 
   // ---------------- INTERFACE SUB-COMMANDS ----------------
@@ -807,7 +784,7 @@
   function executeCommand(dev, inputLine) {
     const raw = (inputLine || '').trim();
     if (!raw) return '';
-    if (raw === '?' || raw.endsWith(' ?')) return getHelp(dev);
+    if (raw.endsWith('?')) return getContextHelp(dev, inputLine);
 
     const tokens = raw.split(/\s+/);
     const cmd = tokens[0].toLowerCase();
@@ -1498,22 +1475,192 @@
     return p;
   }
 
-  function tabComplete(dev, currentInput) {
-    if (!currentInput || !currentInput.trim()) return currentInput;
-    const root = CMD_TREES[dev.mode];
-    if (!root) return currentInput;
+  const MODE_HELP_HEADERS = {
+    user: 'Exec commands:',
+    priv: 'Exec commands:',
+    config: 'Configure commands:',
+    if: 'Interface configuration commands:',
+    'if-range': 'Interface range configuration commands:',
+    vlan: 'VLAN configuration commands:',
+    'router-ospf': 'Router configuration commands:',
+    'ext-nacl': 'Extended Access List configuration commands:',
+    'std-nacl': 'Standard Access List configuration commands:',
+    dhcp: 'DHCP pool configuration commands:',
+    line: 'Line configuration commands:'
+  };
 
-    const leading = (currentInput.match(/^\s*/) || [''])[0];
-    const body = currentInput.slice(leading.length);
-    const hasTrailingSpace = /\s$/.test(body);
-    const tokens = body.trim().split(/\s+/);
+  const HELP_DESC = {
+    'access-group': 'Specify access control for packets',
+    'access-list': 'Add an access list entry / Named access-list',
+    'access-lists': 'List access lists',
+    access: 'Set access mode characteristics of the interface',
+    active: 'Enable LACP unconditionally',
+    add: 'Add VLANs to the current list',
+    address: 'Set the IP address of an interface',
+    'algorithm-type': 'Encrypt user password using specified algorithm',
+    all: 'All VLANs / All protocols',
+    allowed: 'Set allowed VLAN characteristics when in trunking mode',
+    any: 'Any source or destination host',
+    area: 'Set the OSPF area ID',
+    associations: 'Display NTP associations',
+    auto: 'Enable PAgP/mode auto negotiation',
+    'auto-cost': 'Calculate OSPF interface cost according to bandwidth',
+    binding: 'Display binding table',
+    brief: 'Brief summary of status and configuration',
+    broadcast: 'Specify OSPF broadcast multi-access network',
+    cdp: 'CDP configuration subcommands',
+    'channel-group': 'Etherchannel/port bundling configuration',
+    clear: 'Reset functions',
+    configure: 'Enter configuration mode',
+    copy: 'Copy from one file to another',
+    cost: 'Interface cost',
+    crypto: 'Encryption module',
+    database: 'Database summary',
+    default: 'Set a command to its defaults',
+    'default-information': 'Control distribution of default information',
+    'default-router': 'Default routers',
+    deny: 'Specify packets to reject',
+    description: 'Interface specific description',
+    desirable: 'Enable PAgP unconditionally',
+    detail: 'Display detailed neighbor information',
+    dhcp: 'Configure DHCP parameters',
+    disable: 'Turn off privileged commands',
+    'dns-server': 'DNS servers',
+    do: 'To run exec commands in config mode',
+    'domain-name': 'Define the default domain name',
+    dot1q: 'Interface uses only 802.1q trunking encapsulation',
+    dynamic: 'Set trunking mode to dynamically negotiate access or trunk',
+    enable: 'Turn on privileged commands / Enable feature on interface',
+    encapsulation: 'Set trunking encapsulation when interface is in trunking mode',
+    end: 'Exit from configure mode',
+    eq: 'Match only packets on a given port number',
+    Ethernet: 'IEEE 802.3 Ethernet interface',
+    etherchannel: 'EtherChannel information',
+    except: 'All VLANs except the following',
+    'excluded-address': 'Prevent DHCP from assigning certain addresses',
+    'exec-timeout': 'Set the EXEC timeout',
+    exit: 'Exit from current mode',
+    extended: 'Extended Access List',
+    FastEthernet: 'FastEthernet IEEE 802.3 interface',
+    generate: 'Generate new keys',
+    GigabitEthernet: 'GigabitEthernet IEEE 802.3 interface',
+    helper: 'Specify a destination address for UDP broadcasts',
+    'helper-address': 'Specify a destination address for UDP broadcasts',
+    host: 'A single host address',
+    hostname: 'Set system\'s network name',
+    icmp: 'Internet Control Message Protocol',
+    in: 'Inbound packets',
+    information: 'Configure DHCP Snooping information option',
+    input: 'Define which protocols to use when connecting to the terminal',
+    inside: 'Inside interface for address translation',
+    interface: 'Select an interface to configure',
+    interfaces: 'Interface status and configuration',
+    ip: 'Global IP configuration / Interface Internet Protocol commands',
+    ipv6: 'IPv6 configuration commands',
+    isl: 'Interface uses only ISL trunking encapsulation',
+    key: 'Key management',
+    limit: 'Configure a limit for the rate of incoming packets',
+    line: 'Configure a terminal line',
+    list: 'Specify access list',
+    lldp: 'LLDP configuration subcommands',
+    local: 'Local password checking',
+    login: 'Enable password checking',
+    Loopback: 'Loopback interface',
+    'mac-address': 'MAC address verification / sticky learning',
+    master: 'Act as NTP master clock',
+    maximum: 'Max secure addresses',
+    memory: 'Write running configuration to NVRAM',
+    mode: 'Set trunking or EtherChannel mode',
+    modulus: 'Provide number of modulus bits on the key pair',
+    name: 'Ascii name of the VLAN',
+    nat: 'NAT configuration commands',
+    native: 'Set trunking native characteristics',
+    negotiate: 'Device will negotiate encapsulation',
+    neighbor: 'Neighbor list',
+    neighbors: 'CDP/LLDP neighbor entries',
+    netmask: 'Specify the network mask',
+    network: 'Enable routing on an IP network / Configure DHCP pool network',
+    no: 'Negate a command or set its defaults',
+    none: 'Allow no VLANs / No protocols',
+    nonegotiate: 'Device will not engage in negotiation protocol',
+    ntp: 'Configure NTP',
+    on: 'Enable Etherchannel only',
+    option: 'DHCP option',
+    originate: 'Distribute a default route',
+    ospf: 'Open Shortest Path First (OSPF)',
+    out: 'Outbound packets',
+    outside: 'Outside interface for address translation',
+    passive: 'Enable LACP only if a LACP device is detected',
+    'passive-interface': 'Suppress routing updates on an interface',
+    password: 'Assign the password for the line',
+    permit: 'Specify packets to forward',
+    ping: 'Send echo messages',
+    'point-to-point': 'Specify OSPF point-to-point network',
+    pool: 'Configure IP address / DHCP pool',
+    'Port-channel': 'Ethernet Channel of interfaces',
+    'port-security': 'Security related command',
+    priority: 'Router priority',
+    privilege: 'Set privilege level for user',
+    process: 'Reset OSPF process',
+    protect: 'Security violation protect mode',
+    range: 'Interface range command',
+    rate: 'Packets per second',
+    receive: 'Enable LLDP reception on interface',
+    'reference-bandwidth': 'Use reference bandwidth method to assign OSPF cost',
+    remark: 'Access list entry comment',
+    remove: 'Remove VLANs from the current list',
+    restrict: 'Security violation restrict mode',
+    route: 'Establish static routes / Show IP routing table',
+    router: 'Enable a routing process',
+    'router-id': 'Router-id for this OSPF process',
+    rsa: 'RSA keypair',
+    run: 'Enable protocol globally',
+    'running-config': 'Current operating configuration',
+    scrypt: 'Use scrypt hashing algorithm',
+    secret: 'Specify an encrypted password',
+    Serial: 'Serial interface',
+    server: 'Configure NTP server',
+    show: 'Show running system information',
+    shutdown: 'Shutdown the selected interface',
+    snooping: 'DHCP Snooping',
+    source: 'Specify source address or interface',
+    'source-interface': 'Specify interface for source address',
+    ssh: 'Configure SSH options',
+    standard: 'Standard Access List',
+    'startup-config': 'Contents of startup configuration',
+    static: 'Static route / Static NAT translation',
+    statistics: 'Translation statistics',
+    status: 'Interface / NTP status',
+    sticky: 'Configure dynamic secure addresses as sticky',
+    summary: 'Summary of status',
+    switchport: 'Set switching mode characteristics',
+    tag: 'Tag native VLAN traffic',
+    tcp: 'Transmission Control Protocol',
+    telnet: 'Allow Telnet connections',
+    terminal: 'Configure from the terminal',
+    traceroute: 'Trace route to destination',
+    translations: 'Translation entries',
+    transmit: 'Enable LLDP transmission on interface',
+    transport: 'Define transport protocols for line',
+    trunk: 'Set trunking characteristics of the interface',
+    trust: 'DHCP Snooping trust config',
+    udp: 'User Datagram Protocol',
+    'unicast-routing': 'Enable unicast routing',
+    username: 'Establish User Name Authentication',
+    verify: 'Verify fields',
+    version: 'Specify SSH protocol version',
+    violation: 'Security violation mode',
+    Vlan: 'Catalyst VLAN SVI interface',
+    vlan: 'VTP VLAN / Configure VLAN parameters',
+    voice: 'Voice appliance attributes',
+    vty: 'Virtual terminal',
+    write: 'Write running configuration to memory'
+  };
 
-    const prevTokens = hasTrailingSpace ? tokens : tokens.slice(0, -1);
-    const cur = hasTrailingSpace ? '' : tokens[tokens.length - 1];
-
+  function walkCmdTree(root, prevTokens) {
     let node = root;
     for (const tok of prevTokens) {
-      if (!node || typeof node !== 'object') return currentInput;
+      if (!node || typeof node !== 'object') return { ok: false, node: null };
       const keys = Object.keys(node).filter(k => k !== ARG && !k.startsWith('_'));
       const low = tok.toLowerCase();
       const exact = keys.find(k => k.toLowerCase() === low);
@@ -1527,11 +1674,79 @@
       } else if (node[ARG] !== undefined) {
         node = node[ARG];
       } else {
-        return currentInput;
+        return { ok: false, node: null };
       }
     }
+    return { ok: true, node };
+  }
 
-    if (!node || typeof node !== 'object') return currentInput;
+  function formatHelpLines(words, extras) {
+    const sorted = [...words].sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+    const allRows = sorted.map(w => [w, HELP_DESC[w] || '']);
+    if (extras && extras.length) allRows.push(...extras);
+    const maxLen = Math.max(12, ...allRows.map(r => r[0].length));
+    return allRows.map(([k, desc]) => `  ${k.padEnd(maxLen + 3, ' ')}${desc}`).join('\n');
+  }
+
+  function getContextHelp(dev, rawInput) {
+    const root = CMD_TREES[dev.mode];
+    if (!root) return '  <cr>';
+
+    const raw = rawInput == null ? '?' : String(rawInput);
+    const beforeQ = raw.endsWith('?') ? raw.slice(0, -1) : raw;
+    const trimmed = beforeQ.trim();
+
+    if (!trimmed) {
+      const topWords = Object.keys(root).filter(k => k !== ARG && !k.startsWith('_'));
+      const header = MODE_HELP_HEADERS[dev.mode] || 'Commands:';
+      return header + '\n' + formatHelpLines(topWords);
+    }
+
+    const hasSpaceBeforeQ = /\s$/.test(beforeQ);
+    const tokens = trimmed.split(/\s+/);
+    const prevTokens = hasSpaceBeforeQ ? tokens : tokens.slice(0, -1);
+    const cur = hasSpaceBeforeQ ? '' : tokens[tokens.length - 1];
+
+    const res = walkCmdTree(root, prevTokens);
+    if (!res.ok) return '% Unrecognized command';
+    if (res.node === null) {
+      return hasSpaceBeforeQ ? '  <cr>' : '% Unrecognized command';
+    }
+
+    const node = res.node;
+    const candidates = Object.keys(node).filter(k => k !== ARG && !k.startsWith('_'));
+    const curLow = cur.toLowerCase();
+    const matches = cur ? candidates.filter(k => k.toLowerCase().startsWith(curLow)) : candidates;
+
+    if (!hasSpaceBeforeQ) {
+      if (!matches.length) return '% Unrecognized command';
+      return formatHelpLines(matches);
+    }
+
+    const extras = [];
+    if (node[ARG] !== undefined) extras.push(['WORD / <value>', 'Parameter value (IP, VLAN ID, name, etc.)']);
+    if (!candidates.length || node._cr) extras.push(['<cr>', '']);
+    if (!matches.length && !extras.length) return '% Unrecognized command';
+    return formatHelpLines(matches, extras);
+  }
+
+  function tabComplete(dev, currentInput) {
+    if (!currentInput || !currentInput.trim()) return currentInput;
+    const root = CMD_TREES[dev.mode];
+    if (!root) return currentInput;
+
+    const leading = (currentInput.match(/^\s*/) || [''])[0];
+    const body = currentInput.slice(leading.length);
+    const hasTrailingSpace = /\s$/.test(body);
+    const tokens = body.trim().split(/\s+/);
+
+    const prevTokens = hasTrailingSpace ? tokens : tokens.slice(0, -1);
+    const cur = hasTrailingSpace ? '' : tokens[tokens.length - 1];
+
+    const res = walkCmdTree(root, prevTokens);
+    if (!res.ok || !res.node || typeof res.node !== 'object') return currentInput;
+    const node = res.node;
+
     const candidates = Object.keys(node).filter(k => k !== ARG && !k.startsWith('_'));
     if (!candidates.length) return currentInput;
 
@@ -1559,6 +1774,7 @@
     getPrompt,
     executeCommand,
     tabComplete,
+    getContextHelp,
     normalizeInterface
   };
 })(window);
