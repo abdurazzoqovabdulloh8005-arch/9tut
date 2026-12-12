@@ -6,6 +6,9 @@
   'use strict';
 
   const STORAGE_KEY = 'ccna_sim_progress_v1';
+  const SESSION_STORAGE_KEY = 'ccna_sim_sessions_v1';
+  const LAST_LAB_KEY = 'ccna_sim_last_lab_v1';
+  const MODE_STORAGE_KEY = 'ccna_sim_mode_v1';
   const IMG_STORAGE_KEY = 'ccna_sim_images_v1';
   const IDB_NAME = 'ccna_exam_sim_db';
   const IDB_STORE = 'lab_images';
@@ -28,6 +31,7 @@
 
   // Progress stored as { [labId]: { bestPct: number, passed: boolean } }
   let progress = loadProgress();
+  let labSessions = loadLabSessions();
 
   // DOM refs
   const elLabList = document.getElementById('labList');
@@ -71,6 +75,78 @@
   function loadProgress() {
     try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
     catch { return {}; }
+  }
+
+  function loadLabSessions() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || '{}');
+      return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function persistLabSessions() {
+    try {
+      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(labSessions));
+    } catch {
+      // Trim outputLog on oldest non-active labs if localStorage quota is tight
+      try {
+        const activeLabId = CCNA_LABS[currentLabIdx] ? CCNA_LABS[currentLabIdx].id : null;
+        const keys = Object.keys(labSessions)
+          .filter(k => k !== activeLabId)
+          .sort((a, b) => (labSessions[a]?.updatedAt || 0) - (labSessions[b]?.updatedAt || 0));
+        for (const k of keys) {
+          if (labSessions[k] && labSessions[k].devices) {
+            Object.values(labSessions[k].devices).forEach(d => {
+              if (Array.isArray(d.outputLog) && d.outputLog.length > 40) {
+                d.outputLog = d.outputLog.slice(-40);
+              }
+            });
+          }
+        }
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(labSessions));
+      } catch {}
+    }
+  }
+
+  function serializeDeviceForStorage(dev) {
+    const clone = JSON.parse(JSON.stringify(dev));
+    if (Array.isArray(clone.history) && clone.history.length > 100) {
+      clone.history = clone.history.slice(-100);
+    }
+    if (Array.isArray(clone.outputLog) && clone.outputLog.length > 200) {
+      clone.outputLog = clone.outputLog.slice(-200);
+    }
+    return clone;
+  }
+
+  function hydrateDeviceFromStorage(spec, savedDev) {
+    const base = IOSEngine.createDevice(spec);
+    if (!savedDev || typeof savedDev !== 'object') return base;
+    const merged = Object.assign(base, savedDev);
+    if (!merged.interfaces || typeof merged.interfaces !== 'object') merged.interfaces = base.interfaces;
+    if (!merged.vlans || typeof merged.vlans !== 'object') merged.vlans = base.vlans;
+    if (!Array.isArray(merged.history)) merged.history = [];
+    if (!Array.isArray(merged.outputLog) || !merged.outputLog.length) merged.outputLog = base.outputLog;
+    return merged;
+  }
+
+  function saveCurrentLabSession() {
+    const lab = CCNA_LABS[currentLabIdx];
+    if (!lab || !Object.keys(devices).length) return;
+    const snapDevices = {};
+    for (const [id, dev] of Object.entries(devices)) {
+      snapDevices[id] = serializeDeviceForStorage(dev);
+    }
+    labSessions[lab.id] = {
+      devices: snapDevices,
+      activeDevId,
+      lastGradeResults,
+      timerSeconds,
+      updatedAt: Date.now()
+    };
+    persistLabSessions();
   }
 
   // IndexedDB persistent storage for unlimited screenshots (no 5MB localStorage limit!)
@@ -399,17 +475,35 @@
   }
 
   // ---------------- LOAD LAB ----------------
-  function loadLab(idx) {
+  function loadLab(idx, opts = {}) {
+    if (!opts.skipSavePrev && Object.keys(devices).length && CCNA_LABS[currentLabIdx]) {
+      saveCurrentLabSession();
+    }
+
     currentLabIdx = idx;
     const lab = CCNA_LABS[idx];
-    lastGradeResults = null;
+    if (!lab) return;
 
-    // Instantiate fresh devices
+    try { localStorage.setItem(LAST_LAB_KEY, lab.id); } catch {}
+
+    const savedSession = (!opts.forceFresh && labSessions[lab.id]) ? labSessions[lab.id] : null;
+    const hasSavedDevs = savedSession && savedSession.devices &&
+      lab.devices.every(spec => Boolean(savedSession.devices[spec.id]));
+
     devices = {};
-    lab.devices.forEach(spec => {
-      devices[spec.id] = IOSEngine.createDevice(spec);
-    });
-    activeDevId = lab.devices[0].id;
+    if (hasSavedDevs) {
+      lab.devices.forEach(spec => {
+        devices[spec.id] = hydrateDeviceFromStorage(spec, savedSession.devices[spec.id]);
+      });
+      activeDevId = devices[savedSession.activeDevId] ? savedSession.activeDevId : lab.devices[0].id;
+      lastGradeResults = Array.isArray(savedSession.lastGradeResults) ? savedSession.lastGradeResults : null;
+    } else {
+      lab.devices.forEach(spec => {
+        devices[spec.id] = IOSEngine.createDevice(spec);
+      });
+      activeDevId = lab.devices[0].id;
+      lastGradeResults = null;
+    }
 
     // Populate UI
     elLabCategory.textContent = lab.category;
@@ -429,7 +523,12 @@
     renderDeviceTabs();
     renderTopology(lab);
     renderTerminal();
-    resetTimer(lab.timeMinutes * 60);
+
+    const maxSec = (lab.timeMinutes || 15) * 60;
+    const restoredSec = (hasSavedDevs && typeof savedSession.timerSeconds === 'number' && savedSession.timerSeconds > 0)
+      ? Math.min(maxSec, savedSession.timerSeconds)
+      : maxSec;
+    resetTimer(restoredSec);
     if (mode === 'exam') startTimer();
     elCliInput.focus();
   }
@@ -517,6 +616,7 @@
     renderDeviceTabs();
     renderTopology(CCNA_LABS[currentLabIdx]);
     renderTerminal();
+    saveCurrentLabSession();
     elCliInput.focus();
   }
 
@@ -554,7 +654,27 @@
     if (dev.outputLog.length > 500) dev.outputLog = dev.outputLog.slice(-400);
     renderDeviceTabs();
     renderTerminal();
-    if (mode === 'practice') renderTasks();
+    if (mode === 'practice') {
+      renderTasks();
+      const lab = CCNA_LABS[currentLabIdx];
+      const liveStates = evaluateTasksLive();
+      const doneCount = liveStates.filter(Boolean).length;
+      if (lab && doneCount > 0) {
+        const total = liveStates.length || 1;
+        const pct = Math.round((doneCount / total) * 100);
+        const allPass = doneCount === total;
+        const prev = progress[lab.id] || { bestPct: 0, passed: false };
+        if (pct > prev.bestPct || (allPass && !prev.passed)) {
+          progress[lab.id] = {
+            bestPct: Math.max(prev.bestPct, pct),
+            passed: prev.passed || allPass
+          };
+          saveProgress();
+          renderSidebar();
+        }
+      }
+    }
+    saveCurrentLabSession();
   }
 
   elCliInput.addEventListener('keydown', (e) => {
@@ -649,6 +769,7 @@
       passed: prev.passed || allPass
     };
     saveProgress();
+    saveCurrentLabSession();
     renderSidebar();
     renderTasks();
   }
@@ -656,6 +777,7 @@
   // ---------------- MODE & TABS ----------------
   function setMode(newMode) {
     mode = newMode;
+    try { localStorage.setItem(MODE_STORAGE_KEY, mode); } catch {}
     document.getElementById('btnModePractice').classList.toggle('active', mode === 'practice');
     document.getElementById('btnModeExam').classList.toggle('active', mode === 'exam');
     elCheatLocked.classList.toggle('hidden', mode !== 'exam');
@@ -729,13 +851,23 @@
 
   // ---------------- ACTION BUTTONS ----------------
   document.getElementById('btnGrade').addEventListener('click', gradeCurrentLab);
-  document.getElementById('btnReset').addEventListener('click', () => loadLab(currentLabIdx));
+  document.getElementById('btnReset').addEventListener('click', () => {
+    const lab = CCNA_LABS[currentLabIdx];
+    if (!lab) return;
+    if (!confirm(`"${lab.num}. ${lab.title}" laboratoriyasini boshidan boshlaysizmi? Kiritilgan buyruqlar tozalanadi.`)) return;
+    delete labSessions[lab.id];
+    persistLabSessions();
+    loadLab(currentLabIdx, { forceFresh: true, skipSavePrev: true });
+    showToast('↺ Laboratoriya boshidan boshlandi.');
+  });
   document.getElementById('btnNextLab').addEventListener('click', () => loadLab((currentLabIdx + 1) % CCNA_LABS.length));
   document.getElementById('btnClearProgress').addEventListener('click', () => {
-    if (confirm('Barcha 14 ta lab natijalarini tozalaysizmi?')) {
+    if (confirm('Barcha 36 ta lab natijalari va saqlangan ishlarini tozalaysizmi?')) {
       progress = {};
+      labSessions = {};
       saveProgress();
-      renderSidebar();
+      persistLabSessions();
+      loadLab(currentLabIdx, { forceFresh: true, skipSavePrev: true });
     }
   });
   document.getElementById('btnCopySolution').addEventListener('click', () => {
@@ -868,9 +1000,27 @@
     }
   });
 
+  window.addEventListener('beforeunload', saveCurrentLabSession);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') saveCurrentLabSession();
+  });
+
   // Boot
-  setMode('practice');
-  loadLab(0);
+  let savedMode = 'practice';
+  try {
+    const m = localStorage.getItem(MODE_STORAGE_KEY);
+    if (m === 'exam' || m === 'practice') savedMode = m;
+  } catch {}
+  let startIdx = 0;
+  try {
+    const lastId = localStorage.getItem(LAST_LAB_KEY);
+    if (lastId) {
+      const found = CCNA_LABS.findIndex(l => l.id === lastId);
+      if (found >= 0) startIdx = found;
+    }
+  } catch {}
+  setMode(savedMode);
+  loadLab(startIdx, { skipSavePrev: true });
   initCustomImages();
   if (window.parent && window.parent !== window) {
     window.parent.postMessage({ type: 'SIM_READY' }, '*');
