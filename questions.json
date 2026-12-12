@@ -8594,7 +8594,8 @@
     "options": {
       "A": "R1, R2, and R3",
       "B": "R1",
-      "C": "R2 and R3\nD R1, R3, and R4"
+      "C": "R2 and R3",
+      "D": "R1, R3, and R4"
     },
     "answer": [
       "A"
