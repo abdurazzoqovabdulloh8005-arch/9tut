@@ -780,8 +780,272 @@
     return '';
   }
 
+  // ---------------- STATEFUL PING (IPv4 & IPv6) ----------------
+  function isValidIpv4(ip) {
+    if (typeof ip !== 'string') return false;
+    const parts = ip.trim().split('.');
+    if (parts.length !== 4) return false;
+    return parts.every(p => /^\d{1,3}$/.test(p) && Number(p) >= 0 && Number(p) <= 255);
+  }
+
+  function ipv4ToInt(ip) {
+    return ip.trim().split('.').reduce((acc, oct) => ((acc << 8) | Number(oct)) >>> 0, 0);
+  }
+
+  function ipv4InSubnet(ip, netIp, mask) {
+    if (!isValidIpv4(ip) || !isValidIpv4(netIp) || !isValidIpv4(mask)) return false;
+    const m = ipv4ToInt(mask);
+    return ((ipv4ToInt(ip) & m) >>> 0) === ((ipv4ToInt(netIp) & m) >>> 0);
+  }
+
+  function parseIpv6(raw) {
+    if (typeof raw !== 'string') return null;
+    const addrPart = raw.trim().split(/\s+/)[0].split('/')[0];
+    if (!addrPart || !addrPart.includes(':') || addrPart.includes(':::')) return null;
+    const dblParts = addrPart.split('::');
+    if (dblParts.length > 2) return null;
+
+    let groups;
+    if (dblParts.length === 2) {
+      const left = dblParts[0] ? dblParts[0].split(':') : [];
+      const right = dblParts[1] ? dblParts[1].split(':') : [];
+      const missing = 8 - (left.length + right.length);
+      if (missing < 1) return null;
+      groups = [...left, ...Array(missing).fill('0'), ...right];
+    } else {
+      groups = addrPart.split(':');
+      if (groups.length !== 8) return null;
+    }
+
+    if (!groups.every(g => /^[0-9a-fA-F]{1,4}$/.test(g))) return null;
+    return groups.map(g => parseInt(g, 16));
+  }
+
+  function ipv6Equal(a, b) {
+    if (!a || !b || a.length !== 8 || b.length !== 8) return false;
+    for (let i = 0; i < 8; i++) {
+      if (a[i] !== b[i]) return false;
+    }
+    return true;
+  }
+
+  function ipv6MatchPrefixLen(a, b, prefixLen) {
+    if (!a || !b || prefixLen < 0 || prefixLen > 128) return false;
+    if (prefixLen === 0) return true;
+    const fullGroups = Math.floor(prefixLen / 16);
+    for (let i = 0; i < fullGroups; i++) {
+      if (a[i] !== b[i]) return false;
+    }
+    const rem = prefixLen % 16;
+    if (rem > 0) {
+      const mask = (0xffff << (16 - rem)) & 0xffff;
+      if ((a[fullGroups] & mask) !== (b[fullGroups] & mask)) return false;
+    }
+    return true;
+  }
+
+  function getInterfaceIpv6Entries(ifc) {
+    if (!ifc || !Array.isArray(ifc.ipv6)) return [];
+    const entries = [];
+    for (const raw of ifc.ipv6) {
+      const token = String(raw || '').trim().split(/\s+/)[0];
+      const addr = parseIpv6(token);
+      if (!addr) continue;
+      const m = token.match(/\/(\d{1,3})$/);
+      const plen = m ? Math.min(128, Math.max(0, Number(m[1]))) : 64;
+      entries.push({ addr, plen });
+    }
+    return entries;
+  }
+
+  function hasAnyUpIpv4Interface(dev) {
+    return Object.values(dev.interfaces || {}).some(i => !i.shutdown && isValidIpv4(i.ip) && isValidIpv4(i.mask));
+  }
+
+  function deviceHasUpInterfaceInIpv4Subnet(dev, targetIp) {
+    return Object.values(dev.interfaces || {}).some(i => !i.shutdown && i.ip && i.mask && ipv4InSubnet(targetIp, i.ip, i.mask));
+  }
+
+  function deviceHasIpv4Route(dev, targetIp) {
+    if (deviceHasUpInterfaceInIpv4Subnet(dev, targetIp)) return true;
+    if (!hasAnyUpIpv4Interface(dev)) return false;
+
+    const routes = dev.ipRoutes || [];
+    for (const r of routes) {
+      if (ipv4InSubnet(targetIp, r.dest, r.mask)) {
+        if (!r.nextHop) return true;
+        if (isValidIpv4(r.nextHop) && deviceHasUpInterfaceInIpv4Subnet(dev, r.nextHop)) return true;
+        const exitIf = dev.interfaces && dev.interfaces[r.nextHop];
+        if (exitIf && !exitIf.shutdown && isValidIpv4(exitIf.ip)) return true;
+      }
+    }
+    if (Object.keys(dev.ospf || {}).length > 0) return true;
+    return false;
+  }
+
+  function hasAnyUpIpv6Interface(dev) {
+    return Object.values(dev.interfaces || {}).some(i => !i.shutdown && getInterfaceIpv6Entries(i).length > 0);
+  }
+
+  function deviceHasUpInterfaceInIpv6Prefix(dev, targetArr) {
+    return Object.values(dev.interfaces || {}).some(i => {
+      if (i.shutdown) return false;
+      return getInterfaceIpv6Entries(i).some(e => ipv6MatchPrefixLen(targetArr, e.addr, e.plen));
+    });
+  }
+
+  function deviceHasIpv6Route(dev, targetArr) {
+    if (deviceHasUpInterfaceInIpv6Prefix(dev, targetArr)) return true;
+    if (!hasAnyUpIpv6Interface(dev)) return false;
+
+    for (const r of (dev.ipv6Routes || [])) {
+      const pParts = String(r.prefix || '').split('/');
+      const pArr = parseIpv6(pParts[0]);
+      const pLen = pParts[1] !== undefined ? Number(pParts[1]) : 64;
+      if (pArr && ipv6MatchPrefixLen(targetArr, pArr, pLen)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function labTopologyMentionsIpv4(lab, targetIp) {
+    if (!lab) return false;
+    const text = [JSON.stringify(lab.topology || {}), lab.scenario || ''].join(' ');
+    const escaped = targetIp.replace(/\./g, '\\.');
+    const re = new RegExp(`(^|[^.\\d])${escaped}(?![.\\d/])`);
+    return re.test(text);
+  }
+
+  function labTopologyMentionsIpv6(lab, targetArr) {
+    if (!lab) return false;
+    const text = [JSON.stringify(lab.topology || {}), lab.scenario || ''].join(' ');
+    const candidates = text.match(/[0-9a-fA-F:]*:[0-9a-fA-F:]+(?:\/\d{1,3})?/g) || [];
+    for (const tok of candidates) {
+      if (/::\/\d+$/.test(tok)) continue;
+      const arr = parseIpv6(tok);
+      if (arr && ipv6Equal(arr, targetArr)) return true;
+    }
+    return false;
+  }
+
+  function checkPingReachability(srcDev, target, env) {
+    const t = String(target || '').trim();
+    if (!t) return { valid: false, reachable: false };
+
+    const isV4 = isValidIpv4(t);
+    const v6Arr = isV4 ? null : parseIpv6(t);
+    if (!isV4 && !v6Arr) return { valid: false, reachable: false };
+
+    const allDevs = (env && env.devices) ? Object.values(env.devices) : [srcDev];
+    const lab = env ? env.lab : null;
+
+    if (isV4) {
+      // 1. Self-ping on UP interface
+      const selfHit = Object.values(srcDev.interfaces || {}).some(i => !i.shutdown && i.ip === t);
+      if (selfHit) return { valid: true, reachable: true };
+
+      // 2. Check other configurable lab devices
+      let matchedOther = null;
+      let matchedIf = null;
+      for (const d of allDevs) {
+        if (d === srcDev) continue;
+        for (const ifc of Object.values(d.interfaces || {})) {
+          if (ifc.ip === t) {
+            matchedOther = d;
+            matchedIf = ifc;
+            break;
+          }
+        }
+        if (matchedOther) break;
+      }
+
+      if (matchedOther && matchedIf) {
+        if (matchedIf.shutdown) return { valid: true, reachable: false };
+        // Direct L2/same-subnet connectivity
+        const sameSubnet = Object.values(srcDev.interfaces || {}).some(sIf => {
+          if (sIf.shutdown || !sIf.ip || !sIf.mask) return false;
+          return ipv4InSubnet(t, sIf.ip, sIf.mask) && (!matchedIf.mask || ipv4InSubnet(sIf.ip, t, matchedIf.mask));
+        });
+        if (sameSubnet) return { valid: true, reachable: true };
+
+        // Multi-hop routed check
+        const srcUpIps = Object.values(srcDev.interfaces || {}).filter(i => !i.shutdown && isValidIpv4(i.ip)).map(i => i.ip);
+        const canSend = deviceHasIpv4Route(srcDev, t);
+        const canReturn = srcUpIps.some(sIp => deviceHasIpv4Route(matchedOther, sIp));
+        return { valid: true, reachable: canSend && canReturn };
+      }
+
+      // 3. Locked / pre-configured topology endpoint check
+      if (labTopologyMentionsIpv4(lab, t) && deviceHasIpv4Route(srcDev, t)) {
+        return { valid: true, reachable: true };
+      }
+      return { valid: true, reachable: false };
+    }
+
+    // IPv6 reachability
+    const selfV6 = Object.values(srcDev.interfaces || {}).some(i => {
+      if (i.shutdown) return false;
+      return getInterfaceIpv6Entries(i).some(e => ipv6Equal(e.addr, v6Arr));
+    });
+    if (selfV6) return { valid: true, reachable: true };
+
+    let matchedV6Dev = null;
+    let matchedV6If = null;
+    let matchedV6Entry = null;
+    for (const d of allDevs) {
+      if (d === srcDev) continue;
+      for (const ifc of Object.values(d.interfaces || {})) {
+        const hit = getInterfaceIpv6Entries(ifc).find(e => ipv6Equal(e.addr, v6Arr));
+        if (hit) {
+          matchedV6Dev = d;
+          matchedV6If = ifc;
+          matchedV6Entry = hit;
+          break;
+        }
+      }
+      if (matchedV6Dev) break;
+    }
+
+    if (matchedV6Dev && matchedV6If) {
+      if (matchedV6If.shutdown) return { valid: true, reachable: false };
+      const samePrefix = Object.values(srcDev.interfaces || {}).some(sIf => {
+        if (sIf.shutdown) return false;
+        return getInterfaceIpv6Entries(sIf).some(e =>
+          ipv6MatchPrefixLen(v6Arr, e.addr, e.plen) && ipv6MatchPrefixLen(e.addr, v6Arr, matchedV6Entry.plen)
+        );
+      });
+      if (samePrefix) return { valid: true, reachable: true };
+
+      const srcUpV6 = Object.values(srcDev.interfaces || {})
+        .filter(i => !i.shutdown)
+        .flatMap(i => getInterfaceIpv6Entries(i).map(e => e.addr));
+      const canSend = deviceHasIpv6Route(srcDev, v6Arr);
+      const canReturn = srcUpV6.some(sArr => deviceHasIpv6Route(matchedV6Dev, sArr));
+      return { valid: true, reachable: canSend && canReturn };
+    }
+
+    if (labTopologyMentionsIpv6(lab, v6Arr) && deviceHasIpv6Route(srcDev, v6Arr)) {
+      return { valid: true, reachable: true };
+    }
+    return { valid: true, reachable: false };
+  }
+
+  function handlePing(dev, args, env) {
+    let idx = 0;
+    if (args[0] && args[0].toLowerCase() === 'ipv6') idx = 1;
+    const target = args[idx] || '';
+    if (!target) return '% Incomplete command.';
+    const res = checkPingReachability(dev, target, env);
+    if (!res.valid) return '% Unrecognized host or address, or protocol not running.';
+    if (res.reachable) {
+      return `Type escape sequence to abort.\nSending 5, 100-byte ICMP Echos to ${target}, timeout is 2 seconds:\n!!!!!\nSuccess rate is 100 percent (5/5), round-trip min/avg/max = 1/2/4 ms`;
+    }
+    return `Type escape sequence to abort.\nSending 5, 100-byte ICMP Echos to ${target}, timeout is 2 seconds:\n.....\nSuccess rate is 0 percent (0/5)`;
+  }
+
   // ---------------- MAIN COMMAND EXECUTOR ----------------
-  function executeCommand(dev, inputLine) {
+  function executeCommand(dev, inputLine, env) {
     const raw = (inputLine || '').trim();
     if (!raw) return '';
     if (raw.endsWith('?')) return getContextHelp(dev, inputLine);
@@ -807,7 +1071,7 @@
           dev.saved = true;
           return 'Building configuration...\n[OK]';
         }
-        if (matchPrefix(rest[0], 'ping')) return `Type escape sequence to abort.\nSending 5, 100-byte ICMP Echos to ${rest[1] || 'target'}:\n!!!!!\nSuccess rate is 100 percent (5/5)`;
+        if (matchPrefix(rest[0], 'ping')) return handlePing(dev, rest.slice(1), env);
         if (matchPrefix(rest[0], 'clear')) return 'Reset ALL OSPF processes? [no]: yes\n[OK]';
         return '% Invalid "do" command.';
       }
@@ -817,7 +1081,7 @@
     if (dev.mode === 'user') {
       if (matchPrefix(cmd, 'enable')) { dev.mode = 'priv'; return ''; }
       if (matchPrefix(cmd, 'show')) return handleShow(dev, tokens.slice(1));
-      if (matchPrefix(cmd, 'ping')) return `Sending 5, 100-byte ICMP Echos to ${tokens[1] || ''}:\n!!!!!\nSuccess rate is 100 percent (5/5)`;
+      if (matchPrefix(cmd, 'ping')) return handlePing(dev, tokens.slice(1), env);
       if (matchPrefix(cmd, 'exit')) return '';
       return `% Invalid input detected at '^' marker.`;
     }
@@ -833,11 +1097,7 @@
         dev.saved = true;
         return 'Destination filename [startup-config]?\nBuilding configuration...\n[OK]';
       }
-      if (matchPrefix(cmd, 'ping')) {
-        const target = tokens[1] || '';
-        if (!target) return '% Incomplete command.';
-        return `Type escape sequence to abort.\nSending 5, 100-byte ICMP Echos to ${target}, timeout is 2 seconds:\n!!!!!\nSuccess rate is 100 percent (5/5), round-trip min/avg/max = 1/2/4 ms`;
-      }
+      if (matchPrefix(cmd, 'ping')) return handlePing(dev, tokens.slice(1), env);
       if (matchPrefix(cmd, 'clear')) return 'Reset ALL OSPF processes? [no]: yes\n[OK]';
       if (matchPrefix(cmd, 'disable') || matchPrefix(cmd, 'exit')) { dev.mode = 'user'; return ''; }
       return `% Invalid input detected at '^' marker.`;
@@ -1107,7 +1367,7 @@
       if (matchPrefix(cmd, 'interface')) {
         // Allow jumping directly to another interface
         dev.mode = 'config';
-        return executeCommand(dev, raw);
+        return executeCommand(dev, raw, env);
       }
       return execInterfaceCmd(dev, dev.ctx.ifList, raw, tokens);
     }
@@ -1122,7 +1382,7 @@
       }
       if (matchPrefix(cmd, 'vlan')) {
         dev.mode = 'config';
-        return executeCommand(dev, raw);
+        return executeCommand(dev, raw, env);
       }
       return `% Invalid input detected at '^' marker.`;
     }

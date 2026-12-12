@@ -646,7 +646,7 @@
       dev.history.push(rawCmd);
       historyIdx = dev.history.length;
     }
-    const out = IOSEngine.executeCommand(dev, rawCmd);
+    const out = IOSEngine.executeCommand(dev, rawCmd, { devices, lab: CCNA_LABS[currentLabIdx] });
     if (out) {
       out.split('\n').forEach(l => dev.outputLog.push(l));
     }
