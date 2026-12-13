@@ -1146,6 +1146,8 @@ const state = {
 
   lastFinishedResult: null,
 
+  isRetryWrongQuiz: false,
+
   // Study & Memory Trainer state
 
   study: {
@@ -4116,6 +4118,7 @@ function resetQuizState() {
   state.isQuizFinished = false;
   state.isReviewMode = false;
   state.reviewOnlyWrong = false;
+  state.isRetryWrongQuiz = false;
   state.mode = 'practice';
   state.examTimeSeconds = 0;
 
@@ -4257,7 +4260,7 @@ function updateHeroDashboard() {
     let totalSolved = 0;
     if ((currentStudentName || currentStudentLogin) && Array.isArray(state.results) && state.results.length > 0) {
       const userResults = state.results.filter(r => {
-        if (!r) return false;
+        if (!r || isRetryOnlyResult(r)) return false;
         const rName = r.studentName ? String(r.studentName).trim().toLowerCase() : '';
         const rLogin = r.login ? String(r.login).trim().toLowerCase() : '';
         return (currentStudentLogin && rLogin === currentStudentLogin) ||
@@ -4326,6 +4329,42 @@ function resumeLastActiveQuiz() {
 
 // PART GRID
 
+function isRetryOnlyResult(r) {
+  if (!r) return true;
+  if (r.isRetryWrong === true) return true;
+  const t = String(r.partTitle || r.part || '').toLowerCase();
+  const k = String(r.partKey || '').toLowerCase();
+  return t.includes('xatolar ustida ishlash') || k.startsWith('retry_');
+}
+
+function isFullCompletedPartResult(r, part) {
+  if (!r || !part || isRetryOnlyResult(r)) return false;
+
+  const rKey = r.partKey ? String(r.partKey).toLowerCase().replace('.docx', '').trim() : '';
+  const rTitle = r.partTitle ? String(r.partTitle).toLowerCase().replace('.docx', '').trim() : '';
+  const rPart = r.part ? String(r.part).toLowerCase().replace('.docx', '').trim() : '';
+  const pKey = String(part.key || '').toLowerCase().replace('.docx', '').trim();
+  const pTitle = String(part.title || '').toLowerCase().replace('.docx', '').trim();
+
+  const matchesPart =
+    (rKey && rKey === pKey) ||
+    (rTitle && rTitle === pTitle) ||
+    (!rKey && rPart && rPart === pTitle);
+  if (!matchesPart) return false;
+
+  const expectedTotal = Number(part.count) || 0;
+  const rTotal = Number(r.total) || 0;
+  const rUnanswered = Number(r.unanswered) || 0;
+  if (expectedTotal > 0 && rTotal < expectedTotal) return false;
+  if (rUnanswered > 0) return false;
+
+  const hasCounts = r.correct !== undefined && r.correct !== null && r.wrong !== undefined && r.wrong !== null;
+  if (hasCounts && expectedTotal > 0 && ((Number(r.correct) || 0) + (Number(r.wrong) || 0)) < expectedTotal) {
+    return false;
+  }
+  return true;
+}
+
 function renderPartsGrid() {
 
   updateHeroDashboard();
@@ -4370,14 +4409,7 @@ function renderPartsGrid() {
         const rName = r.studentName ? String(r.studentName).trim().toLowerCase() : '';
         const rLog = r.login ? String(r.login).trim().toLowerCase() : '';
         const isMe = (currentStudentLogin && rLog === currentStudentLogin) || (currentStudentName && rName === currentStudentName);
-        if (!isMe) return false;
-
-        const rTitle = r.partTitle ? String(r.partTitle).toLowerCase().replace('.docx', '').trim() : '';
-        const rKey = r.partKey ? String(r.partKey).toLowerCase().replace('.docx', '').trim() : '';
-        const pTitle = part.title.toLowerCase().replace('.docx', '').trim();
-        const pKey = part.key.toLowerCase().replace('.docx', '').trim();
-
-        return rTitle === pTitle || rKey === pKey || rTitle.includes(pTitle) || pTitle.includes(rTitle) || (r.part && String(r.part).toLowerCase().includes(pTitle));
+        return isMe && isFullCompletedPartResult(r, part);
       });
 
       if (partResults.length > 0) {
@@ -4491,6 +4523,7 @@ function saveQuizProgress() {
       checkedQuestions: state.checkedQuestions || {},
       flaggedQuestions: state.flaggedQuestions || {},
       masteryRecorded: state.masteryRecorded || {},
+      isRetryWrongQuiz: !!state.isRetryWrongQuiz,
       examTimeSeconds: state.examTimeSeconds,
       timestamp: Date.now(),
       questions: state.quizQuestions.map(q => ({
@@ -4552,6 +4585,7 @@ function restoreActiveQuiz() {
     state.isQuizFinished = false;
     state.isReviewMode = false;
     state.reviewOnlyWrong = false;
+    state.isRetryWrongQuiz = !!(data.isRetryWrongQuiz || String(data.partTitle || '').toLowerCase().includes('xatolar ustida ishlash'));
 
     const partsView = document.getElementById('partsSelectionView');
     const testingArea = document.getElementById('quizTestingArea');
@@ -4907,6 +4941,7 @@ function startSmartQuiz(smartType) {
   const prepared = prepareQuizQuestions(selectedPool);
   state.activePartKey = 'smart_' + smartType;
   state.activePartTitle = `${baseTitle}${partSuffix} (${prepared.length} ta)`;
+  state.isRetryWrongQuiz = false;
   state.mode = chosenMode;
 
   try {
@@ -5531,6 +5566,7 @@ function startSimilarClusterQuiz(target) {
   switchMainTab('quiz');
   state.activePartKey = 'smart_similar';
   state.activePartTitle = quizTitle;
+  state.isRetryWrongQuiz = false;
   state.mode = chosenMode;
 
   try {
@@ -5768,6 +5804,8 @@ function startPartQuiz(part) {
   state.activePartKey = part.key;
 
   state.activePartTitle = part.title;
+
+  state.isRetryWrongQuiz = false;
   try { 
     sessionStorage.setItem('ccna_active_main_tab', 'quiz'); 
     localStorage.setItem('ccna_active_main_tab', 'quiz'); 
@@ -6923,6 +6961,8 @@ function retryWrongQuestionsOnly() {
 
   state.reviewOnlyWrong = false;
 
+  state.isRetryWrongQuiz = true;
+
   document.getElementById('finishedCard').style.display = 'none';
 
   document.getElementById('reviewScreenCard').style.display = 'none';
@@ -7177,6 +7217,8 @@ function submitFinalExam() {
     partTitle: state.activePartTitle,
 
     mode: state.mode,
+
+    isRetryWrong: !!state.isRetryWrongQuiz,
 
     correct: correctCount,
 
