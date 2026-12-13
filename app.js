@@ -383,6 +383,8 @@ const CloudSync = {
         let localStudied = {};
         try { localSim = JSON.parse(localStorage.getItem('ccna_sim_progress_v1') || '{}'); } catch (e) {}
         try { localStudied = JSON.parse(localStorage.getItem('ccna_labs_studied_v1') || '{}'); } catch (e) {}
+        const localMastery = (typeof SmartMastery !== 'undefined' && SmartMastery.load) ? SmartMastery.load() : {};
+        const localBookmarks = (typeof state !== 'undefined' && Array.isArray(state.bookmarks)) ? state.bookmarks : [];
 
         const resp = await fetch(`${this.endpoint}?key=${encodeURIComponent('lab_progress_' + login)}`, {
           method: 'POST',
@@ -391,7 +393,13 @@ const CloudSync = {
             action: 'merge_lab_progress',
             simProgress: (localSim && typeof localSim === 'object' && !Array.isArray(localSim)) ? localSim : {},
             studied: (localStudied && typeof localStudied === 'object' && !Array.isArray(localStudied)) ? localStudied : {},
-            studiedRemove: Array.isArray(opts.studiedRemove) ? opts.studiedRemove : []
+            studiedRemove: Array.isArray(opts.studiedRemove) ? opts.studiedRemove : [],
+            smartMastery: (localMastery && typeof localMastery === 'object' && !Array.isArray(localMastery)) ? localMastery : {},
+            masteryResetAll: !!opts.masteryResetAll,
+            masteryRemoveIds: Array.isArray(opts.masteryRemoveIds) ? opts.masteryRemoveIds : [],
+            bookmarks: localBookmarks,
+            bookmarksRemove: Array.isArray(opts.bookmarksRemove) ? opts.bookmarksRemove : [],
+            bookmarksClearAll: !!opts.bookmarksClearAll
           })
         });
         if (!resp.ok) return null;
@@ -400,14 +408,29 @@ const CloudSync = {
           this._lastLabSyncAt = Date.now();
           const mergedSim = (json.data.simProgress && typeof json.data.simProgress === 'object') ? json.data.simProgress : {};
           const mergedStudied = (json.data.studied && typeof json.data.studied === 'object') ? json.data.studied : {};
+          const mergedMastery = (json.data.smartMastery && typeof json.data.smartMastery === 'object' && !Array.isArray(json.data.smartMastery))
+            ? json.data.smartMastery : {};
+          const mergedBookmarks = Array.isArray(json.data.bookmarks) ? json.data.bookmarks : [];
+
           try { localStorage.setItem('ccna_sim_progress_v1', JSON.stringify(mergedSim)); } catch (e) {}
           try { localStorage.setItem('ccna_labs_studied_v1', JSON.stringify(mergedStudied)); } catch (e) {}
+          if (typeof SmartMastery !== 'undefined' && SmartMastery.save) {
+            SmartMastery.save(mergedMastery);
+          }
+          if (typeof state !== 'undefined') {
+            state.bookmarks = mergedBookmarks;
+          }
+          try { localStorage.setItem('ccna_bookmarks', JSON.stringify(mergedBookmarks)); } catch (e) {}
 
           if (typeof pushLabProgressToSimIframe === 'function') {
             pushLabProgressToSimIframe(mergedSim, true);
           }
           if (typeof renderLabsSidebar === 'function') renderLabsSidebar();
           if (typeof updateCurrentLabStudiedButton === 'function') updateCurrentLabStudiedButton();
+          if (typeof renderSmartMasteryPanel === 'function') renderSmartMasteryPanel();
+          if (typeof state !== 'undefined' && state.currentTab === 'bookmarks' && typeof renderBookmarksList === 'function') {
+            renderBookmarksList();
+          }
           return json.data;
         }
       } catch (e) {
@@ -456,18 +479,46 @@ const CloudSync = {
 
 let _labProgressSyncTimer = null;
 let _pendingStudiedRemove = new Set();
+let _pendingMasteryRemove = new Set();
+let _pendingBookmarksRemove = new Set();
+let _pendingMasteryResetAll = false;
+let _pendingBookmarksClearAll = false;
 function scheduleLabProgressCloudSync(opts = {}) {
   if (Array.isArray(opts.studiedRemove)) {
     opts.studiedRemove.forEach(id => _pendingStudiedRemove.add(id));
   }
+  if (Array.isArray(opts.masteryRemoveIds)) {
+    opts.masteryRemoveIds.forEach(id => _pendingMasteryRemove.add(id));
+  }
+  if (Array.isArray(opts.bookmarksRemove)) {
+    opts.bookmarksRemove.forEach(id => _pendingBookmarksRemove.add(id));
+  }
+  if (opts.masteryResetAll) _pendingMasteryResetAll = true;
+  if (opts.bookmarksClearAll) _pendingBookmarksClearAll = true;
+  const delay = typeof opts.delayMs === 'number' ? opts.delayMs : 1500;
   clearTimeout(_labProgressSyncTimer);
   _labProgressSyncTimer = setTimeout(() => {
-    const rm = Array.from(_pendingStudiedRemove);
+    const rmStudied = Array.from(_pendingStudiedRemove);
+    const rmMastery = Array.from(_pendingMasteryRemove);
+    const rmBookmarks = Array.from(_pendingBookmarksRemove);
+    const resetMasteryAll = _pendingMasteryResetAll;
+    const clearBmAll = _pendingBookmarksClearAll;
     _pendingStudiedRemove.clear();
+    _pendingMasteryRemove.clear();
+    _pendingBookmarksRemove.clear();
+    _pendingMasteryResetAll = false;
+    _pendingBookmarksClearAll = false;
     if (typeof CloudSync !== 'undefined' && CloudSync.syncLabProgress) {
-      CloudSync.syncLabProgress({ force: true, studiedRemove: rm });
+      CloudSync.syncLabProgress({
+        force: true,
+        studiedRemove: rmStudied,
+        masteryRemoveIds: rmMastery,
+        bookmarksRemove: rmBookmarks,
+        masteryResetAll: resetMasteryAll,
+        bookmarksClearAll: clearBmAll
+      });
     }
-  }, 1200);
+  }, delay);
 }
 
 
@@ -1686,6 +1737,15 @@ function switchMainTab(target) {
   } else if (target === 'bookmarks') {
 
     renderBookmarksList();
+    if (typeof CloudSync !== 'undefined' && CloudSync.syncLabProgress) {
+      CloudSync.syncLabProgress();
+    }
+
+  } else if (target === 'quiz') {
+
+    if (typeof CloudSync !== 'undefined' && CloudSync.syncLabProgress) {
+      CloudSync.syncLabProgress();
+    }
 
   }
 
@@ -4266,10 +4326,13 @@ function logoutUser() {
       }
       localStorage.removeItem('ccna_sim_progress_v1');
       localStorage.removeItem('ccna_labs_studied_v1');
+      localStorage.removeItem('ccna_bookmarks');
+      state.bookmarks = [];
       if (typeof pushLabProgressToSimIframe === 'function') {
         pushLabProgressToSimIframe({}, true);
       }
       if (typeof renderLabsSidebar === 'function') renderLabsSidebar();
+      if (typeof renderSmartMasteryPanel === 'function') renderSmartMasteryPanel();
     } catch(e) {}
 
     // 2. Wipe in-memory quiz state so next user never sees this quiz!
@@ -4858,6 +4921,9 @@ const SmartMastery = {
     cur.t = Date.now();
     map[qId] = cur;
     this.save(map);
+    if (typeof scheduleLabProgressCloudSync === 'function') {
+      scheduleLabProgressCloudSync({ force: true, delayMs: 5000 });
+    }
   },
   getBuckets(partFilterKey) {
     const allQ = Array.isArray(CCNA_QUESTIONS) ? CCNA_QUESTIONS : [];
@@ -4887,16 +4953,24 @@ const SmartMastery = {
   reset(partFilterKey) {
     if (!partFilterKey || partFilterKey === 'all') {
       try { localStorage.removeItem(this.getUserKey()); } catch (e) {}
+      if (typeof CloudSync !== 'undefined' && CloudSync.syncLabProgress) {
+        CloudSync.syncLabProgress({ force: true, masteryResetAll: true });
+      }
       return;
     }
     const map = this.load();
     const allQ = Array.isArray(CCNA_QUESTIONS) ? CCNA_QUESTIONS : [];
+    const removedIds = [];
     allQ.forEach(q => {
       if (q.source === partFilterKey && map[q.id]) {
         delete map[q.id];
+        removedIds.push(q.id);
       }
     });
     this.save(map);
+    if (typeof CloudSync !== 'undefined' && CloudSync.syncLabProgress) {
+      CloudSync.syncLabProgress({ force: true, masteryRemoveIds: removedIds });
+    }
   }
 };
 
@@ -7127,8 +7201,9 @@ function toggleBookmarkCurrent() {
   if (!q) return;
 
   const idx = state.bookmarks.indexOf(q.id);
+  const removed = idx >= 0;
 
-  if (idx >= 0) {
+  if (removed) {
 
     state.bookmarks.splice(idx, 1);
 
@@ -7139,6 +7214,10 @@ function toggleBookmarkCurrent() {
   }
 
   localStorage.setItem('ccna_bookmarks', JSON.stringify(state.bookmarks));
+
+  if (typeof scheduleLabProgressCloudSync === 'function') {
+    scheduleLabProgressCloudSync({ force: true, bookmarksRemove: removed ? [q.id] : [] });
+  }
 
   renderCurrentQuestion();
 
@@ -7300,6 +7379,9 @@ function submitFinalExam() {
 
   });
   try { renderSmartMasteryPanel(); } catch (e) {}
+  if (typeof scheduleLabProgressCloudSync === 'function') {
+    scheduleLabProgressCloudSync({ force: true, delayMs: 1200 });
+  }
 
   const total = state.quizQuestions.length;
 
@@ -10921,6 +11003,9 @@ function removeBookmark(questionId) {
   if (idx >= 0) {
     state.bookmarks.splice(idx, 1);
     localStorage.setItem('ccna_bookmarks', JSON.stringify(state.bookmarks));
+    if (typeof scheduleLabProgressCloudSync === 'function') {
+      scheduleLabProgressCloudSync({ force: true, bookmarksRemove: [questionId] });
+    }
     renderBookmarksList();
     SoundEffects.playClick();
   }
@@ -10931,6 +11016,9 @@ function clearAllBookmarks() {
   if (!confirm("Haqiqatan ham barcha saqlangan savollarni o'chirmoqchimisiz?")) return;
   state.bookmarks = [];
   localStorage.setItem('ccna_bookmarks', JSON.stringify([]));
+  if (typeof CloudSync !== 'undefined' && CloudSync.syncLabProgress) {
+    CloudSync.syncLabProgress({ force: true, bookmarksClearAll: true });
+  }
   renderBookmarksList();
   SoundEffects.playClick();
 }

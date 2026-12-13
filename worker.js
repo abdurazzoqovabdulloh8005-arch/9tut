@@ -197,12 +197,15 @@ async function handleSync(request, env) {
     if (act === 'merge_lab_progress' && body) {
       let existing = await redisGet(cfg, key);
       if (!existing || typeof existing !== 'object' || Array.isArray(existing)) {
-        existing = { simProgress: {}, studied: {}, updatedAt: 0 };
+        existing = { simProgress: {}, studied: {}, smartMastery: {}, bookmarks: [], updatedAt: 0 };
       }
       const prevSim = (existing.simProgress && typeof existing.simProgress === 'object' && !Array.isArray(existing.simProgress))
         ? existing.simProgress : {};
       const prevStudied = (existing.studied && typeof existing.studied === 'object' && !Array.isArray(existing.studied))
         ? existing.studied : {};
+      const prevMastery = (existing.smartMastery && typeof existing.smartMastery === 'object' && !Array.isArray(existing.smartMastery))
+        ? existing.smartMastery : {};
+      const prevBookmarks = Array.isArray(existing.bookmarks) ? existing.bookmarks : [];
 
       const mergedSim = { ...prevSim };
       const incomingSim = (body.simProgress && typeof body.simProgress === 'object' && !Array.isArray(body.simProgress))
@@ -226,10 +229,74 @@ async function handleSync(request, env) {
         delete mergedStudied[labId];
       }
 
-      const prevSnap = JSON.stringify({ simProgress: prevSim, studied: prevStudied });
-      const nextSnap = JSON.stringify({ simProgress: mergedSim, studied: mergedStudied });
+      const mergedMastery = body.masteryResetAll === true ? {} : { ...prevMastery };
+      const masteryRemoveIds = Array.isArray(body.masteryRemoveIds) ? body.masteryRemoveIds.map(String) : [];
+      for (const qId of masteryRemoveIds) {
+        delete mergedMastery[qId];
+      }
+      if (body.masteryResetAll !== true) {
+        const incomingMastery = (body.smartMastery && typeof body.smartMastery === 'object' && !Array.isArray(body.smartMastery))
+          ? body.smartMastery : {};
+        for (const [qId, rec] of Object.entries(incomingMastery)) {
+          if (!rec || typeof rec !== 'object' || masteryRemoveIds.includes(String(qId))) continue;
+          const prev = mergedMastery[qId];
+          if (!prev || typeof prev !== 'object') {
+            mergedMastery[qId] = {
+              c: Number(rec.c) || 0,
+              w: Number(rec.w) || 0,
+              s: Number(rec.s) || 0,
+              st: rec.st || 'unseen',
+              t: Number(rec.t) || 0
+            };
+          } else {
+            const rt = Number(rec.t) || 0;
+            const pt = Number(prev.t) || 0;
+            const rTotal = (Number(rec.c) || 0) + (Number(rec.w) || 0);
+            const pTotal = (Number(prev.c) || 0) + (Number(prev.w) || 0);
+            const useIncoming = rt > pt || (rt === pt && (rTotal > pTotal || (Number(rec.s) || 0) > (Number(prev.s) || 0)));
+            const chosen = useIncoming ? rec : prev;
+            mergedMastery[qId] = {
+              c: Math.max(Number(prev.c) || 0, Number(rec.c) || 0),
+              w: Math.max(Number(prev.w) || 0, Number(rec.w) || 0),
+              s: Number(chosen.s) || 0,
+              st: chosen.st || 'unseen',
+              t: Math.max(pt, rt)
+            };
+          }
+        }
+      }
+
+      const bmRemoveSet = new Set(Array.isArray(body.bookmarksRemove) ? body.bookmarksRemove : []);
+      const bmList = body.bookmarksClearAll === true ? [] : [...prevBookmarks];
+      if (body.bookmarksClearAll !== true && Array.isArray(body.bookmarks)) {
+        for (const id of body.bookmarks) {
+          if (id !== undefined && id !== null && !bmList.includes(id)) {
+            bmList.push(id);
+          }
+        }
+      }
+      const mergedBookmarks = bmList.filter(id => !bmRemoveSet.has(id));
+
+      const prevSnap = JSON.stringify({
+        simProgress: prevSim,
+        studied: prevStudied,
+        smartMastery: prevMastery,
+        bookmarks: prevBookmarks
+      });
+      const nextSnap = JSON.stringify({
+        simProgress: mergedSim,
+        studied: mergedStudied,
+        smartMastery: mergedMastery,
+        bookmarks: mergedBookmarks
+      });
       const updatedAt = prevSnap !== nextSnap ? Date.now() : (Number(existing.updatedAt) || Date.now());
-      const out = { simProgress: mergedSim, studied: mergedStudied, updatedAt };
+      const out = {
+        simProgress: mergedSim,
+        studied: mergedStudied,
+        smartMastery: mergedMastery,
+        bookmarks: mergedBookmarks,
+        updatedAt
+      };
       if (prevSnap !== nextSnap) {
         await redisSet(cfg, key, out);
       }
@@ -238,9 +305,11 @@ async function handleSync(request, env) {
 
     if (act === 'reset_lab_progress') {
       let existing = await redisGet(cfg, key);
-      const prevStudied = (existing && typeof existing === 'object' && !Array.isArray(existing) && existing.studied && typeof existing.studied === 'object')
-        ? existing.studied : {};
-      const out = { simProgress: {}, studied: prevStudied, updatedAt: Date.now() };
+      const isObj = existing && typeof existing === 'object' && !Array.isArray(existing);
+      const prevStudied = (isObj && existing.studied && typeof existing.studied === 'object') ? existing.studied : {};
+      const prevMastery = (isObj && existing.smartMastery && typeof existing.smartMastery === 'object') ? existing.smartMastery : {};
+      const prevBookmarks = (isObj && Array.isArray(existing.bookmarks)) ? existing.bookmarks : [];
+      const out = { simProgress: {}, studied: prevStudied, smartMastery: prevMastery, bookmarks: prevBookmarks, updatedAt: Date.now() };
       await redisSet(cfg, key, out);
       return jsonResponse({ ok: true, data: out });
     }
