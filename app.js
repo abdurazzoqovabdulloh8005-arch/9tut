@@ -363,16 +363,112 @@ const CloudSync = {
     } catch(e) {}
   },
 
+  _lastLabSyncAt: 0,
+  _labSyncPromise: null,
+
+  async syncLabProgress(opts = {}) {
+    if (!this.isAvailable()) return null;
+    const login = (typeof state !== 'undefined' && state.currentUser && state.currentUser.login)
+      ? String(state.currentUser.login).trim().toLowerCase()
+      : '';
+    if (!login) return null;
+
+    const now = Date.now();
+    if (!opts.force && this._labSyncPromise) return this._labSyncPromise;
+    if (!opts.force && (now - (this._lastLabSyncAt || 0)) < 20000) return null;
+
+    const runSync = async () => {
+      try {
+        let localSim = {};
+        let localStudied = {};
+        try { localSim = JSON.parse(localStorage.getItem('ccna_sim_progress_v1') || '{}'); } catch (e) {}
+        try { localStudied = JSON.parse(localStorage.getItem('ccna_labs_studied_v1') || '{}'); } catch (e) {}
+
+        const resp = await fetch(`${this.endpoint}?key=${encodeURIComponent('lab_progress_' + login)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'merge_lab_progress',
+            simProgress: (localSim && typeof localSim === 'object' && !Array.isArray(localSim)) ? localSim : {},
+            studied: (localStudied && typeof localStudied === 'object' && !Array.isArray(localStudied)) ? localStudied : {},
+            studiedRemove: Array.isArray(opts.studiedRemove) ? opts.studiedRemove : []
+          })
+        });
+        if (!resp.ok) return null;
+        const json = await resp.json();
+        if (json && json.ok && json.data) {
+          this._lastLabSyncAt = Date.now();
+          const mergedSim = (json.data.simProgress && typeof json.data.simProgress === 'object') ? json.data.simProgress : {};
+          const mergedStudied = (json.data.studied && typeof json.data.studied === 'object') ? json.data.studied : {};
+          try { localStorage.setItem('ccna_sim_progress_v1', JSON.stringify(mergedSim)); } catch (e) {}
+          try { localStorage.setItem('ccna_labs_studied_v1', JSON.stringify(mergedStudied)); } catch (e) {}
+
+          if (typeof pushLabProgressToSimIframe === 'function') {
+            pushLabProgressToSimIframe(mergedSim, true);
+          }
+          if (typeof renderLabsSidebar === 'function') renderLabsSidebar();
+          if (typeof updateCurrentLabStudiedButton === 'function') updateCurrentLabStudiedButton();
+          return json.data;
+        }
+      } catch (e) {
+        console.warn('syncLabProgress error:', e);
+      }
+      return null;
+    };
+
+    const p = runSync().finally(() => {
+      if (this._labSyncPromise === p) this._labSyncPromise = null;
+    });
+    this._labSyncPromise = p;
+    return p;
+  },
+
+  async resetLabProgress() {
+    if (!this.isAvailable()) return false;
+    const login = (typeof state !== 'undefined' && state.currentUser && state.currentUser.login)
+      ? String(state.currentUser.login).trim().toLowerCase()
+      : '';
+    if (!login) return false;
+    try {
+      const resp = await fetch(`${this.endpoint}?key=${encodeURIComponent('lab_progress_' + login)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'reset_lab_progress' })
+      });
+      this._lastLabSyncAt = Date.now();
+      return resp.ok;
+    } catch (e) {
+      return false;
+    }
+  },
+
   async syncAll() {
     await Promise.allSettled([
       this.syncMasterAdmin(),
       this.syncUsers(),
       this.syncResults(),
       this.syncChat(),
-      this.syncAlerts()
+      this.syncAlerts(),
+      this.syncLabProgress({ force: true })
     ]);
   }
 };
+
+let _labProgressSyncTimer = null;
+let _pendingStudiedRemove = new Set();
+function scheduleLabProgressCloudSync(opts = {}) {
+  if (Array.isArray(opts.studiedRemove)) {
+    opts.studiedRemove.forEach(id => _pendingStudiedRemove.add(id));
+  }
+  clearTimeout(_labProgressSyncTimer);
+  _labProgressSyncTimer = setTimeout(() => {
+    const rm = Array.from(_pendingStudiedRemove);
+    _pendingStudiedRemove.clear();
+    if (typeof CloudSync !== 'undefined' && CloudSync.syncLabProgress) {
+      CloudSync.syncLabProgress({ force: true, studiedRemove: rm });
+    }
+  }, 1200);
+}
 
 
 
@@ -1525,7 +1621,12 @@ function switchMainTab(target) {
 
   const mainEl = document.querySelector('main');
   if (mainEl) mainEl.classList.toggle('cli-wide', target === 'cli');
-  if (target === 'cli') syncCliSimTheme();
+  if (target === 'cli') {
+    syncCliSimTheme();
+    if (typeof CloudSync !== 'undefined' && CloudSync.syncLabProgress) {
+      CloudSync.syncLabProgress();
+    }
+  }
 
   const floatPartNav = document.getElementById('floatingQuickPartNav');
   const studentChatBtn = document.getElementById('studentChatFloatingBtn');
@@ -1578,6 +1679,9 @@ function switchMainTab(target) {
   } else if (target === 'labs') {
 
     refreshLabsStudio();
+    if (typeof CloudSync !== 'undefined' && CloudSync.syncLabProgress) {
+      CloudSync.syncLabProgress();
+    }
 
   } else if (target === 'bookmarks') {
 
@@ -3733,6 +3837,10 @@ showAuthError(errEl, `⚠️ XAVFSIZLIK CHEKLOVI (QURILMALAR LIMITI)!\n\nUshbu h
 
       document.documentElement.classList.add('is-authenticated');
 
+      if (typeof CloudSync !== 'undefined' && CloudSync.syncLabProgress) {
+        CloudSync.syncLabProgress({ force: true });
+      }
+
       passwordInput.value = '';
 
       try { SoundEffects.playCorrect(); } catch(e) {}
@@ -4156,6 +4264,12 @@ function logoutUser() {
         const p = JSON.parse(localRaw);
         if (p && p.login === prevLogin) localStorage.removeItem('ccna_auth_session');
       }
+      localStorage.removeItem('ccna_sim_progress_v1');
+      localStorage.removeItem('ccna_labs_studied_v1');
+      if (typeof pushLabProgressToSimIframe === 'function') {
+        pushLabProgressToSimIframe({}, true);
+      }
+      if (typeof renderLabsSidebar === 'function') renderLabsSidebar();
     } catch(e) {}
 
     // 2. Wipe in-memory quiz state so next user never sees this quiz!
@@ -10326,10 +10440,14 @@ function toggleCurrentLabStudied() {
   if (!labId) return;
   const studiedMap = getLabsStudiedMap();
   studiedMap[labId] = !studiedMap[labId];
-  if (!studiedMap[labId]) delete studiedMap[labId];
+  const isStudied = !!studiedMap[labId];
+  if (!isStudied) delete studiedMap[labId];
   saveLabsStudiedMap(studiedMap);
   renderLabsSidebar();
   updateCurrentLabStudiedButton();
+  if (typeof scheduleLabProgressCloudSync === 'function') {
+    scheduleLabProgressCloudSync({ force: true, studiedRemove: isStudied ? [] : [labId] });
+  }
   SoundEffects.playClick();
 }
 
@@ -10715,6 +10833,19 @@ function toggleCliSimFullscreen(forceState) {
   }
 }
 
+function pushLabProgressToSimIframe(progressObj, replace = false) {
+  const frame = document.getElementById('cliSimFrame');
+  if (frame && frame.contentWindow) {
+    try {
+      frame.contentWindow.postMessage({
+        type: 'SYNC_LAB_PROGRESS',
+        progress: progressObj || {},
+        replace: !!replace
+      }, '*');
+    } catch (e) {}
+  }
+}
+
 function initCliSimulator() {
   if (!window.__cliBridgeWired) {
     window.__cliBridgeWired = true;
@@ -10725,12 +10856,33 @@ function initCliSimulator() {
       if (msg.type === 'SIM_READY') {
         state.cli.simReady = true;
         syncCliSimTheme();
+        try {
+          const localSim = JSON.parse(localStorage.getItem('ccna_sim_progress_v1') || '{}');
+          pushLabProgressToSimIframe(localSim, false);
+        } catch (err) {}
+        if (typeof CloudSync !== 'undefined' && CloudSync.syncLabProgress) {
+          CloudSync.syncLabProgress();
+        }
         if (state.cli.pendingLabId) {
           const frame = document.getElementById('cliSimFrame');
           if (frame && frame.contentWindow) {
             frame.contentWindow.postMessage({ type: 'SELECT_LAB_ID', labId: state.cli.pendingLabId }, '*');
           }
           state.cli.pendingLabId = null;
+        }
+      } else if (msg.type === 'SIM_PROGRESS_UPDATED') {
+        try {
+          localStorage.setItem('ccna_sim_progress_v1', JSON.stringify(msg.progress || {}));
+        } catch (err) {}
+        if (typeof renderLabsSidebar === 'function') renderLabsSidebar();
+        if (typeof scheduleLabProgressCloudSync === 'function') {
+          scheduleLabProgressCloudSync({ force: true });
+        }
+      } else if (msg.type === 'SIM_PROGRESS_CLEARED') {
+        try { localStorage.setItem('ccna_sim_progress_v1', '{}'); } catch (err) {}
+        if (typeof renderLabsSidebar === 'function') renderLabsSidebar();
+        if (typeof CloudSync !== 'undefined' && CloudSync.resetLabProgress) {
+          CloudSync.resetLabProgress();
         }
       } else if (msg.type === 'TOGGLE_FULLSCREEN') {
         toggleCliSimFullscreen();

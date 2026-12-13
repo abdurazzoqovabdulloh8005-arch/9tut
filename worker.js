@@ -194,6 +194,57 @@ async function handleSync(request, env) {
       return jsonResponse({ ok: false, error: 'User not found' }, 404);
     }
 
+    if (act === 'merge_lab_progress' && body) {
+      let existing = await redisGet(cfg, key);
+      if (!existing || typeof existing !== 'object' || Array.isArray(existing)) {
+        existing = { simProgress: {}, studied: {}, updatedAt: 0 };
+      }
+      const prevSim = (existing.simProgress && typeof existing.simProgress === 'object' && !Array.isArray(existing.simProgress))
+        ? existing.simProgress : {};
+      const prevStudied = (existing.studied && typeof existing.studied === 'object' && !Array.isArray(existing.studied))
+        ? existing.studied : {};
+
+      const mergedSim = { ...prevSim };
+      const incomingSim = (body.simProgress && typeof body.simProgress === 'object' && !Array.isArray(body.simProgress))
+        ? body.simProgress : {};
+      for (const [labId, val] of Object.entries(incomingSim)) {
+        if (!val || typeof val !== 'object') continue;
+        const prev = mergedSim[labId] || { bestPct: 0, passed: false };
+        const nextPct = Math.max(Number(prev.bestPct) || 0, Number(val.bestPct) || 0);
+        const nextPass = Boolean(prev.passed || val.passed || nextPct >= 100);
+        mergedSim[labId] = { bestPct: nextPct, passed: nextPass };
+      }
+
+      const mergedStudied = { ...prevStudied };
+      const incomingStudied = (body.studied && typeof body.studied === 'object' && !Array.isArray(body.studied))
+        ? body.studied : {};
+      for (const [labId, flag] of Object.entries(incomingStudied)) {
+        if (flag) mergedStudied[labId] = true;
+      }
+      const removeList = Array.isArray(body.studiedRemove) ? body.studiedRemove : [];
+      for (const labId of removeList) {
+        delete mergedStudied[labId];
+      }
+
+      const prevSnap = JSON.stringify({ simProgress: prevSim, studied: prevStudied });
+      const nextSnap = JSON.stringify({ simProgress: mergedSim, studied: mergedStudied });
+      const updatedAt = prevSnap !== nextSnap ? Date.now() : (Number(existing.updatedAt) || Date.now());
+      const out = { simProgress: mergedSim, studied: mergedStudied, updatedAt };
+      if (prevSnap !== nextSnap) {
+        await redisSet(cfg, key, out);
+      }
+      return jsonResponse({ ok: true, data: out });
+    }
+
+    if (act === 'reset_lab_progress') {
+      let existing = await redisGet(cfg, key);
+      const prevStudied = (existing && typeof existing === 'object' && !Array.isArray(existing) && existing.studied && typeof existing.studied === 'object')
+        ? existing.studied : {};
+      const out = { simProgress: {}, studied: prevStudied, updatedAt: Date.now() };
+      await redisSet(cfg, key, out);
+      return jsonResponse({ ok: true, data: out });
+    }
+
     // Default POST: full overwrite
     await redisSet(cfg, key, body);
     return jsonResponse({ ok: true });

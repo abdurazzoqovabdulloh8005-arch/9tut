@@ -231,9 +231,14 @@
     clearTimeout(t._timer);
     t._timer = setTimeout(() => { t.style.opacity = '0'; }, 2200);
   }
-  function saveProgress() {
+  function saveProgress(opts) {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch {}
     updateProgressHeader();
+    if ((!opts || !opts.fromCloud) && window.parent && window.parent !== window) {
+      try {
+        window.parent.postMessage({ type: 'SIM_PROGRESS_UPDATED', progress }, '*');
+      } catch {}
+    }
   }
   function updateProgressHeader() {
     const passed = Object.values(progress).filter(p => p.passed).length;
@@ -724,6 +729,16 @@
     }
   });
 
+  elCliInput.addEventListener('paste', (e) => {
+    const text = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+    if (!/[\r\n]/.test(text)) return;
+    e.preventDefault();
+    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('!'));
+    if (!lines.length) return;
+    elCliInput.value = '';
+    lines.forEach(line => runCliCommand(line));
+  });
+
   elTermOutput.addEventListener('click', () => {
     const sel = window.getSelection ? window.getSelection().toString() : '';
     if (!sel) elCliInput.focus();
@@ -865,8 +880,11 @@
     if (confirm('Barcha 36 ta lab natijalari va saqlangan ishlarini tozalaysizmi?')) {
       progress = {};
       labSessions = {};
-      saveProgress();
+      saveProgress({ fromCloud: true });
       persistLabSessions();
+      if (window.parent && window.parent !== window) {
+        try { window.parent.postMessage({ type: 'SIM_PROGRESS_CLEARED' }, '*'); } catch {}
+      }
       loadLab(currentLabIdx, { forceFresh: true, skipSavePrev: true });
     }
   });
@@ -994,6 +1012,22 @@
     } else if (msg.type === 'SELECT_LAB_ID' && msg.labId) {
       const idx = CCNA_LABS.findIndex(l => l.id === msg.labId);
       if (idx >= 0) loadLab(idx);
+    } else if (msg.type === 'SYNC_LAB_PROGRESS') {
+      const incoming = (msg.progress && typeof msg.progress === 'object') ? msg.progress : {};
+      if (msg.replace) {
+        progress = incoming;
+      } else {
+        for (const [labId, val] of Object.entries(incoming)) {
+          const prev = progress[labId] || { bestPct: 0, passed: false };
+          const nextPct = Math.max(Number(prev.bestPct) || 0, Number(val?.bestPct) || 0);
+          progress[labId] = {
+            bestPct: nextPct,
+            passed: Boolean(prev.passed || val?.passed || nextPct >= 100)
+          };
+        }
+      }
+      saveProgress({ fromCloud: true });
+      renderSidebar();
     } else if (msg.type === 'SET_FULLSCREEN_STATE' && btnToggleFullscreen) {
       btnToggleFullscreen.textContent = msg.active ? '✕' : '⛶';
       btnToggleFullscreen.title = msg.active ? "To'liq ekrandan chiqish (Esc)" : "To'liq ekran";
