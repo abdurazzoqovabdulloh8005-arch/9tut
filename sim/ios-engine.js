@@ -558,7 +558,42 @@
     if (sub === 'ip') {
       if (matchPrefix(sub2, 'interface')) return renderShowIpIntBrief(dev);
       if (matchPrefix(sub2, 'route')) return renderShowIpRoute(dev);
-      if (matchPrefix(sub2, 'dhcp') && matchPrefix(sub3, 'snooping')) return renderShowDhcpSnooping(dev);
+      if (matchPrefix(sub2, 'dhcp')) {
+        if (!sub3) return `% Incomplete command.`;
+        if (matchPrefix(sub3, 'snooping')) return renderShowDhcpSnooping(dev);
+        if (matchPrefix(sub3, 'pool')) {
+          const poolEntries = Object.entries(dev.dhcpPools || {});
+          if (!poolEntries.length) return 'No DHCP pools configured.';
+          const exclLines = (dev.dhcpExcluded || []).length
+            ? `\nExcluded addresses:\n` + dev.dhcpExcluded.map(ex => `  ${ex.start}${ex.end ? ' - ' + ex.end : ''}`).join('\n')
+            : '';
+          return poolEntries.map(([name, p]) =>
+            `Pool ${name} :\n` +
+            ` Utilization mark (high/low)    : 100 / 0\n` +
+            ` Subnet size (first/next)       : 0 / 0\n` +
+            ` Total addresses                : 254\n` +
+            ` Leased addresses               : 0\n` +
+            ` Network                        : ${p.network || '0.0.0.0'} ${p.mask || '0.0.0.0'}\n` +
+            ` Default-router                 : ${p.defaultRouter || 'none'}\n` +
+            ` DNS-server                     : ${p.dnsServer || 'none'}`
+          ).join('\n\n') + exclLines;
+        }
+        if (matchPrefix(sub3, 'binding')) {
+          const poolEntries = Object.entries(dev.dhcpPools || {});
+          const header = `Bindings from all pools not associated with VRF:\nIP address          Client-ID/              Lease expiration        Type\n                    Hardware address/\n                    User name`;
+          if (!poolEntries.length) return header + `\n(No active DHCP bindings)`;
+          return header + `\n(No active DHCP bindings - ${poolEntries.length} pool(s) configured: ${poolEntries.map(([n]) => n).join(', ')})`;
+        }
+        return `% Invalid input detected at '^' marker. Try "show ip dhcp ?"`;
+      }
+      if (matchPrefix(sub2, 'ssh')) {
+        const ver = dev.ssh && dev.ssh.version ? `${dev.ssh.version}.0` : '1.99';
+        const enabled = !!(dev.ssh && (dev.ssh.rsaBits || dev.ssh.version));
+        return `SSH ${enabled ? 'Enabled' : 'Disabled'} - version ${ver}\n` +
+          `Authentication timeout: 120 secs; Authentication retries: 3\n` +
+          (dev.ssh && dev.ssh.domainName ? `Domain name: ${dev.ssh.domainName}\n` : '') +
+          (dev.ssh && dev.ssh.rsaBits ? `RSA key modulus: ${dev.ssh.rsaBits} bits` : 'RSA keys: not generated');
+      }
       if (matchPrefix(sub2, 'ospf')) {
         const pids = Object.keys(dev.ospf);
         if (!pids.length) return '% OSPF is not enabled';
@@ -1524,7 +1559,8 @@
           snooping: { binding: null },
           binding: null,
           pool: null
-        }
+        },
+        ssh: null
       },
       ipv6: {
         interface: { brief: null },
