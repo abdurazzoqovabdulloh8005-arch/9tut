@@ -5457,10 +5457,19 @@ main.cli-wide {
 }
 
 .lab-code-line {
-  white-space: pre-wrap;
-  word-break: break-word;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
   padding: 2px 6px;
   border-radius: 4px;
+}
+
+.lab-code-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  flex: 1;
+  min-width: 0;
 }
 
 .lab-code-line.is-header {
@@ -5476,13 +5485,16 @@ main.cli-wide {
 }
 
 .lab-code-line.recall-masked {
-  color: transparent;
-  text-shadow: 0 0 8px rgba(226, 232, 240, 0.72);
   background: rgba(255, 255, 255, 0.04);
   cursor: pointer;
   user-select: none;
   position: relative;
   transition: all 0.15s;
+}
+
+.lab-code-line.recall-masked .lab-code-text {
+  color: transparent;
+  text-shadow: 0 0 8px rgba(226, 232, 240, 0.72);
 }
 
 .lab-code-line.recall-masked:hover {
@@ -5494,6 +5506,25 @@ main.cli-wide {
   background: rgba(34, 197, 94, 0.1);
   cursor: pointer;
 }
+
+.sol-task-tag {
+  flex-shrink: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 1px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  cursor: help;
+}
+
+.sol-task-tag.t1 { background: rgba(56, 189, 248, 0.18); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.42); }
+.sol-task-tag.t2 { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.42); }
+.sol-task-tag.t3 { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.42); }
+.sol-task-tag.t4 { background: rgba(167, 139, 250, 0.2); color: #c4b5fd; border: 1px solid rgba(167, 139, 250, 0.45); }
+.sol-task-tag.t5 { background: rgba(244, 114, 182, 0.18); color: #f472b6; border: 1px solid rgba(244, 114, 182, 0.42); }
+.sol-task-tag.t6 { background: rgba(34, 211, 238, 0.18); color: #22d3ee; border: 1px solid rgba(34, 211, 238, 0.42); }
 
 .lab-verify-box {
   background: var(--bg-main);

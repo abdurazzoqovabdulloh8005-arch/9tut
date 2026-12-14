@@ -10732,6 +10732,109 @@ function toggleAllLabHints() {
   SoundEffects.playClick();
 }
 
+function expandLabHintForMatch(str) {
+  return String(str || '').toLowerCase()
+    .replace(/\bsw\s+t\s+e\b/g, 'switchport trunk encapsulation')
+    .replace(/\bsw\s+m\s+t\b/g, 'switchport mode trunk')
+    .replace(/\bsw\s+m\s+a\b/g, 'switchport mode access')
+    .replace(/\bsw\s+t\s+a\s+v\b/g, 'switchport trunk allowed vlan')
+    .replace(/\bsw\s+t\s+n\s+v\b/g, 'switchport trunk native vlan')
+    .replace(/\bsw\s+a\s+v\b/g, 'switchport access vlan')
+    .replace(/\bsw\s+v\s+v\b/g, 'switchport voice vlan')
+    .replace(/\bint\b/g, 'interface');
+}
+
+function matchLabCommandToTask(line, currentDevice, lab) {
+  const trimmed = String(line || '').trim();
+  if (!trimmed || trimmed.startsWith('!')) return null;
+  const cmd = trimmed.toLowerCase();
+  if (/^(enable|conf(?:igure)?\s+t(?:erminal)?|exit|end|interface\s+|int\s+)/i.test(cmd)) return null;
+
+  const tasks = Array.isArray(lab && lab.tasks) ? lab.tasks : [];
+  if (!tasks.length) return null;
+
+  if (/^(copy\s+run|wr|write)\b/i.test(cmd)) {
+    const saveIdx = tasks.findIndex(t => /\bsave\b|startup-config|copy\s+run/i.test((t.text || '') + ' ' + (t.hintUz || '')));
+    if (saveIdx >= 0) return { num: saveIdx + 1, text: String(tasks[saveIdx].text || '').replace(/^\d+\.\s*/, '') };
+    return null;
+  }
+
+  const stopWords = new Set(['ip', 'no', 'the', 'to', 'on', 'in', 'all', 'mode', 'set', 'and', 'for', 'or']);
+  const devNames = (lab.devices || []).map(d => String(d.hostname || d.id || '').toLowerCase()).filter(Boolean);
+  const curDevLow = String(currentDevice || '').toLowerCase();
+
+  let best = null;
+  let bestScore = 0;
+
+  tasks.forEach((t, idx) => {
+    const textLow = String(t.text || '').toLowerCase();
+    const hintExp = expandLabHintForMatch(t.hintUz || '');
+    const combined = textLow + ' ' + hintExp;
+    if (/\bsave\b|startup-config/.test(combined) && !/ping|verify|connectivity/.test(combined) && tasks.length > 1) {
+      return;
+    }
+
+    let score = 0;
+    if (hintExp && hintExp.includes(cmd)) score += 100;
+
+    if (cmd.startsWith('clear ip ospf') && /(dr|bdr|priority|election|clear ip ospf)/.test(combined)) score += 70;
+    if (/^no shut/.test(cmd) && /(enable|\bup\b|no shut|ip address|ipv6|channel-group)/.test(combined)) score += 40;
+    if (cmd.startsWith('name ')) {
+      const nm = cmd.slice(5).trim();
+      if (combined.includes(nm) || /\bname\b|\blabel\b/.test(combined)) score += 65;
+    }
+    if (/^vlan\s+\d+/.test(cmd)) {
+      const vid = cmd.match(/\d+/)[0];
+      if (combined.includes('vlan ' + vid) || (combined.includes(vid) && /(vlan|create|configure|name|label)/.test(combined))) score += 50;
+    }
+    if (cmd.includes('voice vlan') && /(voice|phone)/.test(combined)) score += 55;
+    if (cmd.includes('access vlan') && /(access|\bpc\b|data|vlan)/.test(combined)) score += 45;
+    if (cmd.includes('mode access') && /(access|\bpc\b|phone)/.test(combined)) score += 35;
+    if ((cmd.includes('trunk native') || cmd.includes('tag native')) && /(native|untagged|tag all)/.test(combined)) score += 60;
+    if (cmd.includes('trunk allowed') && /(permit|only|allow)/.test(combined)) score += 60;
+    if ((cmd.includes('encapsulation') || cmd.includes('mode trunk')) && /(trunk|802\.1q|encapsulation|\btag\b)/.test(combined)) score += 40;
+    if (cmd.includes('channel-group') && /(lacp|etherchannel|port-channel|aggregat|802\.3ad|active|passive)/.test(combined)) score += 65;
+    if (cmd.includes('lldp') && /(lldp|vendor-neutral|vendor neutral)/.test(combined)) score += 65;
+    if (cmd.includes('cdp') && /(cdp|cisco neighbor|discovery)/.test(combined)) score += 65;
+    if (cmd.includes('ip ospf priority') && /(dr|bdr|priority|election)/.test(combined)) score += 80;
+    if (cmd.includes('ip ospf network') && /(point-to-point|broadcast|network type)/.test(combined)) score += 80;
+    if ((cmd.includes('ip ospf ') || cmd.startsWith('router ospf') || cmd.startsWith('network ') || cmd.startsWith('router-id')) && /(ospf|area|process|router-id)/.test(combined)) score += 55;
+    if ((cmd.startsWith('ip route') || cmd.startsWith('ipv6 route')) && /(static|route|default|floating)/.test(combined)) score += 65;
+    if ((cmd.startsWith('ipv6 address') || cmd.startsWith('ipv6 unicast')) && combined.includes('ipv6')) score += 65;
+    if (cmd.startsWith('ip address') && /(ipv4|dhcp|subnet|address)/.test(combined)) score += 50;
+    if (cmd.includes('ip nat') && /\bnat\b|\bpat\b/.test(combined)) score += 65;
+    if (cmd.startsWith('ntp ') && /\bntp\b|\btime\b/.test(combined)) score += 65;
+    if ((cmd.includes('helper-address') || cmd.includes('dhcp pool') || cmd.includes('dhcp excluded')) && /(dhcp|relay)/.test(combined)) score += 65;
+    if (cmd.includes('dhcp snooping') && combined.includes('snooping')) score += 70;
+    if (cmd.includes('port-security') && /(port-security|port security|\bmac\b)/.test(combined)) score += 70;
+    if ((cmd.includes('access-list') || cmd.startsWith('permit ') || cmd.startsWith('deny ') || cmd.includes('access-group')) && /(\bacl\b|access|block|permit|deny|filter|telnet|ssh|https?)/.test(combined)) score += 60;
+    if ((cmd.startsWith('username') || cmd.startsWith('line vty') || cmd.startsWith('transport ') || cmd.startsWith('login') || cmd.startsWith('crypto ') || cmd.startsWith('ip ssh') || cmd.startsWith('ip domain')) && /(ssh|telnet|vty|user|rsa|login|algorithm|password)/.test(combined)) score += 60;
+
+    const tokens = cmd.split(/[\s,]+/).filter(tok => tok.length >= 2 && !stopWords.has(tok));
+    for (const tok of tokens) {
+      if (combined.includes(tok)) {
+        score += /[\d.:]/.test(tok) ? 22 : 12;
+      }
+    }
+
+    if (curDevLow) {
+      if (combined.includes(curDevLow)) {
+        score += 15;
+      } else if (!/(both|all|har bir|barcha)/.test(combined)) {
+        const mentionsOther = devNames.some(dn => dn !== curDevLow && combined.includes(dn));
+        if (mentionsOther) score -= 14;
+      }
+    }
+
+    if (score > bestScore) {
+      bestScore = score;
+      best = { num: idx + 1, text: String(t.text || '').replace(/^\d+\.\s*/, '') };
+    }
+  });
+
+  return bestScore >= 20 ? best : null;
+}
+
 function renderLabSolutionSection(lab) {
   const tabsEl = document.getElementById('labDeviceTabs');
   const container = document.getElementById('labSolutionContainer');
@@ -10779,18 +10882,25 @@ function renderLabSolutionSection(lab) {
   }
 
   const lines = displayText.split(/\r?\n/);
+  let currentDevice = '';
   const linesHtml = lines.map(line => {
     const trimmed = line.trim();
     if (!trimmed) return `<div class="lab-code-spacer"></div>`;
-    if (/^!\s*===/.test(trimmed)) {
-      return `<div class="lab-code-line is-header">${escapeHtml(line)}</div>`;
+    const hdr = trimmed.match(/^!\s*===\s*(.+?)\s*===\s*$/);
+    if (hdr) {
+      currentDevice = hdr[1].trim();
+      return `<div class="lab-code-line is-header"><span class="lab-code-text">${escapeHtml(line)}</span></div>`;
     }
     if (trimmed.startsWith('!')) {
-      return `<div class="lab-code-line is-comment">${escapeHtml(line)}</div>`;
+      return `<div class="lab-code-line is-comment"><span class="lab-code-text">${escapeHtml(line)}</span></div>`;
     }
+    const tag = matchLabCommandToTask(line, currentDevice, lab);
+    const badgeHtml = tag
+      ? `<span class="sol-task-tag t${((tag.num - 1) % 6) + 1}" title="${escapeHtml(tag.num + '-shart: ' + tag.text)}">${tag.num}-shart</span>`
+      : '';
     const maskedClass = state.labStudio.recallMode ? ' recall-masked' : '';
     const clickAttr = state.labStudio.recallMode ? ` onclick="revealLabRecallLine(this)" title="Ko'rish uchun bosing"` : '';
-    return `<div class="lab-code-line${maskedClass}"${clickAttr}>${escapeHtml(line)}</div>`;
+    return `<div class="lab-code-line${maskedClass}"${clickAttr}><span class="lab-code-text">${escapeHtml(line)}</span>${badgeHtml}</div>`;
   }).join('');
 
   container.innerHTML = `<div class="lab-code-lines">${linesHtml}</div>`;
