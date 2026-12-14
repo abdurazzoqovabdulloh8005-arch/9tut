@@ -1739,7 +1739,17 @@
     line: {
       login: { local: null },
       transport: { input: { ssh: null, telnet: null, all: null, none: null } },
-      'exec-timeout': { [ARG]: { [ARG]: null } },
+      'exec-timeout': {
+        _argLabel: '<0-35791>',
+        _argDesc: 'Timeout in minutes',
+        _noCr: true,
+        [ARG]: {
+          _argLabel: '<0-2147483>',
+          _argDesc: 'Timeout in seconds',
+          _cr: true,
+          [ARG]: null
+        }
+      },
       password: { [ARG]: null },
       end: null,
       exit: null
@@ -2020,8 +2030,13 @@
     }
 
     const extras = [];
-    if (node[ARG] !== undefined) extras.push(['WORD / <value>', 'Parameter value (IP, VLAN ID, name, etc.)']);
-    if (!candidates.length || node._cr) extras.push(['<cr>', '']);
+    if (node[ARG] !== undefined) {
+      extras.push([
+        node._argLabel || 'WORD / <value>',
+        node._argDesc || 'Parameter value (IP, VLAN ID, name, etc.)'
+      ]);
+    }
+    if ((!candidates.length && !node._noCr) || node._cr) extras.push(['<cr>', '']);
     if (!matches.length && !extras.length) return '% Unrecognized command';
     return formatHelpLines(matches, extras);
   }
