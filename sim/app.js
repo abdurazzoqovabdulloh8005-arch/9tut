@@ -583,14 +583,41 @@
     return bestScore >= 20 ? best : null;
   }
 
+  let focusedCheatTask = null;
+
+  function toggleCheatTaskFocus(taskNum) {
+    focusedCheatTask = (focusedCheatTask === taskNum) ? null : taskNum;
+    if (elCheatTaskLegend) {
+      elCheatTaskLegend.querySelectorAll('.cheat-legend-item').forEach(el => {
+        const n = Number(el.getAttribute('data-task-num'));
+        el.classList.toggle('is-focused', focusedCheatTask !== null && n === focusedCheatTask);
+        el.classList.toggle('is-dimmed', focusedCheatTask !== null && n !== focusedCheatTask);
+      });
+    }
+    if (elSolutionCode) {
+      elSolutionCode.querySelectorAll('.sol-line').forEach(el => {
+        if (el.classList.contains('is-header')) {
+          el.classList.remove('is-dimmed');
+          return;
+        }
+        const n = Number(el.getAttribute('data-task-num'));
+        el.classList.toggle('is-dimmed', focusedCheatTask !== null && n !== focusedCheatTask);
+      });
+    }
+  }
+
   function renderAnnotatedSolution(lab) {
+    focusedCheatTask = null;
     if (elCheatTaskLegend) {
       const tasks = Array.isArray(lab && lab.tasks) ? lab.tasks : [];
       elCheatTaskLegend.innerHTML = tasks.map((t, idx) => {
         const clean = String(t.text || '').replace(/^\d+\.\s*/, '');
-        const tagCls = 't' + (((idx) % 6) + 1);
-        return `<div class="cheat-legend-item"><span class="sol-task-tag ${tagCls}">${idx + 1}-shart</span><span>${escapeHtml(clean)}</span></div>`;
+        const slot = (idx % 6) + 1;
+        return `<div class="cheat-legend-item task-${slot}" data-task-num="${idx + 1}" title="Faqat ${idx + 1}-shart buyruqlarini ajratib ko'rish uchun bosing"><span class="sol-task-tag t${slot}">${idx + 1}-shart</span><span>${escapeHtml(clean)}</span></div>`;
       }).join('');
+      elCheatTaskLegend.querySelectorAll('.cheat-legend-item').forEach(el => {
+        el.addEventListener('click', () => toggleCheatTaskFocus(Number(el.getAttribute('data-task-num'))));
+      });
     }
     if (!elSolutionCode) return;
     const raw = (lab && lab.cheatSheet && lab.cheatSheet.commands) ? lab.cheatSheet.commands : '';
@@ -608,10 +635,13 @@
         return `<div class="sol-line is-comment"><span class="sol-code-text">${escapeHtml(line)}</span></div>`;
       }
       const tag = matchLabCommandToTask(line, currentDevice, lab);
+      const slot = tag ? (((tag.num - 1) % 6) + 1) : 0;
+      const rowCls = tag ? ` task-${slot}` : ' is-plain';
+      const taskAttr = tag ? ` data-task-num="${tag.num}"` : '';
       const badgeHtml = tag
-        ? `<span class="sol-task-tag t${((tag.num - 1) % 6) + 1}" title="${escapeHtml(tag.num + '-shart: ' + tag.text)}">${tag.num}-shart</span>`
+        ? `<span class="sol-task-tag t${slot}" title="${escapeHtml(tag.num + '-shart: ' + tag.text)}">${tag.num}-shart</span>`
         : '';
-      return `<div class="sol-line"><span class="sol-code-text">${escapeHtml(line)}</span>${badgeHtml}</div>`;
+      return `<div class="sol-line${rowCls}"${taskAttr}><span class="sol-code-text">${escapeHtml(line)}</span>${badgeHtml}</div>`;
     }).join('');
   }
 

@@ -589,23 +589,66 @@ body {
   font-size: 11.5px;
   line-height: 1.4;
   color: var(--text);
+  cursor: pointer;
+  padding: 4px 7px;
+  border-radius: 5px;
+  border-left: 3px solid transparent;
+  transition: all 0.15s;
+}
+.cheat-legend-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.cheat-legend-item.task-1 { border-left-color: #10b981; }
+.cheat-legend-item.task-2 { border-left-color: #0ea5e9; }
+.cheat-legend-item.task-3 { border-left-color: #f59e0b; }
+.cheat-legend-item.task-4 { border-left-color: #a855f7; }
+.cheat-legend-item.task-5 { border-left-color: #ec4899; }
+.cheat-legend-item.task-6 { border-left-color: #06b6d4; }
+.cheat-legend-item.is-focused {
+  background: rgba(255, 255, 255, 0.1);
+  font-weight: 600;
+}
+.cheat-legend-item.is-dimmed {
+  opacity: 0.4;
 }
 .sol-line {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 10px;
-  padding: 1.5px 4px;
+  padding: 2px 6px 2px 8px;
+  margin: 1px 0;
   border-radius: 4px;
+  border-left: 3px solid transparent;
+  transition: opacity 0.15s;
+}
+.sol-line.is-plain .sol-code-text {
+  color: #94a3b8;
+}
+.sol-line.task-1 { border-left-color: #10b981; background: rgba(16, 185, 129, 0.1); }
+.sol-line.task-1 .sol-code-text { color: #6ee7b7; }
+.sol-line.task-2 { border-left-color: #0ea5e9; background: rgba(14, 165, 233, 0.1); }
+.sol-line.task-2 .sol-code-text { color: #7dd3fc; }
+.sol-line.task-3 { border-left-color: #f59e0b; background: rgba(245, 158, 11, 0.1); }
+.sol-line.task-3 .sol-code-text { color: #fde68a; }
+.sol-line.task-4 { border-left-color: #a855f7; background: rgba(168, 85, 247, 0.11); }
+.sol-line.task-4 .sol-code-text { color: #d8b4fe; }
+.sol-line.task-5 { border-left-color: #ec4899; background: rgba(236, 72, 153, 0.1); }
+.sol-line.task-5 .sol-code-text { color: #f9a8d4; }
+.sol-line.task-6 { border-left-color: #06b6d4; background: rgba(6, 182, 212, 0.1); }
+.sol-line.task-6 .sol-code-text { color: #67e8f9; }
+.sol-line.is-dimmed {
+  opacity: 0.22;
 }
 .sol-line:hover {
-  background: rgba(255, 255, 255, 0.04);
+  filter: brightness(1.12);
 }
 .sol-line.is-header {
   color: #38bdf8;
   font-weight: 800;
-  margin-top: 6px;
-  background: rgba(56, 189, 248, 0.08);
+  margin-top: 7px;
+  background: rgba(56, 189, 248, 0.1);
+  border-left-color: #38bdf8;
 }
 .sol-line.is-comment {
   color: #94a3b8;
@@ -631,14 +674,14 @@ body {
   white-space: nowrap;
   cursor: help;
 }
-.sol-task-tag.t1 { background: rgba(56, 189, 248, 0.18); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.42); }
-.sol-task-tag.t2 { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.42); }
-.sol-task-tag.t3 { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.42); }
-.sol-task-tag.t4 { background: rgba(167, 139, 250, 0.2); color: #c4b5fd; border: 1px solid rgba(167, 139, 250, 0.45); }
-.sol-task-tag.t5 { background: rgba(244, 114, 182, 0.18); color: #f472b6; border: 1px solid rgba(244, 114, 182, 0.42); }
-.sol-task-tag.t6 { background: rgba(34, 211, 238, 0.18); color: #22d3ee; border: 1px solid rgba(34, 211, 238, 0.42); }
-[data-theme="light"] .cheat-legend-item .sol-task-tag.t1 { color: #0284c7; }
-[data-theme="light"] .cheat-legend-item .sol-task-tag.t2 { color: #059669; }
+.sol-task-tag.t1 { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.48); }
+.sol-task-tag.t2 { background: rgba(14, 165, 233, 0.2); color: #38bdf8; border: 1px solid rgba(14, 165, 233, 0.48); }
+.sol-task-tag.t3 { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.48); }
+.sol-task-tag.t4 { background: rgba(168, 85, 247, 0.22); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.5); }
+.sol-task-tag.t5 { background: rgba(236, 72, 153, 0.2); color: #f472b6; border: 1px solid rgba(236, 72, 153, 0.48); }
+.sol-task-tag.t6 { background: rgba(6, 182, 212, 0.2); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.48); }
+[data-theme="light"] .cheat-legend-item .sol-task-tag.t1 { color: #059669; }
+[data-theme="light"] .cheat-legend-item .sol-task-tag.t2 { color: #0284c7; }
 [data-theme="light"] .cheat-legend-item .sol-task-tag.t3 { color: #d97706; }
 [data-theme="light"] .cheat-legend-item .sol-task-tag.t4 { color: #7c3aed; }
 [data-theme="light"] .cheat-legend-item .sol-task-tag.t5 { color: #db2777; }

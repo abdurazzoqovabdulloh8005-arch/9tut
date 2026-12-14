@@ -5456,13 +5456,22 @@ main.cli-wide {
   height: 8px;
 }
 
+.task-step-num.task-1 { background: #10b981; }
+.task-step-num.task-2 { background: #0ea5e9; }
+.task-step-num.task-3 { background: #f59e0b; color: #0f172a; }
+.task-step-num.task-4 { background: #8b5cf6; }
+.task-step-num.task-5 { background: #ec4899; }
+.task-step-num.task-6 { background: #06b6d4; }
+
 .lab-code-line {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 12px;
-  padding: 2px 6px;
+  padding: 2px 6px 2px 8px;
+  margin: 1px 0;
   border-radius: 4px;
+  border-left: 3px solid transparent;
 }
 
 .lab-code-text {
@@ -5472,11 +5481,29 @@ main.cli-wide {
   min-width: 0;
 }
 
+.lab-code-line.is-plain .lab-code-text {
+  color: #94a3b8;
+}
+
+.lab-code-line.task-1 { border-left-color: #10b981; background: rgba(16, 185, 129, 0.1); }
+.lab-code-line.task-1 .lab-code-text { color: #6ee7b7; }
+.lab-code-line.task-2 { border-left-color: #0ea5e9; background: rgba(14, 165, 233, 0.1); }
+.lab-code-line.task-2 .lab-code-text { color: #7dd3fc; }
+.lab-code-line.task-3 { border-left-color: #f59e0b; background: rgba(245, 158, 11, 0.1); }
+.lab-code-line.task-3 .lab-code-text { color: #fde68a; }
+.lab-code-line.task-4 { border-left-color: #a855f7; background: rgba(168, 85, 247, 0.11); }
+.lab-code-line.task-4 .lab-code-text { color: #d8b4fe; }
+.lab-code-line.task-5 { border-left-color: #ec4899; background: rgba(236, 72, 153, 0.1); }
+.lab-code-line.task-5 .lab-code-text { color: #f9a8d4; }
+.lab-code-line.task-6 { border-left-color: #06b6d4; background: rgba(6, 182, 212, 0.1); }
+.lab-code-line.task-6 .lab-code-text { color: #67e8f9; }
+
 .lab-code-line.is-header {
   color: #38bdf8;
   font-weight: 800;
-  margin-top: 4px;
-  background: rgba(56, 189, 248, 0.08);
+  margin-top: 6px;
+  background: rgba(56, 189, 248, 0.1);
+  border-left-color: #38bdf8;
 }
 
 .lab-code-line.is-comment {
@@ -5493,7 +5520,7 @@ main.cli-wide {
 }
 
 .lab-code-line.recall-masked .lab-code-text {
-  color: transparent;
+  color: transparent !important;
   text-shadow: 0 0 8px rgba(226, 232, 240, 0.72);
 }
 
@@ -5502,9 +5529,12 @@ main.cli-wide {
 }
 
 .lab-code-line.recall-revealed {
-  color: #86efac;
-  background: rgba(34, 197, 94, 0.1);
+  background: rgba(34, 197, 94, 0.14);
   cursor: pointer;
+}
+
+.lab-code-line.recall-revealed .lab-code-text {
+  color: #86efac;
 }
 
 .sol-task-tag {
@@ -5519,12 +5549,12 @@ main.cli-wide {
   cursor: help;
 }
 
-.sol-task-tag.t1 { background: rgba(56, 189, 248, 0.18); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.42); }
-.sol-task-tag.t2 { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.42); }
-.sol-task-tag.t3 { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.42); }
-.sol-task-tag.t4 { background: rgba(167, 139, 250, 0.2); color: #c4b5fd; border: 1px solid rgba(167, 139, 250, 0.45); }
-.sol-task-tag.t5 { background: rgba(244, 114, 182, 0.18); color: #f472b6; border: 1px solid rgba(244, 114, 182, 0.42); }
-.sol-task-tag.t6 { background: rgba(34, 211, 238, 0.18); color: #22d3ee; border: 1px solid rgba(34, 211, 238, 0.42); }
+.sol-task-tag.t1 { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.48); }
+.sol-task-tag.t2 { background: rgba(14, 165, 233, 0.2); color: #38bdf8; border: 1px solid rgba(14, 165, 233, 0.48); }
+.sol-task-tag.t3 { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.48); }
+.sol-task-tag.t4 { background: rgba(168, 85, 247, 0.22); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.5); }
+.sol-task-tag.t5 { background: rgba(236, 72, 153, 0.2); color: #f472b6; border: 1px solid rgba(236, 72, 153, 0.48); }
+.sol-task-tag.t6 { background: rgba(6, 182, 212, 0.2); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.48); }
 
 .lab-verify-box {
   background: var(--bg-main);

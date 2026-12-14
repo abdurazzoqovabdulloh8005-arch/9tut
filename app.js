@@ -10697,7 +10697,7 @@ function renderLabTasksSection(lab) {
     const isOpen = !!state.labStudio.allHintsOpen;
 
     step.innerHTML = `
-      <div class="task-step-num">${i + 1}</div>
+      <div class="task-step-num task-${(i % 6) + 1}">${i + 1}</div>
       <div class="lab-task-content">
         <div class="lab-task-en">${escapeHtml(rawText)}</div>
         ${hintText ? `
@@ -10895,12 +10895,14 @@ function renderLabSolutionSection(lab) {
       return `<div class="lab-code-line is-comment"><span class="lab-code-text">${escapeHtml(line)}</span></div>`;
     }
     const tag = matchLabCommandToTask(line, currentDevice, lab);
+    const slot = tag ? (((tag.num - 1) % 6) + 1) : 0;
+    const rowColorCls = tag ? ` task-${slot}` : ' is-plain';
     const badgeHtml = tag
-      ? `<span class="sol-task-tag t${((tag.num - 1) % 6) + 1}" title="${escapeHtml(tag.num + '-shart: ' + tag.text)}">${tag.num}-shart</span>`
+      ? `<span class="sol-task-tag t${slot}" title="${escapeHtml(tag.num + '-shart: ' + tag.text)}">${tag.num}-shart</span>`
       : '';
     const maskedClass = state.labStudio.recallMode ? ' recall-masked' : '';
     const clickAttr = state.labStudio.recallMode ? ` onclick="revealLabRecallLine(this)" title="Ko'rish uchun bosing"` : '';
-    return `<div class="lab-code-line${maskedClass}"${clickAttr}><span class="lab-code-text">${escapeHtml(line)}</span>${badgeHtml}</div>`;
+    return `<div class="lab-code-line${rowColorCls}${maskedClass}"${clickAttr}><span class="lab-code-text">${escapeHtml(line)}</span>${badgeHtml}</div>`;
   }).join('');
 
   container.innerHTML = `<div class="lab-code-lines">${linesHtml}</div>`;
